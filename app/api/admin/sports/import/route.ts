@@ -208,22 +208,30 @@ async function fetchMatchesForDates(leagueId: number, seasonYear: number, dates:
 }
 
 export async function POST(request: NextRequest) {
+  let incidentCompetitionId: number | null = null;
+  let incidentCompetitionName = "calendario Highlightly";
   try {
     const cronSecret = process.env.CRON_SECRET;
     const cronAuthorized = Boolean(cronSecret && request.headers.get("authorization") === `Bearer ${cronSecret}`);
     const session = cronAuthorized ? null : await createClient();
     if (!cronAuthorized) {
       const { data: { user } } = await session!.auth.getUser();
-      if (!user) return NextResponse.json({ error: "Inicia sesión para importar partidos." }, { status: 401 });
+      if (!user || user.email?.toLocaleLowerCase() !== "pastues@icloud.com") {
+        return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+      }
     }
     const supabase = cronAuthorized ? createAdminSupabaseClient() : session!;
+    // RLS policies on this integration table can be absent or stale in existing
+    // deployments. The request above is restricted to the configured admin,
+    // so use the service client for this protected mapping only.
+    const mappingSupabase = cronAuthorized ? supabase : createAdminSupabaseClient();
 
     const input = await request.json().catch(() => null) as {
       competition?: string; competitionId?: number; competitionName?: string; mode?: string; round?: number; startDate?: string; endDate?: string; seasonYear?: number; onlyMissing?: boolean;
     } | null;
     const legacyTarget = input?.competition && Object.prototype.hasOwnProperty.call(TARGETS, input.competition)
       ? TARGETS[input.competition as keyof typeof TARGETS]
-      : null;
+      : Object.values(TARGETS).find((target) => normalize(target.competitionName) === normalize(input?.competitionName ?? "")) ?? null;
     if (!input || (!legacyTarget && (!Number.isInteger(input.competitionId) || Number(input.competitionId) <= 0 || !input.competitionName?.trim()))) {
       return NextResponse.json({ error: "Selecciona una competición disponible en Value90." }, { status: 400 });
     }
@@ -234,6 +242,8 @@ export async function POST(request: NextRequest) {
     
 const providerName =
   legacyTarget?.competitionName ?? input.competitionName!.trim();
+incidentCompetitionId = input.competitionId ?? null;
+incidentCompetitionName = providerName;
 
 const genericWorldCup =
   !legacyTarget && /world cup|mundial/i.test(providerName);
@@ -249,7 +259,7 @@ let providerLeagueId: number | null =
 
 // Comprobar primero si ya existe una equivalencia vinculada.
 if (!providerLeagueId && input.competitionId) {
-  const { data: mappings, error: mappingError } = await supabase
+  const { data: mappings, error: mappingError } = await mappingSupabase
     .from("external_competition_mappings")
     .select(
       "external_competition_id, external_competition_name, status"
@@ -301,7 +311,7 @@ if (!providerLeagueId) {
   
 
     if (input.competitionId) {
-      const { error: mappingSaveError } = await supabase
+      const { error: mappingSaveError } = await mappingSupabase
         .from("external_competition_mappings")
         .upsert(
           {
@@ -324,33 +334,33 @@ if (!providerLeagueId) {
         );
       }
     }
-  } else {
-    // Si hay varias coincidencias, no elegimos una automáticamente.
-    // Si hay una única candidata, registramos una incidencia pendiente.
-    if (availableLeagues.length === 1 && input.competitionId) {
-      const league = availableLeagues[0];
+  }
 
-      const { error: pendingError } = await supabase
+  // No hay coincidencia exacta.
+  // Registramos todas las candidatas como pendientes.
+  else
+  {
+    if (availableLeagues.length > 0 && input.competitionId) {
+      const pendingMappings = availableLeagues.map((league) => ({
+        provider: "highlightly",
+        external_competition_id: league.id,
+        external_competition_name: league.name,
+        competition_id: null,
+        status: "pending",
+        reviewed_at: null,
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error: pendingError } = await mappingSupabase
         .from("external_competition_mappings")
-        .upsert(
-          {
-            provider: "highlightly",
-            external_competition_id: league.id,
-            external_competition_name: league.name,
-            competition_id: null,
-            status: "pending",
-            reviewed_at: null,
-            updated_at: new Date().toISOString(),
-          },
-          {
-            onConflict: "provider,external_competition_id",
-            ignoreDuplicates: true,
-          }
-        );
+        .upsert(pendingMappings, {
+          onConflict: "provider,external_competition_id",
+          ignoreDuplicates: true,
+        });
 
       if (pendingError) {
         throw new Error(
-          `No se pudo registrar la incidencia: ${pendingError.message}`
+          `No se pudieron registrar las incidencias: ${pendingError.message}`
         );
       }
 
@@ -358,10 +368,12 @@ if (!providerLeagueId) {
         {
           ok: false,
           pendingCompetition: true,
-          externalCompetitionId: league.id,
-          externalCompetitionName: league.name,
+          candidates: availableLeagues.map((league) => ({
+            id: league.id,
+            name: league.name,
+          })),
           message:
-            `La competición «${league.name}» de Highlightly necesita vincularse manualmente con «${providerName}» en Value90.`,
+            `La competición «${providerName}» necesita una vinculación manual con una de las ligas encontradas en Highlightly.`,
         },
         { status: 409 }
       );
@@ -370,15 +382,9 @@ if (!providerLeagueId) {
     return NextResponse.json(
       {
         error:
-          availableLeagues.length === 0
-            ? `Highlightly no ofrece «${providerName}» para la temporada ${providerYear}.`
-            : `Se encontraron varias competiciones para «${providerName}». No se ha seleccionado ninguna para evitar una asociación incorrecta.`,
-        candidates: availableLeagues.map((league) => ({
-          id: league.id,
-          name: league.name,
-        })),
+        `Highlightly no ofrece «${providerName}» para la temporada ${providerYear}.`,
       },
-      { status: 409 }
+      { status: 404 }
     );
   }
 }
@@ -412,16 +418,27 @@ if (providerLeagueId == null) {
       const dates = dateRange(input.startDate, input.endDate);
       fetched = await fetchMatchesForDates(providerLeagueId, providerYear, dates);
       fetched.matches = fetched.matches.filter((match) => Number(match.league?.season) === providerYear);
-    } else if (input.mode === "season") {
+    } else if (input.mode === "season" || input.mode === "calendar-month") {
       fetched = await fetchMatchesForSeason(providerLeagueId, providerYear);
       fetched.matches = fetched.matches.filter((match) => Number(match.league?.season) === providerYear);
+      if (input.mode === "calendar-month") {
+        if (!isDate(input.startDate) || !isDate(input.endDate) || input.startDate > input.endDate) {
+          return NextResponse.json({ error: "Indica el mes de calendario que se debe actualizar." }, { status: 400 });
+        }
+        fetched.matches = fetched.matches.filter((match) => {
+          const date = String(match.date ?? "").slice(0, 10);
+          return date >= input.startDate! && date <= input.endDate!;
+        });
+      }
     } else {
       return NextResponse.json({ error: "Selecciona si quieres importar una jornada o un periodo." }, { status: 400 });
     }
 
     const targetMatches = [...new Map(fetched.matches.map((match) => [Number(match.id), match])).values()];
     if (!targetMatches.length) {
-      return NextResponse.json({ ok: true, imported: 0, skipped: 0, callsUsed: fetched.requests + (legacyTarget ? 0 : 1), callsRemaining: fetched.remaining, callsLimit: fetched.limit, quotaExhausted: fetched.quotaExhausted, message: "Highlightly no devolvió partidos para esos filtros." });
+      return NextResponse.json({ ok: true, imported: 0, skipped: 0, callsUsed: fetched.requests + (legacyTarget ? 0 : 1), callsRemaining: fetched.remaining, callsLimit: fetched.limit, quotaExhausted: fetched.quotaExhausted, message: input.mode === "round"
+        ? `Highlightly no devolvió partidos para la jornada ${input.round}. Comprueba que la temporada y la jornada coincidan con el calendario del proveedor.`
+        : "Highlightly no devolvió partidos para esos filtros." });
     }
 
     const [seasonsResult, competitionsResult, stagesResult, teamsResult] = await Promise.all([
@@ -587,14 +604,35 @@ if (providerLeagueId == null) {
       if (mapped.error) throw new Error(`No se pudieron asociar los equipos de Highlightly: ${mapped.error.message}`);
     }
 
+    // A successful calendar import resolves previous calendar incidents for
+    // this competition, including notifications created before `kind` existed.
+    if (targetMatches.length > 0) {
+      const adminSupabase = createAdminSupabaseClient();
+      let cleanup = adminSupabase.from("admin_notifications").delete();
+      cleanup = input.competitionId
+        ? cleanup.eq("competition_id", input.competitionId)
+        : cleanup.is("competition_id", null);
+      const resolved = await cleanup.or("kind.eq.calendar_import,title.ilike.Incidencia de calendario:%");
+      if (resolved.error) console.error("No se pudieron cerrar las incidencias de calendario:", resolved.error.message);
+    }
+
     return NextResponse.json({
       ok: true, imported: imported.length, skipped: skipped.length, importedMatches: imported,
       skippedMatches: skipped, missingTeams: [...missingTeams], callsUsed: fetched.requests + (legacyTarget ? 0 : 1),
       callsRemaining: fetched.remaining, callsLimit: fetched.limit, quotaExhausted: fetched.quotaExhausted,
-      message: `Importación completada${fetched.quotaExhausted ? " parcialmente: se alcanzó el límite diario de llamadas" : ""}. Se utilizaron ${fetched.requests + (legacyTarget ? 0 : 1)} llamada(s) a Highlightly.`,
+      message: fetched.matches.length === 0 && input.mode === "round"
+        ? `Highlightly no devolvió partidos para la jornada ${input.round}. Comprueba que la temporada y la jornada coincidan con el calendario del proveedor.`
+        : `Importación completada${fetched.quotaExhausted ? " parcialmente: se alcanzó el límite diario de llamadas" : ""}. Se utilizaron ${fetched.requests + (legacyTarget ? 0 : 1)} llamada(s) a Highlightly.`,
     });
   } catch (error) {
     console.error("Error importando calendario Highlightly:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "No se pudo importar el calendario." }, { status: 500 });
+    const message = error instanceof Error ? error.message : "No se pudo importar el calendario.";
+    try {
+      const supabase = createAdminSupabaseClient();
+      await supabase.from("admin_notifications").insert({ title: `Incidencia de calendario: ${incidentCompetitionName}`, message, target_page: "progreso", competition_id: incidentCompetitionId, kind: "calendar_import" });
+    } catch (notificationError) {
+      console.error("No se pudo guardar la incidencia del calendario:", notificationError);
+    }
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

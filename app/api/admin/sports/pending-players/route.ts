@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -126,6 +127,16 @@ export async function GET(request: NextRequest) {
   const teams = new Map((teamsResult.data ?? []).map((team) => [Number(team.id), team]));
   const matches = new Map((matchesResult.data ?? []).map((match) => [Number(match.id), match]));
   const playerById = new Map(players.map((player) => [Number(player.id), player]));
+  const exactPlayersByName = new Map<string, typeof players>();
+  for (const candidate of players) {
+    for (const name of [candidate.name, candidate.short_name ?? ""]) {
+      const key = normalize(String(name));
+      if (key) {
+        const matchingPlayers = exactPlayersByName.get(key) ?? [];
+        if (!matchingPlayers.some((item) => Number(item.id) === Number(candidate.id))) exactPlayersByName.set(key, [...matchingPlayers, candidate]);
+      }
+    }
+  }
   const rostersByIdentity = new Map<string, typeof rosterRows>();
   const rostersByPlayer = new Map<number, typeof rosterRows>();
   for (const roster of rosterRows) {
@@ -155,13 +166,15 @@ export async function GET(request: NextRequest) {
     for (const occurrence of occurrences) {
       if (occurrence.shirt_number == null) { safePlayerIds = new Set<number>(); break; }
       const occurrenceIds = new Set<number>();
-      for (const roster of rostersByIdentity.get(`${occurrence.team_id}:${occurrence.season_id}:${occurrence.shirt_number}`) ?? []) {
+      const numberRows = rostersByIdentity.get(`${occurrence.team_id}:${occurrence.season_id}:${occurrence.shirt_number}`) ?? [];
+      const activeNumberRows = numberRows.filter((roster) => roster.active);
+      for (const roster of (activeNumberRows.length ? activeNumberRows : numberRows)) {
         const localPlayerId = Number(roster.player_id);
         const localPlayer = playerById.get(localPlayerId);
         const isProvisional = provisionalIds.includes(localPlayerId);
         const identityMatches = localPlayer && (namesMatch(String(occurrence.source_name), String(localPlayer.name), String(localPlayer.short_name ?? ""))
           || Math.max(similarity(String(occurrence.source_name), String(localPlayer.name)), similarity(String(occurrence.source_name), String(localPlayer.short_name ?? ""))) >= 0.82);
-        if (!isProvisional && identityMatches) {
+        if (!isProvisional && (identityMatches || Number(roster.shirt_number) === Number(occurrence.shirt_number))) {
           occurrenceIds.add(localPlayerId);
         }
       }
@@ -173,11 +186,17 @@ export async function GET(request: NextRequest) {
       }
       if (!safePlayerIds.size) break;
     }
-    const safePlayerId = safePlayerIds?.size === 1 ? [...safePlayerIds][0] : null;
+    const sourceIdentity = normalize(String(first.source_name));
+    const exactNameCandidates = (exactPlayersByName.get(sourceIdentity) ?? []).filter((candidate) => !provisionalIds.includes(Number(candidate.id)));
+    const activeExactNameCandidates = exactNameCandidates.filter((candidate) => candidate.active);
+    const exactNamePool = activeExactNameCandidates.length ? activeExactNameCandidates : exactNameCandidates;
+    const exactNamePlayerId = exactNamePool.length === 1 ? Number(exactNamePool[0].id) : null;
+    const safePlayerId = exactNamePlayerId ?? (safePlayerIds?.size === 1 ? [...safePlayerIds][0] : null);
     const safeRosterRow = safePlayerId == null ? null : (rostersByIdentity.get(`${first.team_id}:${first.season_id}:${first.shirt_number}`) ?? []).find((roster) => Number(roster.player_id) === safePlayerId
       && Number(roster.team_id) === Number(first.team_id) && Number(roster.season_id) === Number(first.season_id)
       && Number(roster.shirt_number) === Number(first.shirt_number));
     const safePlayer = safePlayerId == null ? null : playerById.get(safePlayerId) ?? null;
+    const safePositionId = positionId ?? safeRosterRow?.position_id ?? (safePlayerId == null ? null : rostersByPlayer.get(safePlayerId)?.find((roster) => roster.position_id != null)?.position_id) ?? null;
     const relevantRosterFor = (playerId: number) => {
       const rowsForPlayer = rostersByPlayer.get(playerId) ?? [];
       const exactTeamAndSeason = rowsForPlayer.filter((roster) => Number(roster.team_id) === Number(first.team_id)
@@ -204,8 +223,8 @@ export async function GET(request: NextRequest) {
           shirtNumber: roster?.shirt_number == null ? null : Number(roster.shirt_number),
         };
       }),
-      auto_match: safePlayer && (positionId != null || safeRosterRow?.position_id != null)
-        ? { player_id: safePlayerId, player_name: String(safePlayer.name), position_id: Number(positionId ?? safeRosterRow?.position_id) }
+      auto_match: safePlayer && safePositionId != null
+        ? { player_id: safePlayerId, player_name: String(safePlayer.name), position_id: Number(safePositionId) }
         : null,
       occurrences: occurrences.map((item) => {
         const match = matches.get(Number(item.match_id));
@@ -225,10 +244,99 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Inicia sesión para asociar jugadores." }, { status: 401 });
-  const body = await request.json().catch(() => null) as { provider?: string; external_player_key?: string; player_id?: number; position_id?: number; decision?: "matched_existing" | "confirmed_new" | "updated_existing"; target_team_id?: number; target_season_id?: number } | null;
+  const cronSecret = process.env.CRON_SECRET;
+  const cronAuthorized = Boolean(cronSecret && request.headers.get("authorization") === `Bearer ${cronSecret}`);
+  const supabase = cronAuthorized ? createAdminSupabaseClient() : await createClient();
+  if (!cronAuthorized) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Inicia sesión para asociar jugadores." }, { status: 401 });
+  }
+  let autoCreatedPlayer: { id: number; name: string; shortName: string; countryId: number | null; birthDate: string | null; active: boolean } | null = null;
+  const body = await request.json().catch(() => null) as { action?: string; provider?: string; external_player_key?: string; player_id?: number; position_id?: number; decision?: "matched_existing" | "confirmed_new" | "updated_existing"; target_team_id?: number; target_season_id?: number } | null;
+  if (cronAuthorized && body?.action !== "create_if_unmatched") {
+    return NextResponse.json({ error: "La autorización de sincronización solo permite investigar incidencias sin coincidencia." }, { status: 403 });
+  }
+  if (body?.action === "create_if_unmatched") {
+    if (!body.external_player_key) return NextResponse.json({ error: "Falta la identidad externa del jugador." }, { status: 400 });
+    const provider = body.provider ?? "highlightly";
+    const { data: pendingRows, error: pendingError } = await supabase.from("external_player_mappings")
+      .select("source_name,player_id,position_id,match_id,status").eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending");
+    if (pendingError || !pendingRows?.length) return NextResponse.json({ error: pendingError?.message ?? "La incidencia ya no está pendiente." }, { status: 404 });
+    const { data: relatedMatches, error: relatedError } = await supabase.from("matches").select("id,competition_id,season_id")
+      .in("id", pendingRows.map((row) => Number(row.match_id)));
+    if (relatedError) throw new Error(relatedError.message);
+    if (!(relatedMatches ?? []).some((match) => [1, 2, 3].includes(Number(match.competition_id)) && [1, 2].includes(Number(match.season_id)))) {
+      return NextResponse.json({ created: false, reason: "outside_requested_competitions" });
+    }
+    const sourceName = String(pendingRows[0].source_name ?? "").trim();
+    if (pendingRows.some((row) => row.player_id != null) || !sourceName) return NextResponse.json({ created: false, reason: "existing_candidate" });
+
+    const admin = createAdminSupabaseClient();
+    const existingPlayers: Array<{ id: number; name: string; short_name: string | null; country_id: number | null; birth_date: string | null }> = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await admin.from("players").select("id,name,short_name,country_id,birth_date").order("id").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      existingPlayers.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    const candidates = playerSuggestions(sourceName, existingPlayers.map((player) => ({
+      id: Number(player.id), name: String(player.name), short_name: player.short_name == null ? null : String(player.short_name),
+      country_id: player.country_id == null ? null : Number(player.country_id), birth_date: player.birth_date == null ? null : String(player.birth_date),
+    })), null);
+    const meaningfulPartial = existingPlayers.some((player) => namesMatch(sourceName, String(player.name), String(player.short_name ?? ""))
+      || Math.max(similarity(sourceName, String(player.name)), similarity(sourceName, String(player.short_name ?? ""))) >= 0.58);
+    if (meaningfulPartial) return NextResponse.json({ created: false, reason: "possible_match", candidates: candidates.slice(0, 3) });
+
+    const searchUrl = new URL("https://www.wikidata.org/w/api.php");
+    for (const [key, value] of Object.entries({ action: "wbsearchentities", search: sourceName, language: "en", format: "json", limit: "10" })) searchUrl.searchParams.set(key, value);
+    const searchResponse = await fetch(searchUrl, { headers: { Accept: "application/json", "User-Agent": "Value90 player identity review" }, next: { revalidate: 86_400 } });
+    if (!searchResponse.ok) return NextResponse.json({ created: false, reason: "web_search_unavailable" });
+    const searchData = await searchResponse.json() as { search?: Array<{ id: string; label?: string; description?: string }> };
+    const exactPlayer = (searchData.search ?? []).find((item) => normalize(item.label ?? "") === normalize(sourceName)
+      && /footballer|association football player|football player/i.test(item.description ?? ""));
+    if (!exactPlayer) return NextResponse.json({ created: false, reason: "identity_not_verified" });
+
+    const entityUrl = new URL("https://www.wikidata.org/w/api.php");
+    for (const [key, value] of Object.entries({ action: "wbgetentities", ids: exactPlayer.id, props: "claims", format: "json" })) entityUrl.searchParams.set(key, value);
+    const entityResponse = await fetch(entityUrl, { headers: { Accept: "application/json", "User-Agent": "Value90 player identity review" }, next: { revalidate: 86_400 } });
+    if (!entityResponse.ok) return NextResponse.json({ created: false, reason: "web_profile_unavailable" });
+    const entityData = await entityResponse.json() as { entities?: Record<string, { claims?: Record<string, Array<{ mainsnak?: { datavalue?: { value?: unknown } } }>> }> };
+    const claims = entityData.entities?.[exactPlayer.id]?.claims;
+    const birthClaim = claims?.P569?.[0]?.mainsnak?.datavalue?.value as { time?: string; precision?: number } | undefined;
+    const countryClaim = claims?.P27?.[0]?.mainsnak?.datavalue?.value as { id?: string } | undefined;
+    const birthMatch = birthClaim?.precision === 11 ? birthClaim.time?.match(/^[+]?(\d{4}-\d{2}-\d{2})/) : null;
+    let countryId: number | null = null;
+    if (countryClaim?.id) {
+      const countryUrl = new URL("https://www.wikidata.org/w/api.php");
+      for (const [key, value] of Object.entries({ action: "wbgetentities", ids: countryClaim.id, props: "labels", languages: "es|en", format: "json" })) countryUrl.searchParams.set(key, value);
+      const countryResponse = await fetch(countryUrl, { headers: { Accept: "application/json", "User-Agent": "Value90 player identity review" }, next: { revalidate: 604_800 } });
+      if (countryResponse.ok) {
+        const countryData = await countryResponse.json() as { entities?: Record<string, { labels?: Record<string, { value?: string }> }> };
+        const countryEntity = countryData.entities?.[countryClaim.id];
+        const countryName = countryEntity?.labels?.es?.value ?? countryEntity?.labels?.en?.value ?? "";
+        if (countryName) {
+          const { data: countries } = await admin.from("countries").select("id,name");
+          const localCountry = (countries ?? []).find((country) => normalize(String(country.name)) === normalize(countryName));
+          countryId = localCountry ? Number(localCountry.id) : null;
+        }
+      }
+    }
+    const displayName = exactPlayer.label ?? sourceName;
+    const nameParts = displayName.split(/\s+/).filter(Boolean);
+    const shortName = nameParts.length > 1 ? `${nameParts[0][0].toLocaleUpperCase("es")}. ${nameParts[nameParts.length - 1]}` : displayName;
+    const created = await admin.from("players").insert({ name: displayName, short_name: shortName, country_id: countryId, birth_date: birthMatch?.[1] ?? null, active: true }).select("id,name,short_name,country_id,birth_date,active").single();
+    if (created.error) throw new Error(created.error.message);
+    const staged = await admin.from("external_player_mappings").update({ player_id: created.data.id, updated_at: new Date().toISOString() })
+      .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending");
+    if (staged.error) throw new Error(staged.error.message);
+    autoCreatedPlayer = { id: Number(created.data.id), name: String(created.data.name), shortName: String(created.data.short_name ?? ""), countryId: created.data.country_id == null ? null : Number(created.data.country_id), birthDate: created.data.birth_date ?? null, active: Boolean(created.data.active) };
+    const positionId = pendingRows.find((row) => row.position_id != null)?.position_id;
+    if (positionId == null) return NextResponse.json({ created: true, linked: false, player: autoCreatedPlayer });
+    body.action = undefined;
+    body.player_id = autoCreatedPlayer.id;
+    body.position_id = Number(positionId);
+    body.decision = "confirmed_new";
+  }
   if (!body?.external_player_key || !Number.isInteger(body.player_id) || !["matched_existing", "confirmed_new", "updated_existing"].includes(body.decision ?? "")) {
     return NextResponse.json({ error: "Selecciona una ficha y confirma si es existente o una nueva ficha revisada." }, { status: 400 });
   }
@@ -418,5 +526,5 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, linkedParticipations: participationRows.length, rosterTeams: rosterRows.length, deactivatedProvisionalPlayers, decision: body.decision });
+  return NextResponse.json({ ok: true, created: autoCreatedPlayer != null, linked: autoCreatedPlayer != null, player: autoCreatedPlayer, linkedParticipations: participationRows.length, rosterTeams: rosterRows.length, deactivatedProvisionalPlayers, decision: body.decision });
 }

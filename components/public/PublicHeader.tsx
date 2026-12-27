@@ -5,6 +5,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { normalizeAdSensePublisherId } from "@/lib/adsense";
+import PublicAdSense from "@/components/public/PublicAdSense";
 
 const navigation = [
   { label: "Inicio", href: "/public" },
@@ -74,6 +75,7 @@ export default function PublicHeader() {
         </nav>
       )}
     </header>
+    <PublicAdSense />
     </>
   );
 }

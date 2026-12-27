@@ -117,22 +117,49 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error ?? "No se pudieron cargar las incidencias.");
     let rows: PendingPlayer[] = payload.pending ?? [];
-    let autoLinked = 0;
-    for (const item of rows) {
-      if (!item.auto_match) continue;
+    const autoLinkResults = await Promise.all(rows.filter((item) => item.auto_match).map(async (item) => {
       const linked = await fetch("/api/admin/sports/pending-players", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, player_id: item.auto_match.player_id, position_id: item.auto_match.position_id, decision: "matched_existing" }),
+        body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, player_id: item.auto_match!.player_id, position_id: item.auto_match!.position_id, decision: "matched_existing" }),
       });
-      if (linked.ok) autoLinked += 1;
+      return linked.ok;
+    }));
+    const autoLinked = autoLinkResults.filter(Boolean).length;
+    let autoCreated = 0;
+    let autoCreatedLinked = 0;
+    for (const item of rows.filter((entry) => !entry.provisional_player && !entry.suggestions.some((candidate) => candidate.score >= 60))) {
+      try {
+        const researched = await fetch("/api/admin/sports/pending-players", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, action: "create_if_unmatched" }),
+        });
+        const researchedPayload = await researched.json();
+        if (!researched.ok || !researchedPayload.created || !researchedPayload.player) continue;
+        autoCreated += 1;
+        if (researchedPayload.linked) {
+          autoCreatedLinked += 1;
+        } else if (item.position_id) {
+          const linked = await fetch("/api/admin/sports/pending-players", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, player_id: researchedPayload.player.id, position_id: item.position_id, decision: "confirmed_new" }),
+          });
+          if (linked.ok) autoCreatedLinked += 1;
+        }
+      } catch {
+        // Keep unresolved cases visible for a later retry or manual review.
+      }
     }
-    if (autoLinked) {
+    if (autoLinked || autoCreated) {
       const refreshed = await fetch(`/api/admin/sports/pending-players?page=${page}`, { cache: "no-store" });
       const refreshedPayload = await refreshed.json();
       if (!refreshed.ok) throw new Error(refreshedPayload.error ?? "No se pudieron actualizar las incidencias.");
       rows = refreshedPayload.pending ?? [];
       setPendingTotal(Number(refreshedPayload.total ?? rows.length));
-      setMessage(`${autoLinked} jugador(es) se asignaron automáticamente: coincidían el nombre, el equipo y el dorsal.`);
+      const updates = [
+        autoLinked ? `${autoLinked} jugador(es) se vincularon por coincidencia segura de nombre, equipo y dorsal` : "",
+        autoCreated ? `${autoCreated} jugador(es) nuevos se investigaron en Wikidata${autoCreatedLinked ? ` y ${autoCreatedLinked} quedaron vinculados` : "; revisa posición y ficha para terminar"}` : "",
+      ].filter(Boolean);
+      setMessage(`${updates.join(". ")}.`);
     } else {
       setPendingTotal(Number(payload.total ?? rows.length));
     }
@@ -278,7 +305,7 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
 
   async function importFixtures() {
     setImporting(true);
-    setMessage("");
+    setMessage("Consultando el calendario de Highlightly…");
     try {
       const response = await fetch("/api/admin/sports/import", {
         method: "POST",
@@ -515,6 +542,7 @@ async function resolveCompetition(item: PendingCompetition) {
         <button type="button" onClick={importFixtures} disabled={importing || invalidDateRange || !selectedCompetition} className="min-h-11 w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto">{importing ? "Importando…" : "Importar partidos"}</button>
       </div>
     </div>
+    {importing && <p role="status" aria-live="polite" className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">Consultando la jornada en Highlightly y preparando los partidos…</p>}
 
     <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2 sm:p-4">
       <label className="block min-w-0">

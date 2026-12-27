@@ -85,8 +85,8 @@ export async function GET() {
     return NextResponse.json(
       {
         error:
-          queryError instanceof Error
-            ? queryError.message
+          typeof queryError === "object" && queryError !== null && "message" in queryError
+            ? String(queryError.message)
             : "No se pudieron obtener las competiciones pendientes.",
       },
       { status: 500 }

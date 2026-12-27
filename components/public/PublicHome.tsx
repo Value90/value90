@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import PublicHeader from "@/components/public/PublicHeader";
-import PublicAdSense from "@/components/public/PublicAdSense";
 import PublicFooter from "@/components/public/PublicFooter";
 import { getPublicJson } from "@/components/public/public-api";
 
@@ -46,13 +45,16 @@ export default function PublicHome({ initialData }: { initialData?: Overview }) 
       .then(setData)
       .catch((loadError: unknown) => { if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "No se pudieron cargar los datos."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    const refresh = window.setInterval(() => {
+    const refreshMatches = () => {
+      if (document.visibilityState !== "visible") return;
       const matchesParams = new URLSearchParams({ section: "matches", page: "1", limit: "50", date: madridToday() });
       getPublicJson<{ items: Overview["matches"] }>(matchesParams, controller.signal)
         .then((matches) => setData((current) => current ? { ...current, matches: matches.items } : current))
         .catch(() => undefined);
-    }, 60_000);
-    return () => { controller.abort(); window.clearInterval(refresh); };
+    };
+    const refresh = window.setInterval(refreshMatches, 60_000);
+    document.addEventListener("visibilitychange", refreshMatches);
+    return () => { controller.abort(); window.clearInterval(refresh); document.removeEventListener("visibilitychange", refreshMatches); };
   }, [initialData]);
 
   return (
@@ -91,11 +93,7 @@ export default function PublicHome({ initialData }: { initialData?: Overview }) 
           </div>
         </section>
 
-        <div className="mx-auto max-w-[1440px] px-4 pt-3 sm:px-8 lg:px-10">
-          <PublicAdSense />
-        </div>
-
-        <section className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-5 sm:grid-cols-3 sm:gap-4 sm:px-8 sm:py-6 lg:grid-cols-5 lg:px-10">
+        <section className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-5 sm:grid-cols-4 sm:gap-4 sm:px-8 sm:py-6 lg:px-10">
           {[
             ["Jugadores", data?.statistics.players], ["Equipos", data?.statistics.teams],
             ["Partidos", data?.statistics.matches], ["Valoraciones V90", data?.statistics.calculatedRatings],

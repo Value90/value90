@@ -89,9 +89,8 @@ export default function TeamsTable({
    */
 
   const sortedTeams = [...teams].sort((a, b) =>
-    a.name.localeCompare(b.name, "es", {
-      sensitivity: "base",
-    })
+    a.displayOrder - b.displayOrder ||
+    a.name.localeCompare(b.name, "es", { sensitivity: "base" })
   );
 
   /*

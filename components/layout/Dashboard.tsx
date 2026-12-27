@@ -20,6 +20,15 @@ import {
 import StatCard from "@/components/dashboard/StatCard";
 
 export default function Dashboard() {
+  const [notifications, setNotifications] = useState<Array<{ id: number; title: string; message: string; target_page: string; match_id: number | null; competition_id: number | null; created_at: string }>>([]);
+  const [notificationsError, setNotificationsError] = useState("");
+  useEffect(() => {
+    fetch("/api/admin/notifications", { cache: "no-store" }).then(async (response) => {
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "No se pudieron cargar las incidencias.");
+      setNotifications(payload.notifications ?? []);
+    }).catch((error) => setNotificationsError(error instanceof Error ? error.message : "No se pudieron cargar las incidencias."));
+  }, []);
   /*
    * ============================================================
    * ESTADO
@@ -511,6 +520,11 @@ export default function Dashboard() {
         </p>
 
       </div>
+
+      <section className="mb-8 rounded-xl border border-amber-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-800">Notificaciones</h2><p className="mt-1 text-sm text-slate-500">Incidencias de los últimos 7 días</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">{notifications.length}</span></div>
+        {notificationsError ? <p role="alert" className="mt-4 text-sm text-red-700">{notificationsError}</p> : notifications.length ? <ul className="mt-4 divide-y divide-slate-100">{notifications.map((item) => <li key={item.id}><button type="button" onClick={() => { if (item.match_id) sessionStorage.setItem("value90-notification-match", String(item.match_id)); window.dispatchEvent(new CustomEvent("navigate-page", { detail: { page: item.target_page || "progreso" } })); if ((item.target_page || "progreso") === "progreso") window.setTimeout(() => window.dispatchEvent(new CustomEvent("navigate-progress-tab", { detail: { competitionId: item.competition_id } })), 100); }} className="w-full rounded-lg px-2 py-3 text-left hover:bg-amber-50"><span className="block font-semibold text-slate-800">{item.title}</span><span className="mt-1 block text-sm text-slate-600">{item.message}</span><time className="mt-1 block text-xs text-slate-400">{new Intl.DateTimeFormat("es-ES", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.created_at))}</time></button></li>)}</ul> : <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">No hay incidencias registradas esta semana.</p>}
+      </section>
 
       {/* ======================================================
           1. MOTOR V90

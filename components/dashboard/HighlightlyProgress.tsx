@@ -104,6 +104,14 @@ export default function HighlightlyProgress({ seasonId, competitionId, stageId }
 
   useEffect(() => { void loadProgress(); }, [loadProgress]);
 
+  useEffect(() => {
+    const targetId = sessionStorage.getItem("value90-notification-match");
+    if (!targetId || !matches.some((match) => String(match.id) === targetId)) return;
+    setOnlyPending(false);
+    sessionStorage.removeItem("value90-notification-match");
+    window.setTimeout(() => document.getElementById(`highlightly-match-${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+  }, [matches]);
+
   const visibleMatches = useMemo(() => onlyPending ? matches.filter((item) => item.pending) : matches, [matches, onlyPending]);
 
   async function retry(match: HighlightlyProgressMatch) {
@@ -213,7 +221,7 @@ export default function HighlightlyProgress({ seasonId, competitionId, stageId }
                       ? `${match.missingStats} participación(es) sin estadísticas`
                       : `Cálculo V90 pendiente: ${match.v90Pending} pendiente(s), ${match.v90Errors} error(es), ${match.v90Calculated} calculada(s)`;
               return (
-                <article key={match.id} className="flex flex-col gap-3 p-4 sm:p-5">
+                <article id={`highlightly-match-${match.id}`} key={match.id} className="flex flex-col gap-3 p-4 sm:p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500"><span>{match.competitionName}</span><span>·</span><span>{match.stageName}</span><span>·</span><span>{dateTime.format(new Date(match.date))}</span></div>

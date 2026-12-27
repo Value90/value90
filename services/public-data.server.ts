@@ -311,7 +311,7 @@ async function getRankingBase() {
 async function getRankingMatchScope(competitionId: number | null, seasonId: number | null) {
   return cached(`ranking-matches:${competitionId ?? "all"}:${seasonId ?? "all"}`, () =>
     readAll<Row>((from, to) => {
-      let query = supabase.from("matches").select("id,season_id,home_team_id,away_team_id,status").order("id");
+      let query = supabase.from("matches").select("id,season_id,home_team_id,away_team_id,status,date").gte("date", "2025-07-01").order("id");
       if (competitionId) query = query.eq("competition_id", competitionId);
       if (seasonId) query = query.eq("season_id", seasonId);
       return query.range(from, to);
@@ -368,10 +368,10 @@ export async function getPublicRankings(params: URLSearchParams) {
         )
       : Promise.resolve(null),
     cached("public-current-market-values", () => readAll<Row>((from, to) =>
-      supabase.from("player_market_values").select("player_id,current_value_eur").order("player_id").range(from, to),
+      supabase.from("player_market_values").select("player_id,current_value_eur,change_percent").order("player_id").range(from, to),
     )),
   ]);
-  const marketValues = new Map(marketValueRows.map((row) => [Number(row.player_id), Number(row.current_value_eur)]));
+  const marketValues = new Map(marketValueRows.map((row) => [Number(row.player_id), { value: Number(row.current_value_eur), change: row.change_percent == null ? null : Number(row.change_percent) }]));
 
   const aggregates = new Map<number, {
     contribution: number;
@@ -416,6 +416,7 @@ export async function getPublicRankings(params: URLSearchParams) {
     if (teamId && fact.teamId !== teamId) continue;
     const match = matchesById.get(fact.matchId);
     if (!match || !playedStatuses.has(String(match.status ?? "").trim().toLocaleLowerCase("es"))) continue;
+    if (String(match.date ?? "") < "2025-07-01") continue;
     if (positionPlayerIds && !positionPlayerIds.has(fact.playerId)) continue;
 
     const aggregate = aggregates.get(fact.playerId) ?? {
@@ -442,7 +443,8 @@ export async function getPublicRankings(params: URLSearchParams) {
     teamName: base.teams.get(aggregate.teamId)?.name ?? "Sin equipo",
     score: aggregate.weight > 0 ? aggregate.contribution / aggregate.weight : 0,
     matches: aggregate.matches,
-    marketValueEur: marketValues.get(playerId) ?? null,
+    marketValueEur: marketValues.get(playerId)?.value ?? null,
+    marketChangePercent: marketValues.get(playerId)?.change ?? null,
   }))
     .filter((item) => {
       const meetsTeamThreshold = [...(appearances.get(item.playerId)?.entries() ?? [])].some(([key, playedMatches]) => {
@@ -750,35 +752,39 @@ export async function getPublicMatches(params: URLSearchParams) {
 }
 
 export async function getPublicOverview() {
-  const [counts, rankings, matches, ratingCount] = await Promise.all([
-    Promise.all([
-      supabase.from("players").select("id", { count: "exact", head: true }).eq("active", true),
-      supabase.from("teams").select("id", { count: "exact", head: true }).eq("active", true),
-      supabase.from("matches").select("id", { count: "exact", head: true }),
-    ]),
-    getPublicRankings(new URLSearchParams("page=1&limit=4")),
-    getPublicMatches(new URLSearchParams(`page=1&limit=50&date=${getMadridToday()}`)),
-    supabase.from("fact_player_v90_match").select("id", { count: "exact", head: true }).eq("active", true).eq("status", "CALCULATED"),
-  ]);
-  for (const result of [...counts, ratingCount]) if (result.error) throw new Error(result.error.message);
-  return {
-    statistics: { players: counts[0].count ?? 0, teams: counts[1].count ?? 0, matches: counts[2].count ?? 0, calculatedRatings: ratingCount.count ?? 0 },
-    featuredPlayers: rankings.items,
-    matches: matches.items,
-  };
+  const today = getMadridToday();
+  return cached(`public-overview:${today}`, async () => {
+    const [counts, rankings, matches, ratingCount] = await Promise.all([
+      Promise.all([
+        supabase.from("players").select("id", { count: "exact", head: true }).eq("active", true),
+        supabase.from("teams").select("id", { count: "exact", head: true }).eq("active", true),
+        supabase.from("matches").select("id", { count: "exact", head: true }),
+      ]),
+      getPublicRankings(new URLSearchParams("page=1&limit=4")),
+      getPublicMatches(new URLSearchParams(`page=1&limit=50&date=${today}`)),
+      supabase.from("fact_player_v90_match").select("id", { count: "exact", head: true }).eq("active", true).eq("status", "CALCULATED"),
+    ]);
+    for (const result of [...counts, ratingCount]) if (result.error) throw new Error(result.error.message);
+    return {
+      statistics: { players: counts[0].count ?? 0, teams: counts[1].count ?? 0, matches: counts[2].count ?? 0, calculatedRatings: ratingCount.count ?? 0 },
+      featuredPlayers: rankings.items,
+      matches: matches.items,
+    };
+  });
 }
 
 export async function getPublicPlayerProfile(playerId: number) {
   const { data: player, error: playerError } = await supabase.from("players").select("id,name,short_name,birth_date,country_id,active").eq("id", playerId).maybeSingle();
   if (playerError) throw new Error(playerError.message);
   if (!player) return null;
-  const [historyResult, factsResult, seasonsResult, positionsResult, countryResult, marketValueResult] = await Promise.all([
+  const [historyResult, factsResult, seasonsResult, positionsResult, countryResult, marketValueResult, marketHistoryResult] = await Promise.all([
     supabase.from("hist_player_teams").select("id,team_id,season_id,shirt_number,position_id,start_date,end_date,active").eq("player_id", playerId).order("season_id", { ascending: false }).order("id", { ascending: false }),
     supabase.from("fact_player_v90_match").select("id,match_id,team_id,rival_team_id,total_weight,weighted_contribution,v90_match").eq("player_id", playerId).eq("active", true).eq("status", "CALCULATED"),
     supabase.from("seasons").select("id,name,active,start_date").order("start_date", { ascending: false }),
     supabase.from("positions").select("id,name,short_name"),
     player.country_id == null ? Promise.resolve({ data: [], error: null }) : supabase.from("countries").select("id,name").eq("id", player.country_id).limit(1),
     supabase.from("player_market_values").select("current_value_eur,previous_value_eur,change_percent,period_start,updated_at,market_rating,eligible_matches").eq("player_id", playerId).maybeSingle(),
+    supabase.from("player_market_value_history").select("value_eur,period_start").eq("player_id", playerId).order("period_start", { ascending: false }).limit(24),
   ]);
   for (const result of [historyResult, factsResult, seasonsResult, positionsResult, countryResult]) if (result.error) throw new Error(result.error.message);
   const histories = historyResult.data ?? [];
@@ -802,7 +808,7 @@ export async function getPublicPlayerProfile(playerId: number) {
   const summaries = new Map<number, { seasonId: number; seasonName: string; weighted: number; weight: number; matches: number; teams: Set<number> }>();
   for (const fact of facts) {
     const match = matchMap.get(Number(fact.match_id));
-    if (!match) continue;
+    if (!match || String(match.date) < "2025-07-01") continue;
     const seasonId = Number(match.season_id);
     const season = seasonMap.get(seasonId);
     const summary = summaries.get(seasonId) ?? { seasonId, seasonName: String(season?.name ?? "Temporada"), weighted: 0, weight: 0, matches: 0, teams: new Set<number>() };
@@ -827,11 +833,12 @@ export async function getPublicPlayerProfile(playerId: number) {
       marketRating: Number(marketValueResult.data.market_rating),
       eligibleMatches: Number(marketValueResult.data.eligible_matches),
     },
+    marketValueHistory: (marketHistoryResult.data ?? []).map((item) => ({ valueEur: Number(item.value_eur), periodStart: String(item.period_start) })),
     history: histories.map((history) => ({ season: seasonMap.get(Number(history.season_id))?.name ?? "Temporada", team: teamMap.get(Number(history.team_id))?.name ?? "Equipo", shirtNumber: history.shirt_number, position: positionMap.get(Number(history.position_id))?.name ?? null, startDate: history.start_date, endDate: history.end_date, current: Boolean(history.active) })),
     seasons: Array.from(summaries.values()).map((summary) => ({ seasonId: summary.seasonId, seasonName: summary.seasonName, score: summary.weight > 0 ? summary.weighted / summary.weight : null, matches: summary.matches, teams: Array.from(summary.teams).map((id) => teamMap.get(id)?.name ?? "Equipo") })).sort((a, b) => b.seasonId - a.seasonId),
     matchHistory: facts.flatMap((fact) => {
       const match = matchMap.get(Number(fact.match_id));
-      if (!match) return [];
+      if (!match || String(match.date) < "2025-07-01") return [];
       const season = seasonMap.get(Number(match.season_id));
       const homeTeamId = Number(match.home_team_id);
       const awayTeamId = Number(match.away_team_id);

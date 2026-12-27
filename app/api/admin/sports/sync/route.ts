@@ -247,7 +247,7 @@ async function syncHighlightlyResult(
   supabase: ReturnType<typeof createAdminSupabaseClient>,
   mapping: SyncMapping,
   match: SyncMatch,
-  options: { deferV90?: boolean; automaticAttempt?: boolean } = {},
+  options: { deferV90?: boolean; automaticAttempt?: boolean; forceLineupRefresh?: boolean } = {},
 ) {
   const matchResponse = await getHighlightlyMatch(Number(mapping.external_match_id));
   let callsUsed = 1;
@@ -282,7 +282,7 @@ async function syncHighlightlyResult(
   if (updatedMatch.error) throw new Error(updatedMatch.error.message);
 
   let lineupSummary: { participants: number; pendingPlayers: number } | null = null;
-  if (!isCancelled(state) && !mapping.lineup_synced_at) {
+  if (!isCancelled(state) && (!mapping.lineup_synced_at || options.forceLineupRefresh)) {
     const lineupResponse = await getHighlightlyLineups(Number(mapping.external_match_id));
     callsUsed += 1;
     callsRemaining = lineupResponse.remaining;
@@ -482,6 +482,10 @@ async function syncHighlightlyResult(
   const marked = await supabase.from("external_match_mappings").update({ final_synced_at: new Date().toISOString(), next_result_sync_at: null, last_sync_error: null, updated_at: new Date().toISOString() })
     .eq("provider", "highlightly").eq("external_match_id", mapping.external_match_id);
   if (marked.error) throw new Error(marked.error.message);
+  const cleared = await createAdminSupabaseClient().from("admin_notifications").delete()
+    .eq("match_id", Number(mapping.match_id))
+    .or("kind.eq.match_import,title.ilike.Incidencia:%");
+  if (cleared.error) console.error("No se pudo cerrar la incidencia del partido:", cleared.error.message);
   return { matchId: mapping.match_id, status: isCancelled(state) ? "Cancelado" : "Jugado", score: `${homeScore ?? "?"}-${awayScore ?? "?"}`, substitutions: substitutions.length, importedPlayerStats, ownRatings: ownRating.calculated, ownRatingNote: ownRating.reason, ...lineupSummary, callsUsed, callsRemaining, callsLimit };
 }
 
@@ -495,7 +499,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
   try {
-    const body = await request.json().catch(() => ({})) as { matchId?: number | string; deferV90?: boolean; automaticAttempt?: boolean };
+    const body = await request.json().catch(() => ({})) as { matchId?: number | string; deferV90?: boolean; automaticAttempt?: boolean; forceLineupRefresh?: boolean };
     const manualMatchId = body.matchId == null ? null : Number(body.matchId);
     if (manualMatchId == null || !Number.isSafeInteger(manualMatchId) || manualMatchId <= 0) {
       return NextResponse.json({ error: "Selecciona un partido para sincronizar manualmente." }, { status: 400 });
@@ -527,6 +531,7 @@ export async function POST(request: NextRequest) {
         results.push({ phase: "resultado-final-y-participaciones", ...await syncHighlightlyResult(supabase, attemptMapping, match, {
           deferV90: cronAuthorized && body.deferV90 === true,
           automaticAttempt: cronAuthorized && body.automaticAttempt === true,
+        forceLineupRefresh: cronAuthorized && body.forceLineupRefresh === true,
         }) });
       } catch (error) {
         const message = error instanceof Error ? error.message : "Error sincronizando resultado.";
@@ -535,6 +540,12 @@ export async function POST(request: NextRequest) {
         } else {
           await supabase.from("external_match_mappings").update({ last_sync_error: message, updated_at: new Date().toISOString() }).eq("provider", "highlightly").eq("external_match_id", mapping.external_match_id);
         }
+        const { data: teams } = await supabase.from("teams").select("id,name").in("id", [match.home_team_id, match.away_team_id]);
+        const teamNames = new Map((teams ?? []).map((team) => [Number(team.id), team.name]));
+        await createAdminSupabaseClient().from("admin_notifications").insert({
+          title: `Incidencia: ${teamNames.get(Number(match.home_team_id)) ?? "Local"}–${teamNames.get(Number(match.away_team_id)) ?? "Visitante"}`,
+          message, target_page: "progreso", match_id: Number(mapping.match_id), competition_id: Number(match.competition_id), kind: "match_import",
+        });
         results.push({ phase: "resultado", matchId: mapping.match_id, error: message });
       }
     }

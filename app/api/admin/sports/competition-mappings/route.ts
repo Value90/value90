@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getHighlightlyLeagues } from "@/lib/highlightly.server";
 
 export const runtime = "nodejs";
@@ -144,7 +145,7 @@ export async function GET(request: NextRequest) {
  */
 
 export async function PUT(request: NextRequest) {
-  const { supabase, error } = await requireAdmin();
+  const { error } = await requireAdmin();
 
   if (error) {
     return NextResponse.json({ error }, { status: 401 });
@@ -188,7 +189,28 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const { data, error: saveError } = await supabase
+    // The session has already been checked against the Value90 administrator
+    // allowlist above. Use the service client for this protected write so that
+    // an outdated or missing Supabase RLS policy cannot reject the admin flow.
+    const adminSupabase = createAdminSupabaseClient();
+    const { data: existingExternal, error: existingExternalError } = await adminSupabase
+      .from("external_competition_mappings")
+      .select("competition_id")
+      .eq("provider", "highlightly")
+      .eq("external_competition_id", externalCompetitionId)
+      .maybeSingle();
+
+    if (existingExternalError) {
+      throw new Error(`No se pudo comprobar la vinculación existente: ${existingExternalError.message}`);
+    }
+    if (existingExternal && Number(existingExternal.competition_id) !== competitionId) {
+      return NextResponse.json(
+        { error: "Esta liga de Highlightly ya está vinculada a otra competición de Value90." },
+        { status: 409 },
+      );
+    }
+
+    const { data, error: saveError } = await adminSupabase
       .from("external_competition_mappings")
       .upsert(
         {

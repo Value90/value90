@@ -10,6 +10,7 @@ import { getMatches } from "@/services/match.service";
 import { getParticipations } from "@/services/participation.service";
 import { getPlayerMatchStats } from "@/services/player-match-stat.service";
 import HighlightlyProgress from "@/components/dashboard/HighlightlyProgress";
+import HighlightlyCompetitions from "@/components/dashboard/HighlightlyCompetitions";
 import {
   getHistPlayerTeamsByTeamAndSeason,
 } from "@/services/hist-player-team.service";
@@ -23,7 +24,7 @@ import type { Participation } from "@/services/participation.service";
 import type { PlayerMatchStat } from "@/services/player-match-stat.service";
 import type { HistPlayerTeam } from "@/services/hist-player-team.service";
 
-type Tab = "teams" | "stages" | "highlightly";
+type Tab = "teams" | "stages" | "highlightly" | "competitions";
 
 interface TeamProgress {
   team: Team;
@@ -90,6 +91,16 @@ export default function ProgresoPage() {
 
   const [activeTab, setActiveTab] =
     useState<Tab>("teams");
+
+  useEffect(() => {
+    const openIncident = (event: Event) => {
+      const detail = (event as CustomEvent<{ competitionId?: number | null }>).detail;
+      setActiveTab("highlightly");
+      if (detail?.competitionId) setSelectedCompetitionId(Number(detail.competitionId));
+    };
+    window.addEventListener("navigate-progress-tab", openIncident);
+    return () => window.removeEventListener("navigate-progress-tab", openIncident);
+  }, []);
 
   const [loading, setLoading] =
     useState(true);
@@ -940,6 +951,8 @@ export default function ProgresoPage() {
 
       <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200 sm:mb-6 sm:gap-2">
 
+        <button type="button" onClick={() => setActiveTab("competitions")} className={`shrink-0 px-4 py-3 text-sm font-semibold transition sm:px-5 ${activeTab === "competitions" ? "border-b-2 border-slate-800 text-slate-800" : "text-slate-500 hover:text-slate-800"}`}>Competición</button>
+
         <button
           type="button"
           onClick={() =>
@@ -986,7 +999,9 @@ export default function ProgresoPage() {
           CARGANDO
           ====================================================== */}
 
-      {loading ? (
+      {activeTab === "competitions" ? (
+        <HighlightlyCompetitions />
+      ) : loading ? (
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500 sm:p-8">
           Cargando progreso...

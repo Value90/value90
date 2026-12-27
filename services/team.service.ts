@@ -26,6 +26,9 @@ async function fetchTeams(): Promise<Team[]> {
   const { data, error } = await supabase
     .from("teams")
     .select("*")
+    .order("display_order", {
+      ascending: true,
+    })
     .order("name", {
       ascending: true,
     });

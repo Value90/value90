@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const input = await request.json() as { seasonId?: number; competitionId?: number; limit?: number; concurrency?: number; skipMatchIds?: number[]; deferV90?: boolean; recalculateFromMatchId?: number };
+    const input = await request.json() as { seasonId?: number; competitionId?: number; limit?: number; concurrency?: number; skipMatchIds?: number[]; deferV90?: boolean; forceLineupRefresh?: boolean; fromDate?: string; throughDate?: string; recalculateFromMatchId?: number };
     const seasonId = Number(input.seasonId);
     const competitionId = Number(input.competitionId);
     const batchLimit = Math.min(500, Math.max(1, Number(input.limit) || 500));
@@ -34,10 +34,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Selecciona temporada y competición." }, { status: 400 });
     }
 
-    const { data: matches, error: matchesError } = await supabase.from("matches")
+    let matchQuery = supabase.from("matches")
       .select("id,date,status,season_id,competition_id,stage_id,home_team_id,away_team_id")
       .eq("season_id", seasonId).eq("competition_id", competitionId).eq("status", "Jugado")
       .order("date", { ascending: true }).limit(1000);
+    if (input.fromDate || input.throughDate) {
+      const validDate = (value: string | undefined) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)));
+      if (!validDate(input.fromDate) || !validDate(input.throughDate) || (input.fromDate && input.throughDate && input.fromDate > input.throughDate)) {
+        return NextResponse.json({ error: "El intervalo de fechas no es válido." }, { status: 400 });
+      }
+      if (input.fromDate) matchQuery = matchQuery.gte("date", `${input.fromDate}T00:00:00.000Z`);
+      if (input.throughDate) matchQuery = matchQuery.lte("date", `${input.throughDate}T23:59:59.999Z`);
+    }
+    const { data: matches, error: matchesError } = await matchQuery;
     if (matchesError) throw new Error(matchesError.message);
     const matchIds = (matches ?? []).map((match) => Number(match.id));
     const mappings: Array<Record<string, unknown>> = [];
@@ -49,7 +58,7 @@ export async function POST(request: NextRequest) {
       mappings.push(...(data ?? []));
     }
     const matchById = new Map((matches ?? []).map((match) => [Number(match.id), match]));
-    const pending = mappings.filter((mapping) => !mapping.final_synced_at)
+    const pending = mappings.filter((mapping) => input.forceLineupRefresh || !mapping.final_synced_at)
       .filter((mapping) => !input.skipMatchIds?.includes(Number(mapping.match_id)))
       .sort((a, b) => new Date(String(matchById.get(Number(a.match_id))?.date)).getTime() - new Date(String(matchById.get(Number(b.match_id))?.date)).getTime())
       .slice(0, batchLimit);
@@ -67,7 +76,7 @@ export async function POST(request: NextRequest) {
           const response = await syncMatchPost(new NextRequest("http://localhost/api/admin/sports/sync", {
           method: "POST",
           headers: { authorization: `Bearer ${cronSecret}`, "content-type": "application/json" },
-          body: JSON.stringify({ matchId: match.id, deferV90: true }),
+          body: JSON.stringify({ matchId: match.id, deferV90: true, forceLineupRefresh: input.forceLineupRefresh === true }),
           }));
           const payload = await response.json() as { results?: Array<Record<string, unknown>>; error?: string };
           if (!response.ok) throw new Error(payload.error ?? "No se pudo sincronizar el partido.");

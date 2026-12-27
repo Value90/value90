@@ -18,14 +18,19 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const localClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+    const localHour = Number(localClock.find((part) => part.type === "hour")?.value);
+    const localMinute = Number(localClock.find((part) => part.type === "minute")?.value);
+    if (localHour !== 23 || localMinute !== 30) return NextResponse.json({ ok: true, skipped: "Esta llamada UTC no corresponde a las 23:30 de Madrid." });
     const supabase = createAdminSupabaseClient();
     const scope = request.nextUrl.searchParams.get("scope") ?? "all";
     const now = new Date();
     const { data: configuredCompetitions, error: configuredError } = await supabase
       .from("external_competition_mappings")
-      .select("competition_id,competitions!inner(name,active)")
+      .select("competition_id,competitions!inner(name,active,highlightly_active)")
       .eq("provider", "highlightly")
-      .eq("competitions.active", true);
+      .eq("competitions.active", true)
+      .eq("competitions.highlightly_active", true);
     if (configuredError) throw new Error(configuredError.message);
     const competitionIds = (configuredCompetitions ?? [])
       .filter((item) => {
@@ -50,11 +55,26 @@ export async function GET(request: NextRequest) {
 
       .map((item) => Number(item.competition_id));
     if (!competitionIds.length) return NextResponse.json({ ok: true, due: 0, processed: 0, skipped: "No hay competiciones activas vinculadas a Highlightly para esta programación." });
+    const madridDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    const madridOffset = (date: Date) => {
+      const zone = new Intl.DateTimeFormat("en", { timeZone: "Europe/Madrid", timeZoneName: "shortOffset" }).formatToParts(date).find((part) => part.type === "timeZoneName")?.value ?? "GMT+0";
+      const match = zone.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+      return match ? (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] ?? 0)) : 0;
+    };
+    const day = madridDate(now);
+    const nextDay = madridDate(new Date(Date.parse(`${day}T12:00:00Z`) + 24 * 60 * 60_000));
+    const boundary = (value: string) => {
+      const approximate = new Date(`${value}T00:00:00Z`);
+      return new Date(approximate.getTime() - madridOffset(approximate) * 60_000).toISOString();
+    };
+    const dayStart = boundary(day);
+    const dayEnd = boundary(nextDay);
     const { data: dueMappings, error } = await supabase.from("external_match_mappings")
       .select("provider,external_match_id,match_id,next_result_sync_at,result_attempts,final_synced_at,match:matches!inner(id,date,status,competition_id)")
       .eq("provider", "highlightly").is("final_synced_at", null)
-      .lte("next_result_sync_at", now.toISOString()).or("result_attempts.is.null,result_attempts.lt.5")
+      .not("next_result_sync_at", "is", null).or("result_attempts.is.null,result_attempts.lt.5")
       .in("match.competition_id", competitionIds)
+      .gte("match.date", dayStart).lt("match.date", dayEnd).lte("match.date", now.toISOString())
       .order("next_result_sync_at", { ascending: true }).limit(MAX_MATCHES_PER_RUN);
     if (error) throw new Error(error.message);
 

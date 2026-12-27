@@ -1362,12 +1362,6 @@ export default function TeamForm({
           </div>
         )}
 
-        {!team && (
-          <div className="rounded-lg bg-slate-50 p-3 text-sm leading-5 text-slate-600 sm:p-4">
-            El orden de visualización se asignará automáticamente.
-          </div>
-        )}
-
         {/* ====================================================
             ACTIVO
             ==================================================== */}
