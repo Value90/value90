@@ -1,0 +1,117 @@
+[
+  {
+    "id": 222,
+    "fields": [
+      "stadium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2768",
+    "venue": "https://www.wikidata.org/wiki/Q214629"
+  },
+  {
+    "id": 224,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1900",
+    "venue": "https://www.wikidata.org/wiki/Q30880646"
+  },
+  {
+    "id": 234,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2052",
+    "venue": "https://www.wikidata.org/wiki/Q270474"
+  },
+  {
+    "id": 228,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2798",
+    "venue": "https://www.wikidata.org/wiki/Q640031"
+  },
+  {
+    "id": 233,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1893",
+    "venue": "https://www.wikidata.org/wiki/Q757182"
+  },
+  {
+    "id": 229,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2693",
+    "venue": "https://www.wikidata.org/wiki/Q610546"
+  },
+  {
+    "id": 223,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q1543",
+    "venue": "https://www.wikidata.org/wiki/Q133566"
+  },
+  {
+    "id": 230,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q8603",
+    "venue": "https://www.wikidata.org/wiki/Q1887221"
+  },
+  {
+    "id": 231,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2609",
+    "venue": "https://www.wikidata.org/wiki/Q159884"
+  },
+  {
+    "id": 226,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q2074",
+    "venue": "https://www.wikidata.org/wiki/Q271568"
+  },
+  {
+    "id": 225,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q13391",
+    "venue": "https://www.wikidata.org/wiki/Q684727"
+  },
+  {
+    "id": 236,
+    "fields": [
+      "stadium",
+      "stadium_capacity"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q845043",
+    "venue": "https://www.wikidata.org/wiki/Q29655396"
+  },
+  {
+    "id": 237,
+    "fields": [
+      "stadium"
+    ],
+    "source": "https://www.wikidata.org/wiki/Q289482",
+    "venue": "https://www.wikidata.org/wiki/Q1851616"
+  }
+]

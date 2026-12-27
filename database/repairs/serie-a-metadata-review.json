@@ -1,0 +1,310 @@
+[
+  {
+    "teamId": 90,
+    "name": "Inter de Milán",
+    "source": "https://www.wikidata.org/wiki/Q631",
+    "venueId": "Q133566",
+    "cityId": "Q490",
+    "year": 1908,
+    "missing": {
+      "city": false,
+      "stadium": false,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Milano",
+    "stadium": "stadio Giuseppe Meazza",
+    "capacity": 75817
+  },
+  {
+    "teamId": 222,
+    "name": "Torino",
+    "source": "https://www.wikidata.org/wiki/Q2768",
+    "venueId": "Q214629",
+    "cityId": "Q495",
+    "year": 2005,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Torino",
+    "stadium": "Stadio Olimpico Grande Torino",
+    "capacity": null
+  },
+  {
+    "teamId": 224,
+    "name": "Cagliari",
+    "source": "https://www.wikidata.org/wiki/Q1900",
+    "venueId": "Q30880646",
+    "cityId": "Q105561376",
+    "year": 1920,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "CRAI Sport Center",
+    "stadium": "Unipol Domus",
+    "capacity": 16416
+  },
+  {
+    "teamId": 234,
+    "name": "Fiorentina",
+    "source": "https://www.wikidata.org/wiki/Q2052",
+    "venueId": "Q270474",
+    "cityId": "Q2044",
+    "year": 1926,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Firenze",
+    "stadium": "stadio Artemio Franchi",
+    "capacity": 43325
+  },
+  {
+    "teamId": 228,
+    "name": "Udinese",
+    "source": "https://www.wikidata.org/wiki/Q2798",
+    "venueId": "Q640031",
+    "cityId": "Q2790",
+    "year": 1896,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Udine",
+    "stadium": "stadio Friuli",
+    "capacity": 25312
+  },
+  {
+    "teamId": 221,
+    "name": "Verona",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 105,
+    "name": "AS Roma",
+    "source": "https://www.wikidata.org/wiki/Q2739",
+    "venueId": "Q159884",
+    "cityId": "Q220",
+    "year": 1927,
+    "missing": {
+      "city": false,
+      "stadium": false,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Roma",
+    "stadium": "Stadio Olimpico",
+    "capacity": 70634
+  },
+  {
+    "teamId": 233,
+    "name": "Bologna",
+    "source": "https://www.wikidata.org/wiki/Q1893",
+    "venueId": "Q757182",
+    "cityId": "Q1891",
+    "year": 1909,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Bologna",
+    "stadium": "stadio Renato Dall'Ara",
+    "capacity": 36462
+  },
+  {
+    "teamId": 229,
+    "name": "Parma",
+    "source": "https://www.wikidata.org/wiki/Q2693",
+    "venueId": "Q610546",
+    "cityId": "Q2683",
+    "year": 1913,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Parma",
+    "stadium": "stadio Ennio Tardini",
+    "capacity": 22352
+  },
+  {
+    "teamId": 223,
+    "name": "AC Milan",
+    "source": "https://www.wikidata.org/wiki/Q1543",
+    "venueId": "Q133566",
+    "cityId": "Q490",
+    "year": 1899,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Milano",
+    "stadium": "stadio Giuseppe Meazza",
+    "capacity": 75817
+  },
+  {
+    "teamId": 227,
+    "name": "Cremonese",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 118,
+    "name": "Atalanta",
+    "source": "https://www.wikidata.org/wiki/Q1886",
+    "venueId": "Q780526",
+    "cityId": "Q628",
+    "year": 1907,
+    "missing": {
+      "city": false,
+      "stadium": false,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Bergamo",
+    "stadium": "stadio di Bergamo",
+    "capacity": 24950
+  },
+  {
+    "teamId": 232,
+    "name": "Pisa",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 230,
+    "name": "Sassuolo",
+    "source": "https://www.wikidata.org/wiki/Q8603",
+    "venueId": "Q1887221",
+    "cityId": "Q8598",
+    "year": 1920,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Sassuolo",
+    "stadium": "Mapei Stadium - Città del Tricolore",
+    "capacity": 21525
+  },
+  {
+    "teamId": 101,
+    "name": "Napoles",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 108,
+    "name": "Como 1907",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 231,
+    "name": "Lazio",
+    "source": "https://www.wikidata.org/wiki/Q2609",
+    "venueId": "Q159884",
+    "cityId": "Q242645",
+    "year": 1900,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Formello",
+    "stadium": "Stadio Olimpico",
+    "capacity": 70634
+  },
+  {
+    "teamId": 226,
+    "name": "Genoa",
+    "source": "https://www.wikidata.org/wiki/Q2074",
+    "venueId": "Q271568",
+    "cityId": "Q1449",
+    "year": 1893,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Genova",
+    "stadium": "stadio Luigi Ferraris",
+    "capacity": 33205
+  },
+  {
+    "teamId": 225,
+    "name": "Lecce",
+    "source": "https://www.wikidata.org/wiki/Q13391",
+    "venueId": "Q684727",
+    "cityId": "Q13386",
+    "year": 1908,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Lecce",
+    "stadium": "stadio Via del Mare",
+    "capacity": 31461
+  },
+  {
+    "teamId": 236,
+    "name": "Frosinone",
+    "source": "https://www.wikidata.org/wiki/Q845043",
+    "venueId": "Q29655396",
+    "cityId": "Q13413",
+    "year": 1928,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Frosinone",
+    "stadium": "Stadio Benito Stirpe",
+    "capacity": 16227
+  },
+  {
+    "teamId": 235,
+    "name": "Venezia",
+    "review": "unverified",
+    "candidates": []
+  },
+  {
+    "teamId": 237,
+    "name": "Monza",
+    "source": "https://www.wikidata.org/wiki/Q289482",
+    "venueId": "Q1851616",
+    "cityId": "Q6252",
+    "year": 1912,
+    "missing": {
+      "city": true,
+      "stadium": true,
+      "year": true,
+      "capacity": true
+    },
+    "city": "Monza",
+    "stadium": "stadio Brianteo",
+    "capacity": null
+  }
+]

@@ -150,3 +150,16 @@ export async function getHighlightlyBoxScore(matchId: number) {
   return request<HighlightlyBoxScoreTeam[]>(`/box-score/${matchId}`);
 }
 
+export interface HighlightlyPlayerProfile {
+  id: number;
+  name: string;
+  fullName?: string | null;
+  profile?: { fullName?: string | null; birthDate?: string | null; citizenship?: string | null } | null;
+}
+
+export async function getHighlightlyPlayer(playerId: number) {
+  const response = await request<HighlightlyPlayerProfile | HighlightlyPlayerProfile[]>(`/players/${playerId}`);
+  const body = Array.isArray(response.body) ? response.body[0] : response.body;
+  return { ...response, body };
+}
+

@@ -131,13 +131,12 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
   const externalKeys = [...new Set(sourceEntries.map((entry) => entry.externalKey))];
   const externalPlayerIds = [...new Set(sourceEntries.map(({ player }) => Number(player.id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
   const seasonId = Number(match.season_id);
-  const [teamMapResult, playersResult, positionsResult] = await Promise.all([
+  const [teamMapResult, positionsResult] = await Promise.all([
     supabase.from("external_team_mappings").select("external_team_id,team_id").eq("provider", "highlightly")
       .in("external_team_id", [lineups.homeTeam.id, lineups.awayTeam.id]),
-    supabase.from("players").select("id,name,short_name,country_id,active"),
     supabase.from("positions").select("id,name,short_name").eq("active", true),
   ]);
-  for (const result of [teamMapResult, playersResult, positionsResult]) if (result.error) throw new Error(result.error.message);
+  for (const result of [teamMapResult, positionsResult]) if (result.error) throw new Error(result.error.message);
   const teamMap = new Map((teamMapResult.data ?? []).map((row) => [Number(row.external_team_id), Number(row.team_id)]));
   const positions = positionsResult.data ?? [];
   const localTeamIds = [...teamMap.values()];
@@ -161,12 +160,22 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (linkedByIdResult.error || linkedRosterResult.error) throw new Error(linkedByIdResult.error?.message ?? linkedRosterResult.error?.message);
+  // Fetch only relevant players, avoiding the API's default row limit and a full table scan per match.
+  const playerIds = [...new Set([...rosterRows, ...(linkedPlayersResult.data ?? []), ...(linkedByIdResult.data ?? []), ...(linkedRosterResult.data ?? [])]
+    .map((row) => Number(row.player_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const players: Array<{ id: number; name: string; short_name: string | null; country_id: number | null; active: boolean }> = [];
+  for (let offset = 0; offset < playerIds.length; offset += 100) {
+    const result = await supabase.from("players").select("id,name,short_name,country_id,active").in("id", playerIds.slice(offset, offset + 100));
+    if (result.error) throw new Error(result.error.message);
+    players.push(...(result.data ?? []));
+  }
   const linkedPlayers = new Map((linkedPlayersResult.data ?? []).map((row) => [`${row.external_player_key}:${row.team_id}`, row]));
-  const playersById = new Map((playersResult.data ?? []).map((player) => [Number(player.id), player]));
+  const playersById = new Map(players.map((player) => [Number(player.id), player]));
   const linkedByExternalId = new Map((linkedByIdResult.data ?? []).filter((row) => row.external_player_id != null)
     .map((row) => [`${row.external_player_id}:${row.team_id}`, row]));
   const linkedHistory = [...(linkedRosterResult.data ?? [])];
   const participants: Array<Record<string, unknown>> = [];
+  const mappingRows = new Map<string, Record<string, unknown>>();
   let pending = 0;
 
   for (const sourceTeam of [lineups.homeTeam, lineups.awayTeam]) {
@@ -186,11 +195,11 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
         : null;
       const rosterCandidates = rosterRows.filter((row) => Number(row.team_id) === teamId
         && Number(row.season_id) === seasonId && Number(row.shirt_number) === Number(player.number)
-        && (playersResult.data ?? []).some((item) => Number(item.id) === Number(row.player_id)
+        && players.some((item) => Number(item.id) === Number(row.player_id)
           && nameMatchesAbbreviation(player.name, item.name, item.short_name ?? "")));
       const strictCandidateIds = [...new Set(rosterCandidates.map((row) => Number(row.player_id)))];
       const strictPlayer = strictCandidateIds.length === 1
-        ? (playersResult.data ?? []).find((item) => Number(item.id) === strictCandidateIds[0]) ?? null
+        ? players.find((item) => Number(item.id) === strictCandidateIds[0]) ?? null
         : null;
       const localPlayer = linkedPlayer ?? strictPlayer;
       const rosterPositionId = rosterCandidates.find((row) => Number(row.player_id) === Number(localPlayer?.id))?.position_id
@@ -214,8 +223,7 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
         captain: false,
         updated_at: new Date().toISOString(),
       };
-      const savedMap = await supabase.from("external_player_mappings").upsert(mapRow, { onConflict: "provider,external_player_key,match_id" });
-      if (savedMap.error) throw new Error(savedMap.error.message);
+      mappingRows.set(externalKey, mapRow);
       if (!localPlayer || !position) {
         pending += 1;
         continue;
@@ -236,6 +244,10 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
     }
   }
 
+  if (mappingRows.size) {
+    const saved = await supabase.from("external_player_mappings").upsert([...mappingRows.values()], { onConflict: "provider,external_player_key,match_id" });
+    if (saved.error) throw new Error(saved.error.message);
+  }
   if (participants.length) {
     const saved = await supabase.from("participations").upsert(participants, { onConflict: "match_id,player_id", defaultToNull: false });
     if (saved.error) throw new Error(saved.error.message);
@@ -284,15 +296,6 @@ async function syncHighlightlyResult(
   }).eq("id", mapping.match_id);
   if (updatedMatch.error) throw new Error(updatedMatch.error.message);
 
-  let lineupSummary: { participants: number; pendingPlayers: number } | null = null;
-  if (!isCancelled(state) && (!mapping.lineup_synced_at || options.forceLineupRefresh)) {
-    const lineupResponse = await getHighlightlyLineups(Number(mapping.external_match_id));
-    callsUsed += 1;
-    callsRemaining = lineupResponse.remaining;
-    callsLimit = lineupResponse.limit;
-    lineupSummary = await syncLineup(supabase, mapping, match, lineupResponse.body);
-  }
-
   const boxScoreResponse = !isCancelled(state)
     ? await getHighlightlyBoxScore(Number(mapping.external_match_id))
     : { body: [], remaining: callsRemaining, limit: callsLimit };
@@ -300,6 +303,35 @@ async function syncHighlightlyResult(
   callsRemaining = boxScoreResponse.remaining;
   callsLimit = boxScoreResponse.limit;
   const boxScoreTeams = boxScoreResponse.body;
+
+  let lineupSummary: { participants: number; pendingPlayers: number } | null = null;
+  if (!isCancelled(state) && (!mapping.lineup_synced_at || options.forceLineupRefresh)) {
+    const lineupResponse = await getHighlightlyLineups(Number(mapping.external_match_id));
+    callsUsed += 1;
+    callsRemaining = lineupResponse.remaining;
+    callsLimit = lineupResponse.limit;
+    let lineups = lineupResponse.body;
+    if (!lineups?.homeTeam?.id || !lineups?.awayTeam?.id) {
+      // Some completed matches have an empty lineup response but a valid box score.
+      const fromBoxScore = (teamId: number) => {
+        const source = boxScoreTeams.find((item) => Number(item.team?.id) === teamId);
+        if (!source?.players?.length) return null;
+        const players = source.players.filter((player) => player.name && Number(player.id) > 0);
+        const convert = (player: (typeof players)[number]) => ({
+          id: player.id, name: player.fullName || player.name,
+          number: player.shirtNumber ?? 0, position: player.position,
+        });
+        const starters = players.filter((player) => !player.isSubstitute).map(convert);
+        if (!starters.length) return null;
+        return { id: source.team.id, name: source.team.name, formation: "", initialLineup: [starters], substitutes: players.filter((player) => player.isSubstitute).map(convert) };
+      };
+      const homeTeam = fromBoxScore(Number(detail.homeTeam?.id));
+      const awayTeam = fromBoxScore(Number(detail.awayTeam?.id));
+      if (!homeTeam || !awayTeam) throw new Error("Highlightly todavía no ofrece alineaciones ni estadísticas de ambos equipos.");
+      lineups = { homeTeam, awayTeam };
+    }
+    lineupSummary = await syncLineup(supabase, mapping, match, lineups);
+  }
   const providerHasIndividualStats = boxScoreTeams.some((team) => (team.players ?? []).some((player) => player.statistics != null));
   let events = Array.isArray(detail.events) ? detail.events : [];
   if (!isCancelled(state) && !events.length && boxScoreTeams.some((team) => (team.players ?? []).some((player) => player.isSubstitute && Number(player.minutesPlayed) === 0))) {
