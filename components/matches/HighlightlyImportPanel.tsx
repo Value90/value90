@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getPlayers, type Player } from "@/services/player.service";
 import PlayerForm from "@/components/players/PlayerForm";
 import { getPositions, type Position } from "@/services/position.service";
@@ -75,6 +75,8 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState<PendingPlayer[]>([]);
   const [pendingTotal, setPendingTotal] = useState(0);
+  const attemptedAutomatic = useRef(new Set<string>());
+  const pendingRequest = useRef(0);
   const [incidentPage, setIncidentPage] = useState(1);
   const [players, setPlayers] = useState<Player[]>([]);
   const [positions, setPositions] = useState<Position[]>([]);
@@ -113,27 +115,48 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
   }, []);
 
   const loadPending = useCallback(async (page: number) => {
+    const requestId = ++pendingRequest.current;
     const response = await fetch(`/api/admin/sports/pending-players?page=${page}`, { cache: "no-store" });
     const payload = await response.json();
+    if (requestId !== pendingRequest.current) return 0;
     if (!response.ok) throw new Error(payload.error ?? "No se pudieron cargar las incidencias.");
     let rows: PendingPlayer[] = payload.pending ?? [];
-    const autoLinkResults = await Promise.all(rows.filter((item) => item.auto_match).map(async (item) => {
-      const linked = await fetch("/api/admin/sports/pending-players", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, player_id: item.auto_match!.player_id, position_id: item.auto_match!.position_id, decision: "matched_existing" }),
-      });
-      return linked.ok;
-    }));
-    const autoLinked = autoLinkResults.filter(Boolean).length;
+    setPending(rows);
+    setPendingTotal(Number(payload.total ?? rows.length));
+    const autoLinkResults: boolean[] = [];
+    // Keep requests bounded so reviewing a page does not overload the API.
+    const autoMatches = rows.filter((item) => item.auto_match && !attemptedAutomatic.current.has(incidentKey(item)));
+    for (let i = 0; i < autoMatches.length; i += 3) {
+      if (requestId !== pendingRequest.current) return 0;
+      autoLinkResults.push(...await Promise.all(autoMatches.slice(i, i + 3).map(async (item) => {
+        attemptedAutomatic.current.add(incidentKey(item));
+        try {
+          const linked = await fetch("/api/admin/sports/pending-players", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, player_id: item.auto_match!.player_id, position_id: item.auto_match!.position_id, decision: "matched_existing" }),
+          });
+          const result = await linked.json();
+          return linked.ok && result.linked === true;
+        } catch { return false; }
+      })));
+    }
+    if (requestId !== pendingRequest.current) return 0;
+    let autoLinked = autoLinkResults.filter(Boolean).length;
     let autoCreated = 0;
     let autoCreatedLinked = 0;
-    for (const item of rows.filter((entry) => !entry.provisional_player && !entry.suggestions.some((candidate) => candidate.score >= 60))) {
+    for (const item of rows.filter((entry) => !entry.auto_match && !entry.provisional_player && entry.suggestions.length === 0 && !attemptedAutomatic.current.has(incidentKey(entry)))) {
+      if (requestId !== pendingRequest.current) return 0;
+      attemptedAutomatic.current.add(incidentKey(item));
       try {
         const researched = await fetch("/api/admin/sports/pending-players", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ provider: item.provider, external_player_key: item.external_player_key, action: "create_if_unmatched" }),
         });
         const researchedPayload = await researched.json();
+        if (researched.ok && researchedPayload.linked && !researchedPayload.created) {
+          autoLinked += 1;
+          continue;
+        }
         if (!researched.ok || !researchedPayload.created || !researchedPayload.player) continue;
         autoCreated += 1;
         if (researchedPayload.linked) {
@@ -152,6 +175,7 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     if (autoLinked || autoCreated) {
       const refreshed = await fetch(`/api/admin/sports/pending-players?page=${page}`, { cache: "no-store" });
       const refreshedPayload = await refreshed.json();
+      if (requestId !== pendingRequest.current) return 0;
       if (!refreshed.ok) throw new Error(refreshedPayload.error ?? "No se pudieron actualizar las incidencias.");
       rows = refreshedPayload.pending ?? [];
       setPendingTotal(Number(refreshedPayload.total ?? rows.length));
@@ -163,7 +187,7 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     } else {
       setPendingTotal(Number(payload.total ?? rows.length));
     }
-    setPending(rows);
+    if (requestId === pendingRequest.current) setPending(rows);
     return autoLinked;
   }, []);
   

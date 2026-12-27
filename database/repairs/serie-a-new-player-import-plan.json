@@ -1,0 +1,5986 @@
+{
+  "scope": "Serie A 2025/26 y 2026/27, incidencias pendientes del 27/12/2026",
+  "plan": [
+    {
+      "key": "2561503",
+      "externalPlayerId": 2561503,
+      "source": "Martin Frese",
+      "fullName": "Martin Frese",
+      "birthDate": "1998-01-04",
+      "citizenship": "Denmark",
+      "team": "verona",
+      "sourceUrl": "https://hellasverona.it/en/news/welcome-martin-frese-new-yellow-blue-defender",
+      "matchIds": [
+        2385,
+        2399,
+        2410,
+        2418,
+        2431,
+        2452,
+        2463,
+        2468,
+        2480,
+        2489,
+        2502,
+        2514,
+        2534,
+        2541,
+        2572,
+        2584,
+        2590,
+        2619,
+        2632,
+        2643,
+        2650,
+        2671,
+        2682,
+        2687,
+        2703,
+        2714,
+        2719,
+        2732,
+        2736,
+        2745,
+        2756
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "38149909",
+      "externalPlayerId": 38149909,
+      "source": "Amin Sarr",
+      "fullName": "Amin Sarr",
+      "birthDate": "2001-03-11",
+      "citizenship": "Sweden, Senegal",
+      "matchIds": [
+        2385,
+        2399,
+        2431,
+        2452,
+        2463,
+        2468,
+        2480,
+        2489,
+        2502,
+        2514,
+        2519,
+        2541,
+        2545,
+        2556,
+        2566,
+        2572,
+        2584,
+        2590,
+        2603,
+        2619,
+        2632,
+        2643,
+        2650,
+        2671,
+        2682,
+        2703,
+        2714,
+        2719,
+        2732,
+        2736,
+        2745,
+        2756
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "84990283",
+      "externalPlayerId": 84990283,
+      "source": "Fallou Cham",
+      "fullName": "Fallou Cham",
+      "birthDate": "2006-02-14",
+      "citizenship": "The Gambia, Senegal",
+      "matchIds": [
+        2385,
+        2399,
+        2410,
+        2418,
+        2431,
+        2438,
+        2452,
+        2463,
+        2468,
+        2480,
+        2489,
+        2502,
+        2514,
+        2519,
+        2534,
+        2541,
+        2545,
+        2556,
+        2566,
+        2572,
+        2584,
+        2590,
+        2603,
+        2619,
+        2632,
+        2643,
+        2650,
+        2671,
+        2682,
+        2687,
+        2703,
+        2714,
+        2719,
+        2745,
+        2756
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "25195044",
+      "externalPlayerId": 25195044,
+      "source": "Niels Nkounkou",
+      "fullName": "Niels Patrick Nkounkou",
+      "birthDate": "2000-11-01",
+      "citizenship": "France, Congo",
+      "matchIds": [
+        2386,
+        2414,
+        2471,
+        2498,
+        2606,
+        2625,
+        2639,
+        2646,
+        2702,
+        2713,
+        2716
+      ],
+      "teamIds": [
+        222
+      ]
+    },
+    {
+      "key": "5071493",
+      "externalPlayerId": 5071493,
+      "source": "Gennaro Borrelli",
+      "fullName": "Gennaro Borrelli",
+      "birthDate": "2000-03-10",
+      "citizenship": "Italy",
+      "matchIds": [
+        2387,
+        2426,
+        2443,
+        2453,
+        2464,
+        2541,
+        2552,
+        2561,
+        2570,
+        2580,
+        2598,
+        2606,
+        2612,
+        2621,
+        2630,
+        2641,
+        2654,
+        2665,
+        2676,
+        2687,
+        2699,
+        2709,
+        2722,
+        2744,
+        2750,
+        2760,
+        3078,
+        3091
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "63817334",
+      "externalPlayerId": 63817334,
+      "source": "Zachary Athekame",
+      "fullName": "Zachary Athekame",
+      "birthDate": "2004-12-13",
+      "citizenship": "Switzerland, Nigeria",
+      "matchIds": [
+        2387,
+        2403,
+        2406,
+        2419,
+        2438,
+        2451,
+        2455,
+        2471,
+        2476,
+        2500,
+        2508,
+        2515,
+        2525,
+        2535,
+        2546,
+        2557,
+        2565,
+        2579,
+        2603,
+        2620,
+        2660,
+        2667,
+        2683,
+        2694,
+        2696,
+        2717,
+        2731
+      ],
+      "teamIds": [
+        223
+      ]
+    },
+    {
+      "key": "6756358",
+      "externalPlayerId": 6756358,
+      "source": "Zé Pedro",
+      "fullName": "José Pedro da Silva Figueiredo Freitas",
+      "birthDate": "1997-06-06",
+      "citizenship": "Portugal",
+      "matchIds": [
+        2387,
+        2413,
+        2420,
+        2426,
+        2443,
+        2453,
+        2464,
+        2474,
+        2479,
+        2493,
+        2504,
+        2511,
+        2516,
+        2526,
+        2541,
+        2552,
+        2561,
+        2676,
+        2699,
+        2709,
+        2722,
+        2744,
+        2938,
+        2953,
+        2955,
+        2965,
+        2984,
+        2993,
+        2999,
+        3013,
+        3023,
+        3026,
+        3037,
+        3052,
+        3061,
+        3066,
+        3078,
+        3091
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "19152070",
+      "externalPlayerId": 19152070,
+      "source": "Lameck Banda",
+      "fullName": "Lameck Banda",
+      "birthDate": "2001-01-29",
+      "citizenship": "Zambia",
+      "matchIds": [
+        2388,
+        2396,
+        2411,
+        2424,
+        2431,
+        2435,
+        2447,
+        2457,
+        2466,
+        2482,
+        2490,
+        2503,
+        2512,
+        2530,
+        2540,
+        2551,
+        2557,
+        2574,
+        2587,
+        2594,
+        2624,
+        2631,
+        2639,
+        2648,
+        2670,
+        2684,
+        2692,
+        2704,
+        2712,
+        2718,
+        2764
+      ],
+      "teamIds": [
+        225
+      ]
+    },
+    {
+      "key": "46945983",
+      "externalPlayerId": 46945983,
+      "source": "Kialonda Gaspar",
+      "fullName": "Esmevânio Kialonda Gaspar",
+      "birthDate": "1997-09-27",
+      "citizenship": "Angola",
+      "matchIds": [
+        2388,
+        2512,
+        2516,
+        2530,
+        2540,
+        2574,
+        2587,
+        2594,
+        2624,
+        2631,
+        2639,
+        2648,
+        2670,
+        2684,
+        2692,
+        2704,
+        2712,
+        2718,
+        2734,
+        2740,
+        2753,
+        2764,
+        2943,
+        2961,
+        2966,
+        2992,
+        3016,
+        3030,
+        3045,
+        3066,
+        3076,
+        3089
+      ],
+      "teamIds": [
+        225
+      ]
+    },
+    {
+      "key": "99210930",
+      "externalPlayerId": 99210930,
+      "source": "Mamedi Doucoure",
+      "fullName": "Mamedi Doucouré",
+      "birthDate": "2007-01-19",
+      "citizenship": "France, Mali",
+      "matchIds": [
+        2388,
+        2403,
+        2408,
+        2429,
+        2487,
+        2501,
+        3077,
+        3092
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "20429283",
+      "externalPlayerId": 20429283,
+      "source": "Michele Collocolo",
+      "fullName": "Michele Collocolo",
+      "birthDate": "1999-11-08",
+      "citizenship": "Italy",
+      "matchIds": [
+        2389,
+        2395,
+        2550,
+        2556,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "20443934",
+      "externalPlayerId": 20443934,
+      "source": "Tommaso Barbieri",
+      "fullName": "Tommaso Barbieri",
+      "birthDate": "2002-08-26",
+      "citizenship": "Italy",
+      "matchIds": [
+        2389,
+        2395,
+        2409,
+        2416,
+        2434,
+        2439,
+        2453,
+        2472,
+        2475,
+        2490,
+        2500,
+        2520,
+        2527,
+        2550,
+        2556,
+        2580,
+        2591,
+        2602,
+        2614,
+        2623,
+        2631,
+        2635,
+        2649,
+        2664,
+        2672,
+        2678,
+        2690,
+        2695,
+        2711
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "4954929",
+      "externalPlayerId": 4954929,
+      "source": "Giuseppe Pezzella",
+      "fullName": "Giuseppe Pezzella",
+      "birthDate": "1997-11-29",
+      "citizenship": "Italy",
+      "matchIds": [
+        2389,
+        2395,
+        2409,
+        2416,
+        2434,
+        2439,
+        2453,
+        2461,
+        2472,
+        2490,
+        2500,
+        2507,
+        2520,
+        2527,
+        2538,
+        2550,
+        2569,
+        2580,
+        2591,
+        2602,
+        2614,
+        2623,
+        2635,
+        2649,
+        2695,
+        2711,
+        2724,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "4978113",
+      "externalPlayerId": 4978113,
+      "source": "Matteo Bianchetti",
+      "fullName": "Matteo Bianchetti",
+      "birthDate": "1993-03-17",
+      "citizenship": "Italy",
+      "matchIds": [
+        2389,
+        2395,
+        2409,
+        2416,
+        2461,
+        2472,
+        2490,
+        2500,
+        2550,
+        2556,
+        2569,
+        2580,
+        2602,
+        2623,
+        2631,
+        2635,
+        2649,
+        2664,
+        2672,
+        2678,
+        2690,
+        2695,
+        2711,
+        2724,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "5025125",
+      "externalPlayerId": 5025125,
+      "source": "Jari Vandeputte",
+      "fullName": "Jari Vandeputte",
+      "birthDate": "1996-02-14",
+      "citizenship": "Belgium",
+      "matchIds": [
+        2389,
+        2395,
+        2409,
+        2434,
+        2439,
+        2453,
+        2461,
+        2472,
+        2475,
+        2490,
+        2500,
+        2550,
+        2556,
+        2569,
+        2580,
+        2591,
+        2614,
+        2623,
+        2631,
+        2635,
+        2649,
+        2664,
+        2672,
+        2678,
+        2690,
+        2695,
+        2711,
+        2724,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "29392314",
+      "externalPlayerId": 29392314,
+      "source": "Oier Zarraga",
+      "fullName": "Oier Zarraga Egaña",
+      "birthDate": "1999-01-04",
+      "citizenship": "Spain",
+      "matchIds": [
+        2390,
+        2423,
+        2425,
+        2442,
+        2451,
+        2458,
+        2473,
+        2481,
+        2495,
+        2505,
+        2521,
+        2530,
+        2536,
+        2545,
+        2581,
+        2618,
+        2642,
+        2674,
+        2709,
+        2731,
+        2739,
+        2746,
+        2756,
+        2936,
+        2958,
+        2970,
+        2979,
+        3030,
+        3035,
+        3065
+      ],
+      "teamIds": [
+        228
+      ]
+    },
+    {
+      "key": "81731160",
+      "externalPlayerId": 81731160,
+      "source": "Branimir Mlačić",
+      "fullName": "Branimir Mlacic",
+      "birthDate": "2007-03-12",
+      "citizenship": "Croatia",
+      "matchIds": [
+        2390,
+        2413,
+        2423,
+        2442,
+        2481,
+        2492,
+        2495
+      ],
+      "teamIds": [
+        228
+      ]
+    },
+    {
+      "key": "47095713",
+      "externalPlayerId": 47095713,
+      "source": "Gioele Zacchi",
+      "fullName": "Gioele Zacchi",
+      "birthDate": "2003-07-10",
+      "citizenship": "Italy",
+      "matchIds": [
+        2391
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "98749826",
+      "externalPlayerId": 98749826,
+      "source": "Tommaso Macchioni",
+      "fullName": "Tommaso Macchioni",
+      "birthDate": "2006-04-04",
+      "citizenship": "Italy",
+      "matchIds": [
+        2391,
+        3088
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "10293528",
+      "externalPlayerId": 10293528,
+      "source": "Alessio Furlanetto",
+      "fullName": "Alessio Furlanetto",
+      "birthDate": "2002-02-07",
+      "citizenship": "Italy",
+      "matchIds": [
+        2392,
+        2400
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "19879790",
+      "externalPlayerId": 19879790,
+      "source": "Filip Stojilković",
+      "fullName": "Filip Stojilković",
+      "birthDate": "2000-01-04",
+      "citizenship": "Switzerland, Serbia",
+      "matchIds": [
+        2392,
+        2401,
+        2409,
+        2424,
+        2433,
+        2460,
+        2469,
+        2491,
+        2496,
+        2506,
+        2525,
+        2534,
+        2543
+      ],
+      "teamIds": [
+        232
+      ]
+    },
+    {
+      "key": "297038",
+      "externalPlayerId": 297038,
+      "source": "Adam Marušić",
+      "fullName": "Adam Marušić",
+      "birthDate": "1992-10-17",
+      "citizenship": "Montenegro, Serbia",
+      "matchIds": [
+        2392,
+        2400,
+        2412,
+        2416,
+        2462,
+        2467,
+        2476,
+        2485,
+        2498,
+        2511,
+        2523,
+        2528,
+        2544,
+        2551,
+        2555,
+        2572,
+        2592,
+        2605,
+        2614,
+        2622,
+        2629,
+        2640,
+        2648,
+        2655,
+        2665,
+        2675,
+        2685,
+        2697,
+        2715,
+        2730,
+        2738,
+        2745,
+        2759,
+        3086
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "3544569",
+      "externalPlayerId": 3544569,
+      "source": "Boulaye Dia",
+      "fullName": "Boulaye Dia",
+      "birthDate": "1996-11-16",
+      "citizenship": "Senegal, France",
+      "matchIds": [
+        2392,
+        2400,
+        2412,
+        2416,
+        2425,
+        2441,
+        2445,
+        2462,
+        2467,
+        2476,
+        2485,
+        2498,
+        2523,
+        2551,
+        2640,
+        2648,
+        2655,
+        2665,
+        2675,
+        2685,
+        2697,
+        2713,
+        2715,
+        2730,
+        2738,
+        2745,
+        2759,
+        3077,
+        3086
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "14975730",
+      "externalPlayerId": 14975730,
+      "source": "Thijs Dallinga",
+      "fullName": "Thijs Dallinga",
+      "birthDate": "2000-08-03",
+      "citizenship": "Netherlands",
+      "matchIds": [
+        2393,
+        2398,
+        2467,
+        2478,
+        2505,
+        2531,
+        2535,
+        2548,
+        2585,
+        2601,
+        2616,
+        2629,
+        2635,
+        2653,
+        2658,
+        2668,
+        2679,
+        2708,
+        2718,
+        2733,
+        2737,
+        2752
+      ],
+      "teamIds": [
+        233
+      ]
+    },
+    {
+      "key": "4910332",
+      "externalPlayerId": 4910332,
+      "source": "Lorenzo De Silvestri",
+      "fullName": "Lorenzo De Silvestri",
+      "birthDate": "1988-05-23",
+      "citizenship": "Italy",
+      "matchIds": [
+        2393,
+        2420,
+        2432,
+        2478,
+        2496,
+        2616,
+        2629,
+        2653,
+        2699,
+        2718,
+        2733,
+        2761,
+        3053
+      ],
+      "teamIds": [
+        233
+      ]
+    },
+    {
+      "key": "5047826",
+      "externalPlayerId": 5047826,
+      "source": "Luca Lezzerini",
+      "fullName": "Luca Lezzerini",
+      "birthDate": "1995-03-24",
+      "citizenship": "Italy",
+      "matchIds": [
+        2394
+      ],
+      "teamIds": [
+        234
+      ]
+    },
+    {
+      "key": "61665891",
+      "externalPlayerId": 61665891,
+      "source": "Dominic Vavassori",
+      "fullName": "Dominic Vavassori",
+      "birthDate": "2005-12-09",
+      "citizenship": "Italy, Brazil",
+      "matchIds": [
+        2394
+      ],
+      "teamIds": [
+        185
+      ]
+    },
+    {
+      "key": "6624338",
+      "externalPlayerId": 6624338,
+      "source": "Dodô",
+      "fullName": "Domilson Cordeiro dos Santos",
+      "birthDate": "1998-11-17",
+      "citizenship": "Brazil",
+      "matchIds": [
+        2394,
+        2402,
+        2408,
+        2415,
+        2430,
+        2435,
+        2445,
+        2465,
+        2475,
+        2488,
+        2506,
+        2524,
+        2532,
+        2542,
+        2552,
+        2559,
+        2573,
+        2583,
+        2591,
+        2608,
+        2610,
+        2619,
+        2634,
+        2637,
+        2652,
+        2657,
+        2670,
+        2677,
+        2686,
+        2696,
+        2707,
+        2720,
+        2727,
+        2742,
+        2747,
+        2760,
+        2939,
+        2948,
+        3019,
+        3029,
+        3044,
+        3085
+      ],
+      "teamIds": [
+        234
+      ]
+    },
+    {
+      "key": "4912103",
+      "externalPlayerId": 4912103,
+      "source": "Andrea Belotti",
+      "fullName": "Andrea Belotti",
+      "birthDate": "1993-12-20",
+      "citizenship": "Italy",
+      "matchIds": [
+        2397,
+        2413,
+        2426,
+        2443,
+        2453,
+        2722,
+        2734,
+        2744
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "70466312",
+      "externalPlayerId": 70466312,
+      "source": "Mattia Mosconi",
+      "fullName": "Mattia Mosconi",
+      "birthDate": "2007-03-26",
+      "citizenship": "Italy",
+      "matchIds": [
+        2399,
+        2412
+      ],
+      "teamIds": [
+        90
+      ]
+    },
+    {
+      "key": "312172",
+      "externalPlayerId": 312172,
+      "source": "Ruslan Malinovskyi",
+      "fullName": "Ruslan Malinovskyi",
+      "birthDate": "1993-05-04",
+      "citizenship": "Ukraine",
+      "matchIds": [
+        2403,
+        2408,
+        2421,
+        2429,
+        2449,
+        2456,
+        2473,
+        2480,
+        2487,
+        2501,
+        2510,
+        2520,
+        2533,
+        2544,
+        2548,
+        2560,
+        2570,
+        2579,
+        2596,
+        2599,
+        2609,
+        2617,
+        2626,
+        2643,
+        2654,
+        2666,
+        2678,
+        2689,
+        2698,
+        2706,
+        2715,
+        2733,
+        2735,
+        2748
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "66699395",
+      "externalPlayerId": 66699395,
+      "source": "Isaac",
+      "fullName": "Isaac Aguiar Tomich",
+      "birthDate": "2004-03-26",
+      "citizenship": "Brazil, Croatia",
+      "matchIds": [
+        2410,
+        2438,
+        2545
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "296555",
+      "externalPlayerId": 296555,
+      "source": "Patric",
+      "fullName": "Patricio Gabarrón Gil",
+      "birthDate": "1993-04-17",
+      "citizenship": "Spain",
+      "matchIds": [
+        2412,
+        2416,
+        2425,
+        2441,
+        2445,
+        2467,
+        2476,
+        2485,
+        2523,
+        2528,
+        2622,
+        2629,
+        2648,
+        2715
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "69457647",
+      "externalPlayerId": 69457647,
+      "source": "Edoardo Motta",
+      "fullName": "Edoardo Motta",
+      "birthDate": "2005-01-13",
+      "citizenship": "Italy",
+      "matchIds": [
+        2412,
+        2416,
+        2425,
+        2441,
+        2445,
+        2462,
+        2467,
+        2476,
+        2485
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "20452789",
+      "externalPlayerId": 20452789,
+      "source": "Federico Baschirotto",
+      "fullName": "Federico Baschirotto",
+      "birthDate": "1996-09-20",
+      "citizenship": "Italy",
+      "matchIds": [
+        2416,
+        2434,
+        2439,
+        2453,
+        2520,
+        2527,
+        2538,
+        2550,
+        2556,
+        2569,
+        2580,
+        2591,
+        2602,
+        2614,
+        2623,
+        2631,
+        2635,
+        2649,
+        2664,
+        2672,
+        2678,
+        2690,
+        2695,
+        2711,
+        2724,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "42957047",
+      "externalPlayerId": 42957047,
+      "source": "Warren Bondo",
+      "fullName": "Warren Pierre Bondo",
+      "birthDate": "2003-09-15",
+      "citizenship": "France, DR Congo",
+      "matchIds": [
+        2416,
+        2434,
+        2439,
+        2453,
+        2461,
+        2475,
+        2507,
+        2556,
+        2569,
+        2580,
+        2591,
+        2602,
+        2614,
+        2623,
+        2631,
+        2635,
+        2649,
+        2664,
+        2672,
+        2678,
+        2695,
+        2711,
+        2724,
+        2729,
+        2736,
+        2754,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "20513647",
+      "externalPlayerId": 20513647,
+      "source": "Aster Vranckx",
+      "fullName": "Aster Jan Vranckx",
+      "birthDate": "2002-10-04",
+      "citizenship": "Belgium, DR Congo",
+      "matchIds": [
+        2430,
+        2470,
+        2478,
+        2562,
+        2576,
+        2586,
+        2611,
+        2666,
+        2676,
+        2688,
+        2704,
+        2714,
+        2721,
+        2726,
+        2738,
+        2754
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "6721582",
+      "externalPlayerId": 6721582,
+      "source": "Jean Onana",
+      "fullName": "Jean Emile Junior Onana Onana",
+      "birthDate": "2000-01-08",
+      "citizenship": "Cameroon",
+      "matchIds": [
+        2437,
+        2510,
+        2689
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "51191",
+      "externalPlayerId": 51191,
+      "source": "Elseid Hysaj",
+      "fullName": "Elseid Hysaj",
+      "birthDate": "1994-02-02",
+      "citizenship": "Albania",
+      "matchIds": [
+        2441,
+        2583,
+        2713,
+        2715,
+        2745
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "45288005",
+      "externalPlayerId": 45288005,
+      "source": "Edoardo Iannoni",
+      "fullName": "Edoardo Iannoni",
+      "birthDate": "2001-04-11",
+      "citizenship": "Italy",
+      "matchIds": [
+        2449,
+        2470,
+        2499,
+        2514,
+        2550,
+        2562,
+        2576,
+        2586,
+        2644,
+        2659,
+        2676,
+        2704,
+        2714,
+        2721,
+        2754
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "4955734",
+      "externalPlayerId": 4955734,
+      "source": "Luca Mazzitelli",
+      "fullName": "Luca Mazzitelli",
+      "birthDate": "1995-11-15",
+      "citizenship": "Italy",
+      "matchIds": [
+        2453,
+        2479,
+        2511,
+        2516,
+        2526,
+        2541,
+        2552,
+        2561,
+        2570,
+        2580,
+        2598,
+        2606,
+        2612,
+        2676,
+        2734,
+        2760
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "98335412",
+      "externalPlayerId": 98335412,
+      "source": "Edoardo Sadotti",
+      "fullName": "Edoardo Sadotti",
+      "birthDate": "2006-02-27",
+      "citizenship": "Italy",
+      "matchIds": [
+        2463
+      ],
+      "teamIds": [
+        234
+      ]
+    },
+    {
+      "key": "54187441",
+      "externalPlayerId": 54187441,
+      "source": "Semih Kılıçsoy",
+      "fullName": "Semih Kılıçsoy",
+      "birthDate": "2005-08-15",
+      "citizenship": "Türkiye",
+      "matchIds": [
+        2464,
+        2474,
+        2479,
+        2493,
+        2504,
+        2511,
+        2516,
+        2526,
+        2541,
+        2552,
+        2561,
+        2570,
+        2580,
+        2598,
+        2606,
+        2612,
+        2630,
+        2641,
+        2665,
+        2699,
+        2734,
+        2760
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "90781292",
+      "externalPlayerId": 90781292,
+      "source": "Yvan Maye",
+      "fullName": "Yvan Ezekiel Kouadio Maye",
+      "birthDate": "2006-03-21",
+      "citizenship": "France, Cote d'Ivoire",
+      "matchIds": [
+        2465,
+        2633
+      ],
+      "teamIds": [
+        90
+      ]
+    },
+    {
+      "key": "5942664",
+      "externalPlayerId": 5942664,
+      "source": "Calvin Stengs",
+      "fullName": "Calvin Stengs",
+      "birthDate": "1998-12-18",
+      "citizenship": "Netherlands, Suriname",
+      "matchIds": [
+        2469,
+        2543,
+        2739,
+        2749
+      ],
+      "teamIds": [
+        232
+      ]
+    },
+    {
+      "key": "67560101",
+      "externalPlayerId": 67560101,
+      "source": "Othniël Raterink",
+      "fullName": "Othniël Raterink",
+      "birthDate": "2006-04-07",
+      "citizenship": "Netherlands, DR Congo",
+      "matchIds": [
+        2474
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "4894071",
+      "externalPlayerId": 4894071,
+      "source": "Federico Ceccherini",
+      "fullName": "Federico Ceccherini",
+      "birthDate": "1992-05-11",
+      "citizenship": "Italy",
+      "matchIds": [
+        2475,
+        2527,
+        2538,
+        2556,
+        2614,
+        2623,
+        2711,
+        2729,
+        2762
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "61667340",
+      "externalPlayerId": 61667340,
+      "source": "Riyad Idrissi",
+      "fullName": "Riyad Idrissi",
+      "birthDate": "2005-06-13",
+      "citizenship": "Italy, Morocco",
+      "matchIds": [
+        2493,
+        2504,
+        2511,
+        2516,
+        2526,
+        2541,
+        2552,
+        2561,
+        2570,
+        2598,
+        2606,
+        2612,
+        2621,
+        2630,
+        2641,
+        2654,
+        2665,
+        2676,
+        2722,
+        2750,
+        2760,
+        2955
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "5072781",
+      "externalPlayerId": 5072781,
+      "source": "Riccardo Sottil",
+      "fullName": "Riccardo Sottil",
+      "birthDate": "1999-06-03",
+      "citizenship": "Italy",
+      "matchIds": [
+        2503,
+        2512,
+        2516,
+        2530,
+        2540,
+        2551,
+        2557,
+        2567,
+        2574,
+        2587,
+        2607,
+        2624,
+        2631,
+        2639,
+        2648,
+        2712,
+        2734,
+        2740,
+        2753,
+        2764
+      ],
+      "teamIds": [
+        225
+      ]
+    },
+    {
+      "key": "67452",
+      "externalPlayerId": 67452,
+      "source": "Suat Serdar",
+      "fullName": "Suat Serdar",
+      "birthDate": "1997-04-11",
+      "citizenship": "Germany, Türkiye",
+      "matchIds": [
+        2519,
+        2534,
+        2541,
+        2545,
+        2556,
+        2566,
+        2572,
+        2584,
+        2590,
+        2603,
+        2619,
+        2682,
+        2687,
+        2703,
+        2714,
+        2719,
+        2732,
+        2736,
+        2745,
+        2756
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "5052817",
+      "externalPlayerId": 5052817,
+      "source": "Simone Perilli",
+      "fullName": "Simone Perilli",
+      "birthDate": "1995-01-07",
+      "citizenship": "Italy",
+      "matchIds": [
+        2541,
+        2545,
+        2556
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "139741",
+      "externalPlayerId": 139741,
+      "source": "Grigoris Kastanos",
+      "fullName": "Grigoris Kastanos",
+      "birthDate": "1998-01-30",
+      "citizenship": "Cyprus",
+      "matchIds": [
+        2545,
+        2590,
+        2632,
+        2714,
+        2719,
+        2732
+      ],
+      "teamIds": [
+        221
+      ]
+    },
+    {
+      "key": "300097",
+      "externalPlayerId": 300097,
+      "source": "Ciro Immobile",
+      "fullName": "Ciro Immobile",
+      "birthDate": "1990-02-20",
+      "citizenship": "Italy",
+      "matchIds": [
+        2548,
+        2566,
+        2578,
+        2585,
+        2601,
+        2761
+      ],
+      "teamIds": [
+        233
+      ]
+    },
+    {
+      "key": "95431455",
+      "externalPlayerId": 95431455,
+      "source": "Joi Xheto Nuredini",
+      "fullName": "Joi Xheto Nuredini",
+      "birthDate": "2007-08-05",
+      "citizenship": "Albania, Italy",
+      "matchIds": [
+        2560
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "42623133",
+      "externalPlayerId": 42623133,
+      "source": "Laurs Skjellerup",
+      "fullName": "Laurs Skjellerup",
+      "birthDate": "2002-08-12",
+      "citizenship": "Denmark",
+      "matchIds": [
+        2562,
+        3054
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "22673945",
+      "externalPlayerId": 22673945,
+      "source": "Zito Luvumbo",
+      "fullName": "Zito André Sebastião Luvumbo",
+      "birthDate": "2002-03-09",
+      "citizenship": "Angola",
+      "matchIds": [
+        2570,
+        2580,
+        2621,
+        2654,
+        2665,
+        2676,
+        2699,
+        2709,
+        2750,
+        2760
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "6660885",
+      "externalPlayerId": 6660885,
+      "source": "Fali Candé",
+      "fullName": "Fali Candé",
+      "birthDate": "1998-01-24",
+      "citizenship": "Guinea-Bissau, Portugal",
+      "matchIds": [
+        2595,
+        2601,
+        2611,
+        2620,
+        2644,
+        2645,
+        2659,
+        2676,
+        2688,
+        2704,
+        2754,
+        2763,
+        2978,
+        2990,
+        2996,
+        3014,
+        3022
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "5062799",
+      "externalPlayerId": 5062799,
+      "source": "Daniele Sommariva",
+      "fullName": "Daniele Sommariva",
+      "birthDate": "1997-07-18",
+      "citizenship": "Italy",
+      "matchIds": [
+        2599,
+        2609
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "90580686",
+      "externalPlayerId": 90580686,
+      "source": "Andrea Le Borgne",
+      "fullName": "Andréa Le Borgne",
+      "birthDate": "2006-07-27",
+      "citizenship": "France",
+      "matchIds": [
+        2607
+      ],
+      "teamIds": [
+        108
+      ]
+    },
+    {
+      "key": "3026793",
+      "externalPlayerId": 3026793,
+      "source": "Adam Masina",
+      "fullName": "Adam Masina",
+      "birthDate": "1994-01-02",
+      "citizenship": "Morocco, Italy",
+      "matchIds": [
+        2625,
+        2639,
+        2646,
+        2713,
+        2755
+      ],
+      "teamIds": [
+        222
+      ]
+    },
+    {
+      "key": "9058980",
+      "externalPlayerId": 9058980,
+      "source": "Franco Israel",
+      "fullName": "Franco Israel Wibmer",
+      "birthDate": "2000-04-22",
+      "citizenship": "Uruguay, Italy",
+      "matchIds": [
+        2625,
+        2639,
+        2702,
+        2713,
+        2716,
+        2728,
+        2741,
+        2747,
+        2755
+      ],
+      "teamIds": [
+        222
+      ]
+    },
+    {
+      "key": "22933316",
+      "externalPlayerId": 22933316,
+      "source": "Rui Modesto",
+      "fullName": "Rui Manuel Muati Modesto",
+      "birthDate": "1999-10-07",
+      "citizenship": "Angola, Portugal",
+      "matchIds": [
+        2626,
+        2731,
+        2746
+      ],
+      "teamIds": [
+        228
+      ]
+    },
+    {
+      "key": "89668299",
+      "externalPlayerId": 89668299,
+      "source": "Adrian Lickunas",
+      "fullName": "Adrian Lickūnas",
+      "birthDate": "2006-03-28",
+      "citizenship": "Lithuania",
+      "matchIds": [
+        2678
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "32436180",
+      "externalPlayerId": 32436180,
+      "source": "Tjaš Begić",
+      "fullName": "Tjaš Begić",
+      "birthDate": "2003-06-30",
+      "citizenship": "Slovenia",
+      "matchIds": [
+        2680
+      ],
+      "teamIds": [
+        229
+      ]
+    },
+    {
+      "key": "30744392",
+      "externalPlayerId": 30744392,
+      "source": "Balthazar Pierret",
+      "fullName": "Balthazar Jean Philippe Marie Pierret",
+      "birthDate": "2000-05-15",
+      "citizenship": "France",
+      "matchIds": [
+        2684,
+        2704,
+        2764
+      ],
+      "teamIds": [
+        225
+      ]
+    },
+    {
+      "key": "58187486",
+      "externalPlayerId": 58187486,
+      "source": "Dachi Lordkipanidze",
+      "fullName": "Dachi Lordkipanidze",
+      "birthDate": "2005-03-08",
+      "citizenship": "Georgia",
+      "matchIds": [
+        2695
+      ],
+      "teamIds": [
+        227
+      ]
+    },
+    {
+      "key": "70123382",
+      "externalPlayerId": 70123382,
+      "source": "Mateus Lusuardi",
+      "fullName": "Mateus Henrique Vanelli Lusuardi",
+      "birthDate": "2004-01-08",
+      "citizenship": "Brazil, Italy",
+      "matchIds": [
+        2725,
+        2739,
+        2749
+      ],
+      "teamIds": [
+        232
+      ]
+    },
+    {
+      "key": "4893588",
+      "externalPlayerId": 4893588,
+      "source": "Pietro Terracciano",
+      "fullName": "Pietro Terracciano",
+      "birthDate": "1990-03-08",
+      "citizenship": "Italy",
+      "matchIds": [
+        2731,
+        2737
+      ],
+      "teamIds": [
+        223
+      ]
+    },
+    {
+      "key": "9321893",
+      "externalPlayerId": 9321893,
+      "source": "Yeferson Paz",
+      "fullName": "Yeferson David Paz Paz",
+      "birthDate": "2002-06-13",
+      "citizenship": "Colombia",
+      "matchIds": [
+        2754
+      ],
+      "teamIds": [
+        230
+      ]
+    },
+    {
+      "key": "75325614",
+      "externalPlayerId": 75325614,
+      "source": "S. Bocoum",
+      "fullName": "Sankhoun Bocoum Diawara",
+      "birthDate": "2006-01-13",
+      "citizenship": "France, Senegal",
+      "matchIds": [
+        2941,
+        2947,
+        2957,
+        2965,
+        2977,
+        2988,
+        3002,
+        3011,
+        3015
+      ],
+      "teamIds": [
+        223
+      ]
+    },
+    {
+      "key": "28883393",
+      "externalPlayerId": 28883393,
+      "source": "E. Tchato",
+      "fullName": "Enzo Gianni Tchato Mbiayi",
+      "birthDate": "2002-11-23",
+      "citizenship": "Cameroon, France",
+      "matchIds": [
+        2944,
+        2977,
+        2993,
+        3000,
+        3018
+      ],
+      "teamIds": [
+        236
+      ]
+    },
+    {
+      "key": "89696474",
+      "externalPlayerId": 89696474,
+      "source": "A. Pozzi",
+      "fullName": "Alessio Pozzi",
+      "birthDate": "2000-12-14",
+      "citizenship": "Italy",
+      "matchIds": [
+        2953
+      ],
+      "teamIds": [
+        235
+      ]
+    },
+    {
+      "key": "67966787",
+      "externalPlayerId": 67966787,
+      "source": "Matteo Cichella",
+      "fullName": "Matteo Cichella",
+      "birthDate": "2005-10-04",
+      "citizenship": "Italy",
+      "matchIds": [
+        2962,
+        2973,
+        2993,
+        3000,
+        3006,
+        3018,
+        3034,
+        3042,
+        3048,
+        3070,
+        3090
+      ],
+      "teamIds": [
+        236
+      ]
+    },
+    {
+      "key": "31797654",
+      "externalPlayerId": 31797654,
+      "source": "Nikita Solodchenko",
+      "fullName": "Nikita Solodchenko",
+      "birthDate": "2007-12-17",
+      "citizenship": "Brazil, Italy",
+      "matchIds": [
+        3031
+      ],
+      "teamIds": [
+        226
+      ]
+    },
+    {
+      "key": "54408655",
+      "externalPlayerId": 54408655,
+      "source": "Justin Oboavwoduo",
+      "fullName": "Justin Oboavwoduo",
+      "birthDate": "2006-08-23",
+      "citizenship": "England, Nigeria",
+      "matchIds": [
+        3058
+      ],
+      "teamIds": [
+        184
+      ]
+    },
+    {
+      "key": "94948133",
+      "externalPlayerId": 94948133,
+      "source": "Hjalte Lærke",
+      "fullName": "Hjalte Morel Lærke",
+      "birthDate": "2007-04-23",
+      "citizenship": "Denmark",
+      "matchIds": [
+        3076,
+        3089
+      ],
+      "teamIds": [
+        225
+      ]
+    },
+    {
+      "key": "89706617",
+      "externalPlayerId": 89706617,
+      "source": "Davide Renzetti",
+      "fullName": "Davide Renzetti",
+      "birthDate": "2006-06-09",
+      "citizenship": "Italy",
+      "matchIds": [
+        3077,
+        3086
+      ],
+      "teamIds": [
+        231
+      ]
+    },
+    {
+      "key": "2367498",
+      "externalPlayerId": 2367498,
+      "source": "Bartol Franjić",
+      "fullName": "Bartol Franjić",
+      "birthDate": "2000-01-14",
+      "citizenship": "Croatia",
+      "matchIds": [
+        3084,
+        3089
+      ],
+      "teamIds": [
+        235
+      ]
+    },
+    {
+      "key": "62209427",
+      "externalPlayerId": 62209427,
+      "source": "Rachid Kouda",
+      "fullName": "Rachid Kouda",
+      "birthDate": "2002-07-25",
+      "citizenship": "Burkina Faso, Italy",
+      "matchIds": [
+        3091
+      ],
+      "teamIds": [
+        229
+      ]
+    },
+    {
+      "key": "65775094",
+      "externalPlayerId": 65775094,
+      "source": "Kingstone Mutandwa",
+      "fullName": "Kingstone Mutandwa",
+      "birthDate": "2003-01-05",
+      "citizenship": "Zambia",
+      "matchIds": [
+        3091
+      ],
+      "teamIds": [
+        224
+      ]
+    },
+    {
+      "key": "76990515",
+      "externalPlayerId": 76990515,
+      "source": "Adam Zulevic",
+      "fullName": "Adam Žulevič",
+      "birthDate": "2007-09-14",
+      "citizenship": "Slovakia",
+      "matchIds": [
+        3092
+      ],
+      "teamIds": [
+        226
+      ]
+    }
+  ],
+  "review": [
+    {
+      "key": "1222305",
+      "source": "Sandi Lovrić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "125412",
+      "source": "Bryan Cristante",
+      "reason": "not_verified"
+    },
+    {
+      "key": "127505",
+      "source": "Stephan El Shaarawy",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "141029",
+      "source": "Paulo Dybala",
+      "reason": "not_verified"
+    },
+    {
+      "key": "20397244",
+      "source": "Kieron Bowie",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "2306801",
+      "source": "Domagoj Bradarić",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2561986",
+      "source": "Victor Nelsson",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "26154926",
+      "source": "Devyne Rensch",
+      "reason": "not_verified"
+    },
+    {
+      "key": "27256971",
+      "source": "Andrias Edmundsson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "31368911",
+      "source": "Tomáš Suslov",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3565821",
+      "source": "Manu Koné",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3577896",
+      "source": "Zeki Çelik",
+      "reason": "not_verified"
+    },
+    {
+      "key": "40243",
+      "source": "Donyell Malen",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4034975",
+      "source": "Armel Bella-Kotchap",
+      "reason": "not_verified"
+    },
+    {
+      "key": "429863",
+      "source": "Mario Hermoso",
+      "reason": "not_verified"
+    },
+    {
+      "key": "44597637",
+      "source": "Neil El Aynaoui",
+      "reason": "not_verified"
+    },
+    {
+      "key": "48841436",
+      "source": "Rafik Belghali",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4898579",
+      "source": "Gianluca Mancini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4928525",
+      "source": "Lorenzo Montipò",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50082585",
+      "source": "Nicolás Valentini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5100312",
+      "source": "Jean Daniel Akpa-Akpro",
+      "reason": "not_verified"
+    },
+    {
+      "key": "52153850",
+      "source": "Matías Soulé",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55065213",
+      "source": "Daniele Ghilardi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "56823494",
+      "source": "Ioan Vermesan",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "57459122",
+      "source": "Niccolò Pisilli",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6027511",
+      "source": "Abdou Harroui",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "61911577",
+      "source": "Jan Ziółkowski",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6763120",
+      "source": "Moatasem Al-Musrati",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "70112756",
+      "source": "Robinio Vaz",
+      "reason": "not_verified"
+    },
+    {
+      "key": "89670",
+      "source": "Mile Svilar",
+      "reason": "not_verified"
+    },
+    {
+      "key": "135716",
+      "source": "Nikola Vlašić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1366883",
+      "source": "Jonathan David",
+      "reason": "not_verified"
+    },
+    {
+      "key": "136843",
+      "source": "Mattia Perin",
+      "reason": "not_verified"
+    },
+    {
+      "key": "18830",
+      "source": "Khéphren Thuram",
+      "reason": "not_verified"
+    },
+    {
+      "key": "19717502",
+      "source": "Saúl Coco",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2307123",
+      "source": "Ardian Ismajli",
+      "reason": "not_verified"
+    },
+    {
+      "key": "29271242",
+      "source": "Fabio Miretti",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3101497",
+      "source": "Lloyd Kelly",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3143518",
+      "source": "Che Adams",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3325770",
+      "source": "Enzo Ebosse",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "401849",
+      "source": "Duván Zapata",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "42781396",
+      "source": "Rafael Obrador",
+      "reason": "possible_match"
+    },
+    {
+      "key": "43203055",
+      "source": "Federico Gatti",
+      "reason": "not_verified"
+    },
+    {
+      "key": "43551781",
+      "source": "Cesare Casadei",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4896808",
+      "source": "Giovanni Simeone",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4896969",
+      "source": "Dušan Vlahović",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4915967",
+      "source": "Manuel Locatelli",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4933516",
+      "source": "Alberto Paleari",
+      "reason": "possible_match"
+    },
+    {
+      "key": "49811622",
+      "source": "Matteo Prati",
+      "reason": "not_verified"
+    },
+    {
+      "key": "54188407",
+      "source": "Emirhan İlkhan",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55253583",
+      "source": "Gvidas Gineitis",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5940893",
+      "source": "Teun Koopmeiners",
+      "reason": "not_verified"
+    },
+    {
+      "key": "61664120",
+      "source": "Alieu Njie",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6337436",
+      "source": "Marcus Pedersen",
+      "reason": "not_verified"
+    },
+    {
+      "key": "66969",
+      "source": "Weston McKennie",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7725739",
+      "source": "Emil Holm",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7791266",
+      "source": "Edon Zhegrova",
+      "reason": "not_verified"
+    },
+    {
+      "key": "100899498",
+      "source": "Paul Mendy",
+      "reason": "possible_match"
+    },
+    {
+      "key": "121548",
+      "source": "Luka Modrić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "15224636",
+      "source": "Santiago Giménez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "228291",
+      "source": "Alexis Saelemaekers",
+      "reason": "not_verified"
+    },
+    {
+      "key": "2891",
+      "source": "Christian Pulišić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3092803",
+      "source": "Fikayo Tomori",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "32354",
+      "source": "Gabriele Zappa",
+      "reason": "possible_match"
+    },
+    {
+      "key": "34769",
+      "source": "Sebastiano Esposito",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3577735",
+      "source": "Mike Maignan",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3580150",
+      "source": "Rafael Leão",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3583048",
+      "source": "Youssouf Fofana",
+      "reason": "not_verified"
+    },
+    {
+      "key": "400078",
+      "source": "Yerry Mina",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4088105",
+      "source": "Niclas Füllkrug",
+      "reason": "not_verified"
+    },
+    {
+      "key": "417774:alessandrosabinorusso",
+      "source": "Alessandro Sabino Russo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "42617659",
+      "source": "Ardon Jashari",
+      "reason": "not_verified"
+    },
+    {
+      "key": "43463",
+      "source": "Christopher Nkunku",
+      "reason": "not_verified"
+    },
+    {
+      "key": "43946",
+      "source": "Adrien Rabiot",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4911459",
+      "source": "Michel Adopo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4920475",
+      "source": "Alessandro Deiola",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4947845",
+      "source": "Elia Caprile",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5109328",
+      "source": "Mattia Felici",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5157628",
+      "source": "Alberto Dossena",
+      "reason": "not_verified"
+    },
+    {
+      "key": "51800938",
+      "source": "Adam Obert",
+      "reason": "possible_match"
+    },
+    {
+      "key": "52479",
+      "source": "Gianluca Gaetano",
+      "reason": "not_verified"
+    },
+    {
+      "key": "56931203",
+      "source": "Sulemana",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "60271953",
+      "source": "Davide Bartesaghi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "61666052",
+      "source": "Marco Palestra",
+      "reason": "not_verified"
+    },
+    {
+      "key": "66840109",
+      "source": "Juan Rodríguez",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "7378140",
+      "source": "Strahinja Pavlović",
+      "reason": "possible_match"
+    },
+    {
+      "key": "9092307",
+      "source": "Matteo Gabbia",
+      "reason": "possible_match"
+    },
+    {
+      "key": "102482772",
+      "source": "Wedtoin Latif Ouedraogo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "1072736",
+      "source": "Santiago Pierotti",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "1391677",
+      "source": "N'Dri Konan",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "14412874",
+      "source": "Mikael Ellertsson",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "20442968",
+      "source": "Omri Gandelman",
+      "reason": "possible_match"
+    },
+    {
+      "key": "20685112",
+      "source": "Walid Cheddira",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2523507",
+      "source": "Ylber Ramadani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2556995",
+      "source": "Morten Frendrup",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "26034176",
+      "source": "Danilo Veiga",
+      "reason": "possible_match"
+    },
+    {
+      "key": "281582",
+      "source": "Lassana Coulibaly",
+      "reason": "possible_match"
+    },
+    {
+      "key": "32718413",
+      "source": "Jamil Siebert",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3743887",
+      "source": "Gaby Jean",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4172308",
+      "source": "Aarón Martín",
+      "reason": "not_verified"
+    },
+    {
+      "key": "422029:eliaspicuglia",
+      "source": "Elia Spicuglia",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "42420595",
+      "source": "Lorenzo Colombo",
+      "reason": "not_verified"
+    },
+    {
+      "key": "42523796",
+      "source": "Nikola Štulić",
+      "reason": "possible_match"
+    },
+    {
+      "key": "45256610",
+      "source": "Patrizio Masini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "45374140",
+      "source": "Alessandro Marcandalli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "45815924",
+      "source": "Brooke Norton-Cuffy",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5013211",
+      "source": "Stefano Sabelli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5078577",
+      "source": "Antonino Gallo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5092745",
+      "source": "Nicola Leali",
+      "reason": "possible_match"
+    },
+    {
+      "key": "53923079",
+      "source": "Oumar Ngom",
+      "reason": "not_verified"
+    },
+    {
+      "key": "62327762",
+      "source": "Sebastian Otoa",
+      "reason": "possible_match"
+    },
+    {
+      "key": "63422240",
+      "source": "Gael Lafont",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "65243633",
+      "source": "Alexsandro Amorim",
+      "reason": "possible_match"
+    },
+    {
+      "key": "71448573",
+      "source": "Nils Zätterström",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "73306030",
+      "source": "Tiago Gabriel",
+      "reason": "possible_match"
+    },
+    {
+      "key": "73397317",
+      "source": "Filippo Carbone",
+      "reason": "possible_match"
+    },
+    {
+      "key": "89288983",
+      "source": "Marco Romano",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "9090053",
+      "source": "Wladimiro Falcone",
+      "reason": "not_verified"
+    },
+    {
+      "key": "99212379",
+      "source": "Jacopo Grossi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "106253",
+      "source": "Maxence Caqueret",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1380568",
+      "source": "Jean Butez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1382500",
+      "source": "Mërgim Vojvoda",
+      "reason": "not_verified"
+    },
+    {
+      "key": "20788313",
+      "source": "Ignace Van der Brempt",
+      "reason": "not_verified"
+    },
+    {
+      "key": "22211",
+      "source": "Sergi Roberto",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2296980",
+      "source": "Ivan Smolčić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26124980",
+      "source": "Lucas Da Cunha",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3025022",
+      "source": "Jamie Vardy",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4234615",
+      "source": "Marc Kempf",
+      "reason": "not_verified"
+    },
+    {
+      "key": "42580146",
+      "source": "Filippo Terracciano",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4322199",
+      "source": "Anastasios Douvikas",
+      "reason": "not_verified"
+    },
+    {
+      "key": "443304:tommasovigilati",
+      "source": "Tommaso Vigilati",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "46480693",
+      "source": "Máximo Perrone",
+      "reason": "not_verified"
+    },
+    {
+      "key": "46522",
+      "source": "Alberto Moreno",
+      "reason": "possible_match"
+    },
+    {
+      "key": "47499340",
+      "source": "Martin Baturina",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4901155",
+      "source": "Emil Audero",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4994535",
+      "source": "Alberto Grassi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5026413",
+      "source": "Alessio Zerbin",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5061350",
+      "source": "Federico Bonazzoli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "51513",
+      "source": "Sebastiano Luperto",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5953934",
+      "source": "Morten Thorsby",
+      "reason": "not_verified"
+    },
+    {
+      "key": "62195259",
+      "source": "Jacobo Ramón",
+      "reason": "not_verified"
+    },
+    {
+      "key": "64552782",
+      "source": "Assane Diao",
+      "reason": "not_verified"
+    },
+    {
+      "key": "71349236",
+      "source": "Jesús Rodriguez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "9106314",
+      "source": "Youssef Maleh",
+      "reason": "possible_match"
+    },
+    {
+      "key": "9653",
+      "source": "Álvaro Morata",
+      "reason": "possible_match"
+    },
+    {
+      "key": "99204812",
+      "source": "Simone Lottici Tessadri",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "101423",
+      "source": "Kevin De Bruyne",
+      "reason": "not_verified"
+    },
+    {
+      "key": "105770",
+      "source": "Oumar Solet",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "124768",
+      "source": "Juan Jesus",
+      "reason": "not_verified"
+    },
+    {
+      "key": "145537",
+      "source": "Scott McTominay",
+      "reason": "not_verified"
+    },
+    {
+      "key": "20998257",
+      "source": "Billy Gilmour",
+      "reason": "not_verified"
+    },
+    {
+      "key": "211708",
+      "source": "Amir Rrahmani",
+      "reason": "not_verified"
+    },
+    {
+      "key": "218792",
+      "source": "Eljif Elmas",
+      "reason": "not_verified"
+    },
+    {
+      "key": "23127482",
+      "source": "Maduka Okoye",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "26087306",
+      "source": "Miguel Gutiérrez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3026471",
+      "source": "Christian Kabasele",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3088939",
+      "source": "Keinan Davis",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "312333",
+      "source": "Jakub Piotrowski",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3191818",
+      "source": "Jordan Zemura",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "45320849",
+      "source": "Thomas Kristensen",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "46369120",
+      "source": "Rasmus Højlund",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4997916",
+      "source": "Giovanni Di Lorenzo",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50061977",
+      "source": "Alisson Santos",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50386",
+      "source": "Alex Meret",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5053944",
+      "source": "Pasquale Mazzocchi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50755243",
+      "source": "Nicolò Bertola",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5179846",
+      "source": "Nikita Contini",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "55312992",
+      "source": "Lennon Miller",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "55970838",
+      "source": "Arthur Atta",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5943630",
+      "source": "Kingsley Ehizibue",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6535788",
+      "source": "Adam Buksa",
+      "reason": "possible_match"
+    },
+    {
+      "key": "69940164",
+      "source": "Idrissa Gueye",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7608048",
+      "source": "Mathías Olivera",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7637833",
+      "source": "Stanislav Lobotka",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7735721",
+      "source": "Jesper Karlström",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1001735",
+      "source": "Lautaro Valenti",
+      "reason": "possible_match"
+    },
+    {
+      "key": "141995",
+      "source": "Hans Nicolussi Caviglia",
+      "reason": "not_verified"
+    },
+    {
+      "key": "145376",
+      "source": "Nemanja Matić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "14708792",
+      "source": "Emanuele Valeri",
+      "reason": "possible_match"
+    },
+    {
+      "key": "151977",
+      "source": "Ulisses Garcia",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "20662572",
+      "source": "Woyo Coulibaly",
+      "reason": "possible_match"
+    },
+    {
+      "key": "26012763",
+      "source": "Oliver Sørensen",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "29102836",
+      "source": "Edoardo Corvi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "32760917",
+      "source": "Abdoulaye Ndiaye",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "356769",
+      "source": "Armand Laurienté",
+      "reason": "not_verified"
+    },
+    {
+      "key": "416072:giorgiovezzosi",
+      "source": "Giorgio Vezzosi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416072:jeffreybaffohnana",
+      "source": "Jeffrey Baffoh Nana",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:alessandromazzocchi",
+      "source": "Alessandro Mazzocchi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "46122307",
+      "source": "Franco Carboni",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "47039846",
+      "source": "Mateo Pellegrino",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4913713",
+      "source": "Stefano Turati",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4916611",
+      "source": "Domenico Berardi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "49722750",
+      "source": "Mandela Keita",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "5006288",
+      "source": "Andrea Pinamonti",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5042352",
+      "source": "M'bala Nzola",
+      "reason": "possible_match"
+    },
+    {
+      "key": "52815560",
+      "source": "Ismael Koné",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55067789",
+      "source": "Cristian Volpato",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55313636",
+      "source": "Luca Lipani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "56119602",
+      "source": "Alessandro Circati",
+      "reason": "not_verified"
+    },
+    {
+      "key": "58403226",
+      "source": "Christian Ordoñez",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6061965",
+      "source": "Jay Idzes",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6302177",
+      "source": "Kristian Thorstvedt",
+      "reason": "not_verified"
+    },
+    {
+      "key": "63576156",
+      "source": "Daniel Mikołajewski",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "66825458",
+      "source": "Pedro Felipe",
+      "reason": "not_verified"
+    },
+    {
+      "key": "68946311",
+      "source": "Mariano Troilo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7759227",
+      "source": "Pontus Almqvist",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "80400334",
+      "source": "Sascha Britschgi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "95927496",
+      "source": "Alessandro Cardinali",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "139580",
+      "source": "Juan Cuadrado",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "14732137",
+      "source": "Simone Canestrelli",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "153265",
+      "source": "Michel Aebischer",
+      "reason": "not_verified"
+    },
+    {
+      "key": "203980",
+      "source": "Toma Bašić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "21723240",
+      "source": "Daniel Maldini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2531557",
+      "source": "Malthe Højholt",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "26235426",
+      "source": "Mario Gila",
+      "reason": "possible_match"
+    },
+    {
+      "key": "262906",
+      "source": "Alessio Romagnoli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "370293",
+      "source": "Pedro",
+      "reason": "possible_match"
+    },
+    {
+      "key": "46122468",
+      "source": "Matteo Cancellieri",
+      "reason": "not_verified"
+    },
+    {
+      "key": "48004719",
+      "source": "Felipe Loyola",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "48633263",
+      "source": "Samuele Angori",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4905663",
+      "source": "Arturo Calabresi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4919348",
+      "source": "Luca Pellegrini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4948167",
+      "source": "Adrian Šemper",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4951387",
+      "source": "Mehdi Léris",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4969580",
+      "source": "Manuel Lazzari",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5081314",
+      "source": "Stefano Moreo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "52387461",
+      "source": "Gabriele Piccinini",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "55112064",
+      "source": "Rosen Bozhinov",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "58700754",
+      "source": "Isak Vural",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "65243955",
+      "source": "Adrian Przyborek",
+      "reason": "possible_match"
+    },
+    {
+      "key": "65790389",
+      "source": "Ebenezer Akinsanmiro",
+      "reason": "not_verified"
+    },
+    {
+      "key": "87902129",
+      "source": "Brando Bettazzi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "140707",
+      "source": "Federico Bernardeschi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1622551",
+      "source": "Luís Henrique",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1648472",
+      "source": "Carlos Augusto",
+      "reason": "not_verified"
+    },
+    {
+      "key": "20682375",
+      "source": "Nadir Zortea",
+      "reason": "not_verified"
+    },
+    {
+      "key": "212996",
+      "source": "Nikola Moro",
+      "reason": "not_verified"
+    },
+    {
+      "key": "21728",
+      "source": "Juan Miranda",
+      "reason": "possible_match"
+    },
+    {
+      "key": "234731",
+      "source": "Henrikh Mkhitaryan",
+      "reason": "not_verified"
+    },
+    {
+      "key": "31388",
+      "source": "Stefan de Vrij",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4017587",
+      "source": "Yann Bisseck",
+      "reason": "not_verified"
+    },
+    {
+      "key": "43552103",
+      "source": "Andy Diouf",
+      "reason": "not_verified"
+    },
+    {
+      "key": "44379965",
+      "source": "Ange-Yoan Bonny",
+      "reason": "not_verified"
+    },
+    {
+      "key": "44773449",
+      "source": "Jonathan Rowe",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "452081",
+      "source": "Remo Freuler",
+      "reason": "not_verified"
+    },
+    {
+      "key": "482832",
+      "source": "Łukasz Skorupski",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4917416",
+      "source": "Jens Odgaard",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4919992",
+      "source": "Nicolò Barella",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4992764",
+      "source": "Federico Dimarco",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50081941",
+      "source": "Santiago Castro",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5035107",
+      "source": "Tommaso Pobega",
+      "reason": "not_verified"
+    },
+    {
+      "key": "53123",
+      "source": "Piotr Zieliński",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55675242",
+      "source": "Francesco Pio Esposito",
+      "reason": "conflicting_identity"
+    },
+    {
+      "key": "56061159",
+      "source": "Petar Sučić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "59228512",
+      "source": "Luka Topalović",
+      "reason": "possible_match"
+    },
+    {
+      "key": "63191527",
+      "source": "Matteo Cocchi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "6320048",
+      "source": "Torbjørn Heggem",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "66986136",
+      "source": "Eivind Helland",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "7215208",
+      "source": "Lewis Ferguson",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7565222",
+      "source": "Josep Martínez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "112371",
+      "source": "Manor Solomon",
+      "reason": "not_verified"
+    },
+    {
+      "key": "138775",
+      "source": "Daniele Rugani",
+      "reason": "not_verified"
+    },
+    {
+      "key": "14719096",
+      "source": "Raoul Bellanova",
+      "reason": "not_verified"
+    },
+    {
+      "key": "174678",
+      "source": "Marin Pongračić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "22214290",
+      "source": "Isak Hien",
+      "reason": "not_verified"
+    },
+    {
+      "key": "23805453",
+      "source": "Charles De Ketelaere",
+      "reason": "not_verified"
+    },
+    {
+      "key": "2550877",
+      "source": "Oliver Christensen",
+      "reason": "possible_match"
+    },
+    {
+      "key": "26099220",
+      "source": "Yunus Musah",
+      "reason": "not_verified"
+    },
+    {
+      "key": "264033",
+      "source": "Marco Brescianini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "28778743",
+      "source": "Lazar Samardžić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3079762",
+      "source": "Jack Harrison",
+      "reason": "not_verified"
+    },
+    {
+      "key": "32173911",
+      "source": "Kamaldeen Sulemana",
+      "reason": "not_verified"
+    },
+    {
+      "key": "368200",
+      "source": "Davide Zappacosta",
+      "reason": "not_verified"
+    },
+    {
+      "key": "444997",
+      "source": "Mario Pašalić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "450793",
+      "source": "Albert Guðmundsson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "46651675",
+      "source": "Giorgio Scalvini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4897935",
+      "source": "Berat Djimsiti",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4898096",
+      "source": "Robin Gosens",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4899706",
+      "source": "Marten de Roon",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4900994",
+      "source": "Roberto Piccoli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4917577",
+      "source": "Giacomo Raspadori",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4917738",
+      "source": "Gianluca Scamacca",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4960564",
+      "source": "Rolando Mandragora",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5002263",
+      "source": "Marco Sportiello",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50084517",
+      "source": "Cher Ndour",
+      "reason": "not_verified"
+    },
+    {
+      "key": "51943584",
+      "source": "Giovanni Fabbian",
+      "reason": "possible_match"
+    },
+    {
+      "key": "63858711",
+      "source": "Pietro Comuzzo",
+      "reason": "not_verified"
+    },
+    {
+      "key": "73079020",
+      "source": "Honest Ahanor",
+      "reason": "not_verified"
+    },
+    {
+      "key": "92621039",
+      "source": "Luís Balbo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "93257955",
+      "source": "Giorgio Puzzoli",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "182728",
+      "source": "Vakoun Issouf Bayo",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3543281",
+      "source": "Hassane Kamara",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4966682",
+      "source": "David Okereke",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "5102566",
+      "source": "Milan Đurić",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "66198685",
+      "source": "Juan Arizala",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "78912372",
+      "source": "Abdoulaye Camara",
+      "reason": "possible_match"
+    },
+    {
+      "key": "43687504",
+      "source": "Tarik Muharemović",
+      "reason": "not_verified"
+    },
+    {
+      "key": "70238014",
+      "source": "Francesco Camarda",
+      "reason": "possible_match"
+    },
+    {
+      "key": "73294599",
+      "source": "Darryl Bakola",
+      "reason": "not_verified"
+    },
+    {
+      "key": "94104815",
+      "source": "Christian Frangella",
+      "reason": "possible_match"
+    },
+    {
+      "key": "411187",
+      "source": "Guillermo Maripán",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "62556221",
+      "source": "Luca Marianucci",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6505359",
+      "source": "Sandro Kulenović",
+      "reason": "not_verified"
+    },
+    {
+      "key": "9153165",
+      "source": "Michael Folorunsho",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "232316",
+      "source": "Sead Kolašinac",
+      "reason": "not_verified"
+    },
+    {
+      "key": "32759468",
+      "source": "Nicola Zalewski",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4897291",
+      "source": "Marco Carnesecchi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4908722",
+      "source": "Riccardo Orsolini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "55909819",
+      "source": "Benjamín Domínguez",
+      "reason": "possible_match"
+    },
+    {
+      "key": "6719328",
+      "source": "João Mário",
+      "reason": "possible_match"
+    },
+    {
+      "key": "85484",
+      "source": "Mitchel Bakker",
+      "reason": "not_verified"
+    },
+    {
+      "key": "142961",
+      "source": "Matteo Darmian",
+      "reason": "possible_match"
+    },
+    {
+      "key": "14729722",
+      "source": "Raffaele Di Gennaro",
+      "reason": "not_verified"
+    },
+    {
+      "key": "175644",
+      "source": "Antoine Bernede",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "295750",
+      "source": "Francesco Acerbi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "32837",
+      "source": "Roberto Gagliardini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "451276",
+      "source": "Yann Sommer",
+      "reason": "not_verified"
+    },
+    {
+      "key": "21818713",
+      "source": "Gustav Isaksen",
+      "reason": "possible_match"
+    },
+    {
+      "key": "2545725",
+      "source": "Artem Dovbyk",
+      "reason": "not_verified"
+    },
+    {
+      "key": "291081",
+      "source": "Evan Ndicka",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4956378",
+      "source": "Nicolò Rovella",
+      "reason": "possible_match"
+    },
+    {
+      "key": "56189315",
+      "source": "Wesley",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6238743",
+      "source": "Kenneth Taylor",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6694051",
+      "source": "Nuno Tavares",
+      "reason": "possible_match"
+    },
+    {
+      "key": "138936",
+      "source": "Leonardo Spinazzola",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5027540",
+      "source": "Alessandro Buongiorno",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5088398",
+      "source": "Antonio Caracciolo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "53400312",
+      "source": "Henrik Wendel Meister",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6054398",
+      "source": "Sam Beukema",
+      "reason": "not_verified"
+    },
+    {
+      "key": "9063327",
+      "source": "Idrissa Touré",
+      "reason": "possible_match"
+    },
+    {
+      "key": "141190",
+      "source": "Nicolò Fagioli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "142156",
+      "source": "David De Gea",
+      "reason": "possible_match"
+    },
+    {
+      "key": "21910161",
+      "source": "Fabiano Parisi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4938024",
+      "source": "Michele Di Gregorio",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5094516",
+      "source": "Luca Ranieri",
+      "reason": "possible_match"
+    },
+    {
+      "key": "54721317",
+      "source": "Kenan Yıldız",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26104855",
+      "source": "Koni De Winter",
+      "reason": "not_verified"
+    },
+    {
+      "key": "369166",
+      "source": "Ruben Loftus-Cheek",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "416923:valeriivanovvladimirov",
+      "source": "Valeri Ivanov Vladimirov",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "45306842",
+      "source": "Vitinha",
+      "reason": "possible_match"
+    },
+    {
+      "key": "46491963",
+      "source": "Tommaso Baldanzi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5000170",
+      "source": "Samuele Ricci",
+      "reason": "not_verified"
+    },
+    {
+      "key": "552384",
+      "source": "Caleb Ekuban",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "5722738",
+      "source": "Johan Vásquez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5979211",
+      "source": "Justin Bijlow",
+      "reason": "possible_match"
+    },
+    {
+      "key": "72692298",
+      "source": "Jeff Ekhator",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "1032003",
+      "source": "Nahuel Estévez",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "32132212",
+      "source": "Zion Suzuki",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3395644",
+      "source": "Diego Carlos",
+      "reason": "possible_match"
+    },
+    {
+      "key": "445857:gianlucaastaldi",
+      "source": "Gianluca Astaldi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "48609918",
+      "source": "Nesta Elphege",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4897774",
+      "source": "Enrico Delprato",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5091618",
+      "source": "Gabriel Strefezza",
+      "reason": "not_verified"
+    },
+    {
+      "key": "163408",
+      "source": "Simon Sohm",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "5016270",
+      "source": "Vanja Milinković-Savić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50331169",
+      "source": "Giovane",
+      "reason": "not_verified"
+    },
+    {
+      "key": "71820483",
+      "source": "Massimo Pessina",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7523845",
+      "source": "Pervis Estupiñán",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7747313",
+      "source": "Odilon Kossounou",
+      "reason": "not_verified"
+    },
+    {
+      "key": "72777467",
+      "source": "Lorenzo Venturino",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3053841",
+      "source": "Leo Østigård",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "70372288",
+      "source": "Riccardo Braschi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "406196",
+      "source": "Antonio Sanabria",
+      "reason": "not_verified"
+    },
+    {
+      "key": "62112022",
+      "source": "Francesco Folino",
+      "reason": "possible_match"
+    },
+    {
+      "key": "54186314",
+      "source": "Álex Valle",
+      "reason": "not_verified"
+    },
+    {
+      "key": "56356111",
+      "source": "Nico Paz",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4627938",
+      "source": "Þórir Jóhann Helgason",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3463103",
+      "source": "Marcus Thuram",
+      "reason": "not_verified"
+    },
+    {
+      "key": "36540",
+      "source": "Denzel Dumfries",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4992603",
+      "source": "Alessandro Bastoni",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5019007",
+      "source": "Davide Frattesi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "126700",
+      "source": "Nicolò Zaniolo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "65128357",
+      "source": "Agustín Albarracín",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "94042830",
+      "source": "Yael Trepy",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "21819840",
+      "source": "Josh Doig",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4081987",
+      "source": "Valentino Lazaro",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6533856",
+      "source": "Sebastian Walukiewicz",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "99330",
+      "source": "Arijanet Murić",
+      "reason": "possible_match"
+    },
+    {
+      "key": "427986:antoniopirro",
+      "source": "Antonio Pirrò",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "54852854",
+      "source": "Jacopo Fazzini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1027817",
+      "source": "Martín Payero",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "101262",
+      "source": "Adrián Bernabé",
+      "reason": "possible_match"
+    },
+    {
+      "key": "959",
+      "source": "Manuel Akanji",
+      "reason": "not_verified"
+    },
+    {
+      "key": "59268923",
+      "source": "Tobias Slotsager",
+      "reason": "possible_match"
+    },
+    {
+      "key": "42455693",
+      "source": "Alieu Fadera",
+      "reason": "not_verified"
+    },
+    {
+      "key": "426284:riccardognudi",
+      "source": "Riccardo Gnudi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "10757691",
+      "source": "Nikola Krstović",
+      "reason": "not_verified"
+    },
+    {
+      "key": "9079910",
+      "source": "Junior Messias",
+      "reason": "possible_match"
+    },
+    {
+      "key": "548520",
+      "source": "Frank Anguissa",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4893910",
+      "source": "Cristiano Biraghi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "87255",
+      "source": "Jürgen Ekkelenkamp",
+      "reason": "not_verified"
+    },
+    {
+      "key": "54937540",
+      "source": "Rafiu Durosinmi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "3570168",
+      "source": "Adrien Tameze",
+      "reason": "possible_match"
+    },
+    {
+      "key": "107219",
+      "source": "Maxwel Cornet",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "6239387",
+      "source": "Nicolas-Gerrit Kühn",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5061994",
+      "source": "Luca Moro",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4914679",
+      "source": "Pol Lirola",
+      "reason": "possible_match"
+    },
+    {
+      "key": "46297958",
+      "source": "Martin Vitík",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4900672",
+      "source": "Nicolò Cambiaghi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5006932",
+      "source": "Federico Ravaglia",
+      "reason": "possible_match"
+    },
+    {
+      "key": "64931454",
+      "source": "Lorran",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3177972",
+      "source": "Corrie Ndaba",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "14000",
+      "source": "Loïs Openda",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3374553",
+      "source": "Matteo Tramoni",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "24698842",
+      "source": "Daniel Oyegoke",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "59290014",
+      "source": "Gift Orban",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "22343251",
+      "source": "Faustino Anjorin",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "257754",
+      "source": "Konstantinos Tsimikas",
+      "reason": "not_verified"
+    },
+    {
+      "key": "298326",
+      "source": "Danilo Cataldi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "415221:nicolopannozzo",
+      "source": "Nicolo Pannozzo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "30908773",
+      "source": "Jacob Ondrejka",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "264194",
+      "source": "Hakan Calhanoglu",
+      "reason": "not_verified"
+    },
+    {
+      "key": "427986:salvatorecianciulli",
+      "source": "Salvatore Cianciulli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "48583997",
+      "source": "Petar Ratkov",
+      "reason": "not_verified"
+    },
+    {
+      "key": "94257121",
+      "source": "Cristiano De Paoli",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "29176252",
+      "source": "Alex Sala",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5007093",
+      "source": "Nicolò Casale",
+      "reason": "possible_match"
+    },
+    {
+      "key": "422029:lukasklisys",
+      "source": "Lukas Klisys",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "293335",
+      "source": "Filip Kostić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "422880:riccardoradu",
+      "source": "Riccardo Radu",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "42642131",
+      "source": "Lorenzo Bernasconi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "9566935",
+      "source": "Daniel Mosquera",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "443304:simonelotticitessadri",
+      "source": "Simone Lottici Tessadri",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "126056",
+      "source": "Lorenzo Pellegrini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "36701",
+      "source": "Angeliño",
+      "reason": "not_verified"
+    },
+    {
+      "key": "423731:mohamedseck",
+      "source": "Mohamed Seck",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "67556237",
+      "source": "Francesco Coppola",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "422029:jacopogrossi",
+      "source": "Jacopo Grossi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "422029:wedtoinlatifouedraogo",
+      "source": "Wedtoin Latif Ouedraogo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "53767",
+      "source": "Arkadiusz Milik",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "425433:albertnavarro",
+      "source": "Albert Navarro",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "425433:piotrpardel",
+      "source": "Piotr Pardel",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "45149545",
+      "source": "Sadik Fofana",
+      "reason": "possible_match"
+    },
+    {
+      "key": "443304:nouroudinefaye",
+      "source": "Nouroudine Faye",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "26059453",
+      "source": "Gaetano Oristanio",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "141351",
+      "source": "Moise Kean",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4919670",
+      "source": "Filippo Romagna",
+      "reason": "possible_match"
+    },
+    {
+      "key": "88777647",
+      "source": "Joseph Liteta",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "77928501",
+      "source": "Antonio Arena",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26110007",
+      "source": "Samuel Iling Junior",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4957666",
+      "source": "Nícolas",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "5002907",
+      "source": "Edoardo Goldaniga",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50708",
+      "source": "Raúl Albiol",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "63553294",
+      "source": "David Odogu",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4922407",
+      "source": "Leonardo Pavoletti",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4946557",
+      "source": "Marius Marin",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "58291975",
+      "source": "Benjamin Cremaschi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "415221:giacomogiacomone",
+      "source": "Giacomo Giacomone",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "4919187",
+      "source": "Charalampos Lykogiannis",
+      "reason": "not_verified"
+    },
+    {
+      "key": "146181",
+      "source": "Romelu Lukaku",
+      "reason": "not_verified"
+    },
+    {
+      "key": "46149033",
+      "source": "Bryan Zaragoza",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4897452",
+      "source": "Pierluigi Gollini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4997111",
+      "source": "Ivan Provedel",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7433524",
+      "source": "Ivan Ilić",
+      "reason": "possible_match"
+    },
+    {
+      "key": "3580633",
+      "source": "Cheikh Niasse",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "90434981",
+      "source": "Vincenzo Prisco",
+      "reason": "not_verified"
+    },
+    {
+      "key": "417774:robertomalfitano",
+      "source": "Roberto Malfitano",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "38197243",
+      "source": "Mikayil Faye",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "422029:mamedidoucoure",
+      "source": "Mamedi Doucouré",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "54719546",
+      "source": "Vasilije Adžić",
+      "reason": "not_verified"
+    },
+    {
+      "key": "429688:jurgenpeci",
+      "source": "Jurgen Peci",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "39277",
+      "source": "Zakaria Aboukhlal",
+      "reason": "possible_match"
+    },
+    {
+      "key": "20233668",
+      "source": "Juan Cabal",
+      "reason": "not_verified"
+    },
+    {
+      "key": "57079967",
+      "source": "Jayden Addai",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "682435:matteoluppichini",
+      "source": "Matteo Luppichini",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "417774:paulmendy",
+      "source": "Paul Mendy",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "67449494",
+      "source": "Alessandro Nunziante",
+      "reason": "possible_match"
+    },
+    {
+      "key": "429688:andrejpopovic",
+      "source": "Andrej Popovic",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "8058848",
+      "source": "Simone Scuffet",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "26228181",
+      "source": "Alessandro Zanoli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5954900",
+      "source": "Dennis Johnsen",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "90578271",
+      "source": "Leonardo Bovo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "51206687",
+      "source": "Saba Goglichidze",
+      "reason": "not_verified"
+    },
+    {
+      "key": "422880:raffaelehuli",
+      "source": "Raffaele Huli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "6535466",
+      "source": "Adrian Benedyczak",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "4966843",
+      "source": "Nicholas Pierini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "34125",
+      "source": "Matías Vecino",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7596456",
+      "source": "Tete Morente",
+      "reason": "not_verified"
+    },
+    {
+      "key": "70372127",
+      "source": "Niccolò Fortini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "13839",
+      "source": "Cyril Ngonge",
+      "reason": "not_verified"
+    },
+    {
+      "key": "114625",
+      "source": "Stefan Posch",
+      "reason": "not_verified"
+    },
+    {
+      "key": "16494121",
+      "source": "Faris Moumbagna",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "428837:zalankugyela",
+      "source": "Zalan Kugyela",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "427986:luisbalbo",
+      "source": "Luís Balbo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "87738",
+      "source": "Noa Lang",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7611751",
+      "source": "Unai Núñez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "31842573",
+      "source": "Mohamed Kaba",
+      "reason": "possible_match"
+    },
+    {
+      "key": "265643",
+      "source": "Patrick Cutrone",
+      "reason": "not_verified"
+    },
+    {
+      "key": "38200302",
+      "source": "Filippo Rinaldi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "445857:dominikdrobnic",
+      "source": "Dominik Drobnic",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:gabrielecasentini",
+      "source": "Gabriele Casentini",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "89026",
+      "source": "David Neres",
+      "reason": "not_verified"
+    },
+    {
+      "key": "331331",
+      "source": "Franco Vázquez",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "20872677",
+      "source": "Evan Ferguson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "63463617",
+      "source": "Alessandro Romano",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "53226593",
+      "source": "Iker Bravo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "67967270",
+      "source": "Matteo Palma",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7154833",
+      "source": "Nicolae Stanciu",
+      "reason": "possible_match"
+    },
+    {
+      "key": "428837:wisdomacquah",
+      "source": "Wisdom Acquah",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "90779360",
+      "source": "Simone Cinquegrano",
+      "reason": "possible_match"
+    },
+    {
+      "key": "234248",
+      "source": "Mattéo Guendouzi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7533666",
+      "source": "Pablo Marí",
+      "reason": "possible_match"
+    },
+    {
+      "key": "20576276",
+      "source": "Cas Odenthal",
+      "reason": "not_verified"
+    },
+    {
+      "key": "62393611",
+      "source": "Olaf Gorter",
+      "reason": "possible_match"
+    },
+    {
+      "key": "20896344",
+      "source": "Tomás Esteves",
+      "reason": "possible_match"
+    },
+    {
+      "key": "74354784",
+      "source": "Matteo Lavelli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "56226506",
+      "source": "Ali Dembélé",
+      "reason": "possible_match"
+    },
+    {
+      "key": "55047986",
+      "source": "Giuseppe Ambrosino",
+      "reason": "not_verified"
+    },
+    {
+      "key": "423731:emanuelelulli",
+      "source": "Emanuele Lulli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "73825577",
+      "source": "Matías Pérez Sepúlveda",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "416072:lucabarani",
+      "source": "Luca Barani",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "55036072",
+      "source": "Giovanni Bonfanti",
+      "reason": "possible_match"
+    },
+    {
+      "key": "30583",
+      "source": "Daniele Padelli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "53057704",
+      "source": "Nicolò Cavuoti",
+      "reason": "possible_match"
+    },
+    {
+      "key": "422029:rendijsmihelsons",
+      "source": "Rendijs Mihelsons",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "56113967",
+      "source": "Seydou Fini",
+      "reason": "not_verified"
+    },
+    {
+      "key": "82186307",
+      "source": "Louis Buffon",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "8187970",
+      "source": "Valentín Castellanos",
+      "reason": "not_verified"
+    },
+    {
+      "key": "44400090",
+      "source": "Kristjan Asllani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "29062264",
+      "source": "Mattia Viti",
+      "reason": "possible_match"
+    },
+    {
+      "key": "72285451",
+      "source": "Eddy Kouadio",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "31850784",
+      "source": "Răzvan Sava",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4957183",
+      "source": "Christian Kouamé",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "158417",
+      "source": "Leon Bailey",
+      "reason": "not_verified"
+    },
+    {
+      "key": "423731:muhammedbah",
+      "source": "Muhammed Bah",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "426284:petarmarkovic",
+      "source": "Petar Markovic",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "42371651",
+      "source": "Albert Grønbæk",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "55005160",
+      "source": "Valentín Carboni",
+      "reason": "possible_match"
+    },
+    {
+      "key": "88777164",
+      "source": "Idrissa Gueye",
+      "reason": "possible_match"
+    },
+    {
+      "key": "127344",
+      "source": "Edin Džeko",
+      "reason": "not_verified"
+    },
+    {
+      "key": "50591345",
+      "source": "Amir Richardson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "88777325",
+      "source": "Mihai Popa",
+      "reason": "possible_match"
+    },
+    {
+      "key": "53946585",
+      "source": "Medon Berisha",
+      "reason": "possible_match"
+    },
+    {
+      "key": "738601:danielebleve",
+      "source": "Daniele Bleve",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "52062563",
+      "source": "Mathias Fjørtoft Løvik",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "9062361",
+      "source": "Alessandro Di Pardo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "77871990",
+      "source": "Giorgio De Marzi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "430539:yvanmaye",
+      "source": "Yvan Maye",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "682435:brandobettazzi",
+      "source": "Brando Bettazzi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "194642",
+      "source": "Hernani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "416072:christianfrangella",
+      "source": "Christian Frangella",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416072:tommasomacchioni",
+      "source": "Tommaso Macchioni",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:bernardoconde",
+      "source": "Bernardo Conde",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:abdousalamkonate",
+      "source": "Abdou-Salam Konaté",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:edoardotigani",
+      "source": "Edoardo Tigani",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "32536000",
+      "source": "Jeremy Sarmiento",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "416923:alexcastiello",
+      "source": "Alex Castiello",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "78239714",
+      "source": "Daniel Denoon",
+      "reason": "possible_match"
+    },
+    {
+      "key": "422880:stefanomangiapoco",
+      "source": "Stefano Mangiapoco",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416072:lorenzonyarko",
+      "source": "Lorenzo Nyarko",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "4977469",
+      "source": "Marco Silvestri",
+      "reason": "possible_match"
+    },
+    {
+      "key": "419476:davidspinelli",
+      "source": "David Spinelli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "445857:alessandrocardinali",
+      "source": "Alessandro Cardinali",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "89288822",
+      "source": "Emanuele Sala",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "54245562",
+      "source": "Cheveyo Mul-Balentien",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "58670969",
+      "source": "Yellu Santiago",
+      "reason": "possible_match"
+    },
+    {
+      "key": "421178:gioelevenuti",
+      "source": "Gioele Venuti",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "762429:lorenzobonsignorigoggi",
+      "source": "Lorenzo Bonsignori Goggi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "429688:mirkocastagnini",
+      "source": "Mirko Castagnini",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "77651903",
+      "source": "Christ-Owen Kouassi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "22349369",
+      "source": "Tariq Lamptey",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "415221:pietropinelli",
+      "source": "Pietro Pinelli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "415221:valeriofarcomeni",
+      "source": "Valerio Farcomeni",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "429688:davidedebattisti",
+      "source": "Davide De Battisti",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "65790228",
+      "source": "Junior Ajayi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "422029:ernestaslysionok",
+      "source": "Ernestas Lysionok",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "426284:ukkohapponen",
+      "source": "Ukko Happonen",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "421178:thomaskristensen",
+      "source": "Thomas Kristensen",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "738601:nikokovac",
+      "source": "Niko Kovač",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "419476:mathiasferrante",
+      "source": "Mathias Ferrante",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "417774:josephliteta",
+      "source": "Joseph Liteta",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "429688:ioanvermesan",
+      "source": "Ioan Vermesan",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "4236869",
+      "source": "Nicolás González",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "423731:antonioarena",
+      "source": "Antonio Arena",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416923:cheveyomuy",
+      "source": "Cheveyo Muy",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "46976734",
+      "source": "Daniel Boloca",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5128487",
+      "source": "Manuel De Luca",
+      "reason": "possible_match"
+    },
+    {
+      "key": "438879",
+      "source": "Benjamin Pavard",
+      "reason": "not_verified"
+    },
+    {
+      "key": "421178:giuliovinciati",
+      "source": "Giulio Vinciati",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "422880:matteofuscaldo",
+      "source": "Matteo Fuscaldo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "46141949",
+      "source": "Facundo González",
+      "reason": "not_verified"
+    },
+    {
+      "key": "427986:emankospo",
+      "source": "Eman Kospo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "423731:radosawzelezny",
+      "source": "Radosław Żelezny",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "273210",
+      "source": "Samuel Chukwueze",
+      "reason": "not_verified"
+    },
+    {
+      "key": "53200511",
+      "source": "Álex Jiménez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "11013681",
+      "source": "Andrea Ghion",
+      "reason": "possible_match"
+    },
+    {
+      "key": "15449",
+      "source": "B. Badiashile",
+      "reason": "not_verified"
+    },
+    {
+      "key": "1625771",
+      "source": "Éderson",
+      "reason": "conflicting_identity"
+    },
+    {
+      "key": "264516",
+      "source": "F. Kessié",
+      "reason": "not_verified"
+    },
+    {
+      "key": "38167780",
+      "source": "Rafa Marín",
+      "reason": "not_verified"
+    },
+    {
+      "key": "419476:claudiopugliese",
+      "source": "Claudio Pugliese",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "419476:miltonagustinpereyra",
+      "source": "Milton Agustín Pereyra",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "425433:thomaspompei",
+      "source": "Thomas Pompei",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "56113806",
+      "source": "C. Favasuli",
+      "reason": "not_verified"
+    },
+    {
+      "key": "10748675",
+      "source": "M. Osmajić",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "154231",
+      "source": "D. Sow",
+      "reason": "not_verified"
+    },
+    {
+      "key": "43568847",
+      "source": "M. Mitaj",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5000331",
+      "source": "H. Traorè",
+      "reason": "not_verified"
+    },
+    {
+      "key": "51574089",
+      "source": "J. Abankwah",
+      "reason": "not_verified"
+    },
+    {
+      "key": "81459",
+      "source": "D. Alaba",
+      "reason": "not_verified"
+    },
+    {
+      "key": "98432978",
+      "source": "S. Wiafe",
+      "reason": "possible_match"
+    },
+    {
+      "key": "238756",
+      "source": "Thierry Correia",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26153799",
+      "source": "F. Stanković",
+      "reason": "possible_match"
+    },
+    {
+      "key": "31116624",
+      "source": "A. Carboni",
+      "reason": "possible_match"
+    },
+    {
+      "key": "34286",
+      "source": "A. Adorante",
+      "reason": "possible_match"
+    },
+    {
+      "key": "38171644",
+      "source": "E. Zeballos",
+      "reason": "possible_match"
+    },
+    {
+      "key": "44338588",
+      "source": "A. Hainaut",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4900350",
+      "source": "M. Pessina",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4927237",
+      "source": "Dany Mota",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5021905",
+      "source": "D. Thiam",
+      "reason": "not_verified"
+    },
+    {
+      "key": "51286060",
+      "source": "A. Rrahmani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "52515617",
+      "source": "R. Halhal",
+      "reason": "not_verified"
+    },
+    {
+      "key": "54828221",
+      "source": "Gustavo Varela",
+      "reason": "possible_match"
+    },
+    {
+      "key": "55066179",
+      "source": "M. Dagasso",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5980338",
+      "source": "R. Haps",
+      "reason": "not_verified"
+    },
+    {
+      "key": "61291405",
+      "source": "Jay Robinson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "61892257",
+      "source": "A. Bakoune",
+      "reason": "not_verified"
+    },
+    {
+      "key": "63504672",
+      "source": "L. Colombo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "6653318",
+      "source": "Ricardo Mangas",
+      "reason": "possible_match"
+    },
+    {
+      "key": "67911081",
+      "source": "M. Moreno",
+      "reason": "not_verified"
+    },
+    {
+      "key": "67919453",
+      "source": "M. Ondoa",
+      "reason": "not_verified"
+    },
+    {
+      "key": "71801807",
+      "source": "Toni Fernández",
+      "reason": "possible_match"
+    },
+    {
+      "key": "8253980",
+      "source": "G. Busio",
+      "reason": "possible_match"
+    },
+    {
+      "key": "9248960",
+      "source": "A. Adams",
+      "reason": "not_verified"
+    },
+    {
+      "key": "12927810",
+      "source": "Lucas Perri",
+      "reason": "not_verified"
+    },
+    {
+      "key": "19957",
+      "source": "P. Pellegri",
+      "reason": "possible_match"
+    },
+    {
+      "key": "22285291",
+      "source": "N. Patterson",
+      "reason": "not_verified"
+    },
+    {
+      "key": "29456",
+      "source": "H. Winks",
+      "reason": "not_verified"
+    },
+    {
+      "key": "52514651",
+      "source": "Y. Massolin",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5294961",
+      "source": "Y. Sugawara",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6744766",
+      "source": "Daniel Bragança",
+      "reason": "possible_match"
+    },
+    {
+      "key": "75837594",
+      "source": "A. Cacciamani",
+      "reason": "not_verified"
+    },
+    {
+      "key": "76763666",
+      "source": "A. Sugamele",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "7788046",
+      "source": "E. Cömert",
+      "reason": "not_verified"
+    },
+    {
+      "key": "20244777",
+      "source": "Beto",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26102762",
+      "source": "W. Gnonto",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26162332",
+      "source": "R. Drăgușin",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3018582",
+      "source": "Pote",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "32851077",
+      "source": "A. Theate",
+      "reason": "not_verified"
+    },
+    {
+      "key": "426284:lucalomonaco",
+      "source": "Luca Lo Monaco",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "51507113",
+      "source": "O. El Azzouzi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55845580",
+      "source": "S. Mbangula",
+      "reason": "possible_match"
+    },
+    {
+      "key": "68308751",
+      "source": "Viery",
+      "reason": "not_verified"
+    },
+    {
+      "key": "68686940",
+      "source": "M. Amondarain",
+      "reason": "possible_match"
+    },
+    {
+      "key": "72329243",
+      "source": "Franco Mastantuono",
+      "reason": "not_verified"
+    },
+    {
+      "key": "76409305",
+      "source": "C. Inao OulaÃ¯",
+      "reason": "conflicting_identity"
+    },
+    {
+      "key": "1120",
+      "source": "L. Balerdi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "63685153",
+      "source": "Kerim-Sam Alajbegović",
+      "reason": "not_verified"
+    },
+    {
+      "key": "96377169",
+      "source": "E. Lulli",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3175074",
+      "source": "T. Chalobah",
+      "reason": "not_verified"
+    },
+    {
+      "key": "45793062",
+      "source": "O. Hutchinson",
+      "reason": "not_verified"
+    },
+    {
+      "key": "53944170",
+      "source": "Diego Moreira",
+      "reason": "not_verified"
+    },
+    {
+      "key": "57815254",
+      "source": "A. Cissè",
+      "reason": "not_verified"
+    },
+    {
+      "key": "6695339",
+      "source": "Gonçalo Ramos",
+      "reason": "not_verified"
+    },
+    {
+      "key": "7580839",
+      "source": "Luis Milla",
+      "reason": "not_verified"
+    },
+    {
+      "key": "306376",
+      "source": "D. Ćaleta-Car",
+      "reason": "not_verified"
+    },
+    {
+      "key": "31354904",
+      "source": "E. Touré",
+      "reason": "possible_match"
+    },
+    {
+      "key": "31379859",
+      "source": "D. Romero",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "53953991",
+      "source": "G. Daffara",
+      "reason": "possible_match"
+    },
+    {
+      "key": "69650364",
+      "source": "Ousmane Diallo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "77871024",
+      "source": "S. Lontani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7807205",
+      "source": "V. Sierro",
+      "reason": "possible_match"
+    },
+    {
+      "key": "19474",
+      "source": "W. Geubbels",
+      "reason": "not_verified"
+    },
+    {
+      "key": "3096989",
+      "source": "D. Spence",
+      "reason": "not_verified"
+    },
+    {
+      "key": "44735936",
+      "source": "Joël Monteiro",
+      "reason": "possible_match"
+    },
+    {
+      "key": "47327",
+      "source": "C. Jones",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55099184",
+      "source": "A. Stanković",
+      "reason": "not_verified"
+    },
+    {
+      "key": "55562381",
+      "source": "A. Ahmed Fatah",
+      "reason": "possible_match"
+    },
+    {
+      "key": "75763051",
+      "source": "L. Bovio",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "1217636",
+      "source": "R. Schmid",
+      "reason": "not_verified"
+    },
+    {
+      "key": "26173924",
+      "source": "G. Cittadini",
+      "reason": "possible_match"
+    },
+    {
+      "key": "30818291",
+      "source": "A. Oyono",
+      "reason": "not_verified"
+    },
+    {
+      "key": "32808251",
+      "source": "A. El Azzouzi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4289838",
+      "source": "C. Mandas",
+      "reason": "possible_match"
+    },
+    {
+      "key": "50111565",
+      "source": "G. Kvernadze",
+      "reason": "possible_match"
+    },
+    {
+      "key": "50595048",
+      "source": "A. Raimondo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5153925",
+      "source": "G. Calò",
+      "reason": "possible_match"
+    },
+    {
+      "key": "52771768",
+      "source": "L. Palmisani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "53921469",
+      "source": "F. Ghedjemis",
+      "reason": "not_verified"
+    },
+    {
+      "key": "56343",
+      "source": "A. Terzić",
+      "reason": "possible_match"
+    },
+    {
+      "key": "56931847",
+      "source": "G. Calvani",
+      "reason": "possible_match"
+    },
+    {
+      "key": "60690",
+      "source": "Diogo Leite",
+      "reason": "possible_match"
+    },
+    {
+      "key": "61100298",
+      "source": "G. Bracaglia",
+      "reason": "possible_match"
+    },
+    {
+      "key": "9855125",
+      "source": "T. Bobček",
+      "reason": "possible_match"
+    },
+    {
+      "key": "422880:riccardoadrianradu",
+      "source": "Riccardo Adrian Radu",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "76583346",
+      "source": "E. Meichtry",
+      "reason": "not_verified"
+    },
+    {
+      "key": "47099577",
+      "source": "M. Frigan",
+      "reason": "possible_match"
+    },
+    {
+      "key": "5940249",
+      "source": "K. Fitz-Jim",
+      "reason": "not_verified"
+    },
+    {
+      "key": "5975991",
+      "source": "D. Doekhi",
+      "reason": "not_verified"
+    },
+    {
+      "key": "47531057",
+      "source": "R. Alhassane",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "762429:matteopapaccioli",
+      "source": "Matteo Papaccioli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "61574282",
+      "source": "S. Cinquegrano",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "94956183",
+      "source": "Paco Esteban",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "17251787",
+      "source": "Kike Pérez",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4091808",
+      "source": "J. Yeboah",
+      "reason": "not_verified"
+    },
+    {
+      "key": "75462625",
+      "source": "N. Grandu",
+      "reason": "possible_match"
+    },
+    {
+      "key": "98233499",
+      "source": "A. Gomes",
+      "reason": "possible_match"
+    },
+    {
+      "key": "115913",
+      "source": "F. Grillitsch",
+      "reason": "not_verified"
+    },
+    {
+      "key": "29074500",
+      "source": "I. Monterisi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "61471886",
+      "source": "Omar Fayed",
+      "reason": "possible_match"
+    },
+    {
+      "key": "64109388",
+      "source": "L. JovanoviÄ",
+      "reason": "possible_match"
+    },
+    {
+      "key": "79431919",
+      "source": "G. Vinciati",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "30319513",
+      "source": "Kevin Carlos",
+      "reason": "possible_match"
+    },
+    {
+      "key": "79015573",
+      "source": "Valde",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "53501742",
+      "source": "Unai Gómez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "53951576",
+      "source": "L. Hasa",
+      "reason": "possible_match"
+    },
+    {
+      "key": "4944142",
+      "source": "S. Birindelli",
+      "reason": "possible_match"
+    },
+    {
+      "key": "55065052",
+      "source": "L. Lucchesi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "26148003",
+      "source": "K. Koulierakis",
+      "reason": "not_verified"
+    },
+    {
+      "key": "416923:fabiopandolfi",
+      "source": "Fabio Pandolfi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416923:nperera",
+      "source": "N. Perera",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "60716152",
+      "source": "R. Kofler",
+      "reason": "not_verified"
+    },
+    {
+      "key": "72825284",
+      "source": "C. Comotto",
+      "reason": "possible_match"
+    },
+    {
+      "key": "419476:cpugliese",
+      "source": "C. Pugliese",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "26172475",
+      "source": "E. Havel",
+      "reason": "possible_match"
+    },
+    {
+      "key": "428837:manuelcarrascosa",
+      "source": "Manuel Carrascosa",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "4256672",
+      "source": "L. Lauberbach",
+      "reason": "not_verified"
+    },
+    {
+      "key": "426284:giacomogiacomone",
+      "source": "Giacomo Giacomone",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "97719587",
+      "source": "M. Libra",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "20429766",
+      "source": "D. Bîrligea",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "416923:elhadjimalickcisse",
+      "source": "El Hadji Malick Cissé",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "50265642",
+      "source": "W. Amey",
+      "reason": "possible_match"
+    },
+    {
+      "key": "90041497",
+      "source": "K. Badori",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "440751:lorenzoberardi",
+      "source": "Lorenzo Berardi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "60426835",
+      "source": "R. Sagrado",
+      "reason": "possible_match"
+    },
+    {
+      "key": "66898391",
+      "source": "Lamine Dabo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "7651196",
+      "source": "Douglas Luiz",
+      "reason": "not_verified"
+    },
+    {
+      "key": "445857:kpajsar",
+      "source": "K. Pajsar",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "76084246",
+      "source": "T. De Martis",
+      "reason": "possible_match"
+    },
+    {
+      "key": "417774:alessandrosugamele",
+      "source": "Alessandro Sugamele",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "73903823",
+      "source": "A. Lahdo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "762429:kevinfustini",
+      "source": "Kevin Fustini",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "31125962",
+      "source": "N. Törnqvist",
+      "reason": "not_verified"
+    },
+    {
+      "key": "4899545",
+      "source": "A. Colpani",
+      "reason": "not_verified"
+    },
+    {
+      "key": "64485484",
+      "source": "R. ObriÄ",
+      "reason": "not_verified"
+    },
+    {
+      "key": "98765604",
+      "source": "M. Mout",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "2367015",
+      "source": "J. Šutalo",
+      "reason": "not_verified"
+    },
+    {
+      "key": "419476:claudiolieto",
+      "source": "Claudio Lieto",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "419476:nikitamelnyk",
+      "source": "Nikita Melnyk",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "13043086",
+      "source": "D. Vásquez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "423731:leventekilvinger",
+      "source": "Levente Kilvinger",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "423731:valeriomaccaroni",
+      "source": "Valerio Maccaroni",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "417774:asugamele",
+      "source": "A. Sugamele",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "417774:mprettenhoffer",
+      "source": "M Prettenhoffer",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "45041031",
+      "source": "R. Ciervo",
+      "reason": "possible_match"
+    },
+    {
+      "key": "67280766",
+      "source": "J. Liteta",
+      "reason": "possible_match"
+    },
+    {
+      "key": "1365595",
+      "source": "G. Chakvetadze",
+      "reason": "possible_match"
+    },
+    {
+      "key": "425433:sergejlevak",
+      "source": "Sergej Levak",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "77990325",
+      "source": "J. Idele",
+      "reason": "possible_match"
+    },
+    {
+      "key": "92888782",
+      "source": "D. Drobnic",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "79586479",
+      "source": "G. Kulla",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "419476:clieto",
+      "source": "C. Lieto",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "762429:matteooliveirapapaccioli",
+      "source": "Matteo Oliveira Papaccioli",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416923:lukamenon",
+      "source": "Luka Menon",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "416923:silvanovos",
+      "source": "Silvano Vos",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "423731:alessandrodinunzio",
+      "source": "Alessandro Di Nunzio",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "423731:mandjoucamara",
+      "source": "Mandjou Camara",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "108814097",
+      "source": "D. Beldenti",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "89949244",
+      "source": "M. Plaia",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "91491785",
+      "source": "M. Sonzogni",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "58413047",
+      "source": "D. Puczka",
+      "reason": "possible_match"
+    },
+    {
+      "key": "427986:arnisademi",
+      "source": "Arnis Ademi",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "42580951",
+      "source": "G. Aurelio",
+      "reason": "possible_match"
+    },
+    {
+      "key": "89005462",
+      "source": "D. Diallo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "45763116",
+      "source": "O. Forson",
+      "reason": "possible_match"
+    },
+    {
+      "key": "425433:dpounga",
+      "source": "D. Pounga",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "427986:brandobrazzeo",
+      "source": "brando brazzeo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "427986:pirroantonio",
+      "source": "pirro antonio",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "95775351",
+      "source": "Arnis Ademi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "56218939",
+      "source": "J. Enem",
+      "reason": "not_verified"
+    },
+    {
+      "key": "60185979",
+      "source": "J. Schingtienne",
+      "reason": "not_verified"
+    },
+    {
+      "key": "262745",
+      "source": "R. Rodríguez",
+      "reason": "not_verified"
+    },
+    {
+      "key": "46778060",
+      "source": "F. Leysen",
+      "reason": "not_verified"
+    },
+    {
+      "key": "70234633",
+      "source": "Y. Maye",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "445857:ddiallo",
+      "source": "D. Diallo",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "82621973",
+      "source": "Lorenzo Berardi",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "417774:robertogagliardini",
+      "source": "Roberto Gagliardini",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "422029:djibrilsow",
+      "source": "Djibril Sow",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "422029:marcelovaz",
+      "source": "Marcelo Vaz",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "90451886",
+      "source": "Christian Garofalo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "91525756",
+      "source": "O. Diallo",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "67599385",
+      "source": "D. Mascardi",
+      "reason": "possible_match"
+    },
+    {
+      "key": "96334182",
+      "source": "G. Kulla",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "416923:leopaulbouyer",
+      "source": "Leo Paul Bouyer",
+      "reason": "incomplete_mapping"
+    },
+    {
+      "key": "89682950",
+      "source": "Alessandro Di Bitonto",
+      "reason": "identity_not_verified"
+    },
+    {
+      "key": "95926691",
+      "source": "Abdou-Salam Konate",
+      "reason": "identity_not_verified"
+    }
+  ]
+}

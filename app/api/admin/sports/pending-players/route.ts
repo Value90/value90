@@ -5,14 +5,50 @@ import { getHighlightlyPlayer } from "@/lib/highlightly.server";
 
 export const dynamic = "force-dynamic";
 
-type IdentityPlayer = { id: number; name: string; short_name: string | null; country_id: number | null; birth_date: string | null };
+type IdentityPlayer = { id: number; name: string; short_name: string | null; country_id: number | null; birth_date: string | null; active: boolean };
 let identityPlayersCache: { at: number; rows: IdentityPlayer[] } | null = null;
+let identityPlayersLoading: Promise<IdentityPlayer[]> | null = null;
+type IncidentKey = { provider: string; external_player_key: string; source_name: string; created_at: string };
+const incidentIndexCache = new Map<string, { expires: number; promise: Promise<IncidentKey[]> }>();
+const suggestionCache = new WeakMap<IdentityPlayer[], Map<string, ReturnType<typeof playerSuggestions>>>();
+
+async function loadIncidentIndex(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const cached = incidentIndexCache.get(userId);
+  if (cached && cached.expires > Date.now()) return cached.promise;
+  const promise = (async () => {
+    const keys = new Map<string, IncidentKey>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("external_player_mappings")
+        .select("provider,external_player_key,source_name,created_at").eq("status", "pending")
+        .order("created_at", { ascending: false }).order("provider").order("external_player_key").order("match_id").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      for (const row of data ?? []) {
+        const key = `${row.provider}:${row.external_player_key}`;
+        if (!keys.has(key)) keys.set(key, row);
+      }
+      if ((data ?? []).length < 1000) break;
+    }
+    return [...keys.values()];
+  })();
+  incidentIndexCache.set(userId, { expires: Date.now() + 15_000, promise });
+  if (incidentIndexCache.size > 50) incidentIndexCache.delete(incidentIndexCache.keys().next().value!);
+  void promise.catch(() => { if (incidentIndexCache.get(userId)?.promise === promise) incidentIndexCache.delete(userId); });
+  return promise;
+}
 
 async function loadIdentityPlayers(admin: ReturnType<typeof createAdminSupabaseClient>) {
   if (identityPlayersCache && Date.now() - identityPlayersCache.at < 60_000) return identityPlayersCache.rows;
+  if (identityPlayersLoading) return identityPlayersLoading;
+  const loading = readIdentityPlayers(admin);
+  identityPlayersLoading = loading;
+  try { return await loading; }
+  finally { if (identityPlayersLoading === loading) identityPlayersLoading = null; }
+}
+
+async function readIdentityPlayers(admin: ReturnType<typeof createAdminSupabaseClient>) {
   const rows: IdentityPlayer[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin.from("players").select("id,name,short_name,country_id,birth_date").order("id").range(from, from + 999);
+    const { data, error } = await admin.from("players").select("id,name,short_name,country_id,birth_date,active").order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
     rows.push(...(data ?? []));
     if ((data ?? []).length < 1000) break;
@@ -82,6 +118,18 @@ function playerSuggestions(sourceName: string, players: Array<{ id: number; name
   }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "es")).slice(0, 5);
 }
 
+function cachedPlayerSuggestions(source: string, players: IdentityPlayer[], excludedId: number | null) {
+  let entries = suggestionCache.get(players);
+  if (!entries) { entries = new Map(); suggestionCache.set(players, entries); }
+  const key = `${normalize(source)}:${excludedId ?? ""}`;
+  const existing = entries.get(key);
+  if (existing) return existing;
+  const suggestions = playerSuggestions(source, players, excludedId);
+  if (entries.size >= 300) entries.delete(entries.keys().next().value!);
+  entries.set(key, suggestions);
+  return suggestions;
+}
+
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -90,29 +138,25 @@ export async function GET(request: NextRequest) {
   const requestedPage = Number(request.nextUrl.searchParams.get("page") ?? 1);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const pageSize = 10;
-  const incidentKeys = new Map<string, { provider: string; external_player_key: string; source_name: string; created_at: string }>();
-  for (let from = 0; ; from += 1000) {
-    const keyPage = await supabase.from("external_player_mappings")
-      .select("provider,external_player_key,source_name,created_at")
-      .eq("status", "pending").order("created_at", { ascending: false }).order("external_player_key").range(from, from + 999);
-    if (keyPage.error) return NextResponse.json({ error: keyPage.error.message }, { status: 500 });
-    for (const row of keyPage.data ?? []) {
-      const key = `${row.provider}:${row.external_player_key}`;
-      if (!incidentKeys.has(key)) incidentKeys.set(key, row);
-    }
-    if ((keyPage.data ?? []).length < 1000) break;
-  }
-  const orderedKeys = [...incidentKeys.entries()].sort((a, b) => String(b[1].created_at).localeCompare(String(a[1].created_at)) || a[0].localeCompare(b[0]));
+  let incidentKeys: IncidentKey[];
+  try { incidentKeys = await loadIncidentIndex(supabase, user.id); }
+  catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Error cargando incidencias." }, { status: 500 }); }
+  const orderedKeys = incidentKeys.map((row) => [`${row.provider}:${row.external_player_key}`, row] as const);
   const total = orderedKeys.length;
   const selectedKeys = orderedKeys.slice((page - 1) * pageSize, page * pageSize);
   if (!selectedKeys.length) return NextResponse.json({ pending: [], total, page, pageSize });
 
   const selectedIdentities = new Set(selectedKeys.map(([key]) => key));
-  const { data: mappings, error } = await supabase.from("external_player_mappings")
-    .select("provider,external_player_key,external_player_id,player_id,status,source_name,team_id,season_id,shirt_number,position_id,match_id,is_starting_xi,captain,minutes_played,substitute_in_minute,substitute_out_minute,review_decision")
-    .eq("status", "pending").in("external_player_key", selectedKeys.map(([, row]) => row.external_player_key)).order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const rows = (mappings ?? []).filter((row) => selectedIdentities.has(`${row.provider}:${row.external_player_key}`));
+  const rows: Array<{ provider: string; external_player_key: string; external_player_id: number | null; player_id: number | null; status: string; source_name: string; team_id: number; season_id: number; shirt_number: number | null; position_id: number | null; match_id: number; is_starting_xi: boolean; captain: boolean; minutes_played: number | null; substitute_in_minute: number | null; substitute_out_minute: number | null; review_decision: string | null }> = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("external_player_mappings")
+      .select("provider,external_player_key,external_player_id,player_id,status,source_name,team_id,season_id,shirt_number,position_id,match_id,is_starting_xi,captain,minutes_played,substitute_in_minute,substitute_out_minute,review_decision")
+      .eq("status", "pending").in("external_player_key", selectedKeys.map(([, row]) => row.external_player_key))
+      .order("provider").order("external_player_key").order("match_id").range(from, from + 999);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    rows.push(...(data ?? []).filter((row) => selectedIdentities.has(`${row.provider}:${row.external_player_key}`)));
+    if ((data ?? []).length < 1000) break;
+  }
   if (!rows.length) return NextResponse.json({ pending: [], total, page, pageSize });
 
   const teamIds = [...new Set(rows.map((row) => Number(row.team_id)))];
@@ -126,7 +170,7 @@ export async function GET(request: NextRequest) {
   const rosterRows: Array<{ player_id: number; team_id: number; season_id: number; shirt_number: number | null; position_id: number | null; active: boolean }> = [];
   for (let from = 0; ; from += 1000) {
     const page = await supabase.from("hist_player_teams").select("player_id,team_id,season_id,shirt_number,position_id,active")
-      .in("season_id", seasonIds).order("id").range(from, from + 999);
+      .in("season_id", seasonIds).in("team_id", teamIds).order("id").range(from, from + 999);
     if (page.error) return NextResponse.json({ error: page.error.message }, { status: 500 });
     rosterRows.push(...(page.data ?? []));
     if ((page.data ?? []).length < 1000) break;
@@ -140,16 +184,25 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("teams").select("id,name").in("id", allTeamIds)
     : { data: [], error: null };
   if (teamsResult.error) return NextResponse.json({ error: teamsResult.error.message }, { status: 500 });
-  const players: Array<{ id: number; name: string; short_name: string | null; country_id: number | null; birth_date: string | null; active: boolean }> = [];
-  for (let from = 0; ; from += 1000) {
-    const page = await supabase.from("players").select("id,name,short_name,country_id,birth_date,active").order("name").range(from, from + 999);
-    if (page.error) return NextResponse.json({ error: page.error.message }, { status: 500 });
-    players.push(...(page.data ?? []));
-    if ((page.data ?? []).length < 1000) break;
-  }
+  const players = await loadIdentityPlayers(createAdminSupabaseClient());
   const teams = new Map((teamsResult.data ?? []).map((team) => [Number(team.id), team]));
   const matches = new Map((matchesResult.data ?? []).map((match) => [Number(match.id), match]));
   const playerById = new Map(players.map((player) => [Number(player.id), player]));
+  const externalIds = [...new Set(rows.filter((row) => row.provider === "highlightly" && row.external_player_id != null).map((row) => Number(row.external_player_id)))];
+  const linkedByExternalId = new Map<number, Set<number>>();
+  if (externalIds.length) for (let from = 0; ; from += 1000) {
+    const linked = await supabase.from("external_player_mappings").select("external_player_id,player_id")
+      .eq("provider", "highlightly").eq("status", "linked").not("player_id", "is", null)
+      .in("external_player_id", externalIds).order("external_player_id").order("match_id").range(from, from + 999);
+    if (linked.error) return NextResponse.json({ error: linked.error.message }, { status: 500 });
+    for (const row of linked.data ?? []) {
+      const id = Number(row.external_player_id);
+      const candidates = linkedByExternalId.get(id) ?? new Set<number>();
+      candidates.add(Number(row.player_id));
+      linkedByExternalId.set(id, candidates);
+    }
+    if ((linked.data ?? []).length < 1000) break;
+  }
   const exactPlayersByName = new Map<string, typeof players>();
   for (const candidate of players) {
     for (const name of [candidate.name, candidate.short_name ?? ""]) {
@@ -182,7 +235,7 @@ export async function GET(request: NextRequest) {
   const pending = [...grouped.entries()].map(([groupKey, occurrences]) => {
     const first = occurrences[0];
     const positionId = occurrences.find((item) => item.position_id != null)?.position_id ?? null;
-    const provisionalIds = [...new Set(occurrences.map((item) => Number(item.player_id)).filter(Number.isFinite))];
+    const provisionalIds = [...new Set(occurrences.filter((item) => item.player_id != null).map((item) => Number(item.player_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
     const provisionalId = provisionalIds.length === 1 ? provisionalIds[0] : null;
     const provisional = provisionalId == null ? null : playerById.get(provisionalId) ?? null;
     let safePlayerIds: Set<number> | null = null;
@@ -214,7 +267,23 @@ export async function GET(request: NextRequest) {
     const activeExactNameCandidates = exactNameCandidates.filter((candidate) => candidate.active);
     const exactNamePool = activeExactNameCandidates.length ? activeExactNameCandidates : exactNameCandidates;
     const exactNamePlayerId = exactNamePool.length === 1 ? Number(exactNamePool[0].id) : null;
-    const safePlayerId = exactNamePlayerId ?? (safePlayerIds?.size === 1 ? [...safePlayerIds][0] : null);
+    // A name alone can belong to more than one footballer. Require a matching
+    // team, season and shirt number across all occurrences for automatic links.
+    const rosterPlayerId = safePlayerIds?.size === 1 ? [...safePlayerIds][0] : null;
+    const externalId = first.external_player_id == null ? null : Number(first.external_player_id);
+    const linkedIds = first.provider === "highlightly" && externalId != null ? linkedByExternalId.get(externalId) : undefined;
+    const linkedId = linkedIds?.size === 1 ? [...linkedIds][0] : null;
+    const linkedPlayer = linkedId == null ? null : playerById.get(linkedId);
+    const verifiedLinkedId = linkedPlayer && !provisionalIds.includes(Number(linkedPlayer.id))
+      && namesMatch(String(first.source_name), linkedPlayer.name, linkedPlayer.short_name ?? "")
+      && occurrences.every((item) => item.external_player_id != null && Number(item.external_player_id) === externalId
+        && namesMatch(String(item.source_name), linkedPlayer.name, linkedPlayer.short_name ?? ""))
+      ? Number(linkedPlayer.id) : null;
+    const conflictingIdentity = (linkedIds && linkedIds.size > 1)
+      || (linkedId != null && verifiedLinkedId == null)
+      || (verifiedLinkedId != null && rosterPlayerId != null && verifiedLinkedId !== rosterPlayerId);
+    const safePlayerId = conflictingIdentity ? null : verifiedLinkedId
+      ?? (rosterPlayerId != null && (exactNamePlayerId == null || exactNamePlayerId === rosterPlayerId) ? rosterPlayerId : null);
     const safeRosterRow = safePlayerId == null ? null : (rostersByIdentity.get(`${first.team_id}:${first.season_id}:${first.shirt_number}`) ?? []).find((roster) => Number(roster.player_id) === safePlayerId
       && Number(roster.team_id) === Number(first.team_id) && Number(roster.season_id) === Number(first.season_id)
       && Number(roster.shirt_number) === Number(first.shirt_number));
@@ -238,7 +307,7 @@ export async function GET(request: NextRequest) {
       position_id: positionId == null ? (safeRosterRow?.position_id == null ? null : Number(safeRosterRow.position_id)) : Number(positionId),
       is_starting_xi: Boolean(first.is_starting_xi),
       provisional_player: provisional ? { id: Number(provisional.id), name: String(provisional.name), shortName: String(provisional.short_name ?? ""), countryId: provisional.country_id == null ? null : Number(provisional.country_id), birthDate: provisional.birth_date ?? null, active: Boolean(provisional.active) } : null,
-      suggestions: playerSuggestions(String(first.source_name), players, provisionalId).map((candidate) => {
+      suggestions: cachedPlayerSuggestions(String(first.source_name), players, provisionalId).map((candidate) => {
         const roster = relevantRosterFor(candidate.id);
         return {
           ...candidate,
@@ -355,7 +424,8 @@ export async function POST(request: NextRequest) {
         const created = await admin.from("players").insert({ name: fullName, short_name: shortName, country_id: countryId, birth_date: birthDate, active: true })
           .select("id,name,short_name,country_id,birth_date,active").single();
         if (created.error) throw new Error(created.error.message);
-        existingPlayers.push({ id: Number(created.data.id), name: fullName, short_name: shortName, country_id: countryId, birth_date: birthDate });
+        existingPlayers.push({ id: Number(created.data.id), name: fullName, short_name: shortName, country_id: countryId, birth_date: birthDate, active: true });
+        identityPlayersCache = null;
         const staged = await admin.from("external_player_mappings").update({ player_id: created.data.id, updated_at: new Date().toISOString() })
           .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending");
         if (staged.error) throw new Error(staged.error.message);
@@ -411,7 +481,8 @@ export async function POST(request: NextRequest) {
     const shortName = nameParts.length > 1 ? `${nameParts[0][0].toLocaleUpperCase("es")}. ${nameParts[nameParts.length - 1]}` : displayName;
     const created = await admin.from("players").insert({ name: displayName, short_name: shortName, country_id: countryId, birth_date: birthMatch?.[1] ?? null, active: true }).select("id,name,short_name,country_id,birth_date,active").single();
     if (created.error) throw new Error(created.error.message);
-    existingPlayers.push({ id: Number(created.data.id), name: displayName, short_name: shortName, country_id: countryId, birth_date: birthMatch?.[1] ?? null });
+    existingPlayers.push({ id: Number(created.data.id), name: displayName, short_name: shortName, country_id: countryId, birth_date: birthMatch?.[1] ?? null, active: true });
+    identityPlayersCache = null;
     const staged = await admin.from("external_player_mappings").update({ player_id: created.data.id, updated_at: new Date().toISOString() })
       .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending");
     if (staged.error) throw new Error(staged.error.message);
@@ -427,8 +498,16 @@ export async function POST(request: NextRequest) {
 
   const provider = body.provider ?? "highlightly";
   const { data: mappings, error: mappingError } = await supabase.from("external_player_mappings").select("*")
-    .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending");
+    .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending").order("match_id").range(0, 999);
   if (mappingError || !mappings?.length) return NextResponse.json({ error: mappingError?.message ?? "La incidencia ya no está pendiente." }, { status: 404 });
+  if (mappings.length === 1000) for (let from = 1000; ; from += 1000) {
+    const page = await supabase.from("external_player_mappings").select("*")
+      .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending")
+      .order("match_id").range(from, from + 999);
+    if (page.error) return NextResponse.json({ error: page.error.message }, { status: 500 });
+    mappings.push(...(page.data ?? []));
+    if ((page.data ?? []).length < 1000) break;
+  }
   const { data: player, error: playerError } = await supabase.from("players").select("id").eq("id", body.player_id).maybeSingle();
   if (playerError || !player) return NextResponse.json({ error: playerError?.message ?? "El jugador seleccionado no existe." }, { status: 404 });
   if (mappings.some((mapping) => !mapping.position_id && !body.position_id)) {
@@ -582,8 +661,9 @@ export async function POST(request: NextRequest) {
     if (removed.error) return NextResponse.json({ error: removed.error.message }, { status: 500 });
   }
 
-  const affectedRosterRows = await supabase.from("hist_player_teams").select("id,player_id,team_id,season_id")
-    .in("player_id", oldPlayerIds);
+  const affectedRosterRows = oldPlayerIds.length
+    ? await supabase.from("hist_player_teams").select("id,player_id,team_id,season_id").in("player_id", oldPlayerIds)
+    : { data: [], error: null };
   if (affectedRosterRows.error) return NextResponse.json({ error: affectedRosterRows.error.message }, { status: 500 });
   const mappingPairs = new Set(mappings.map((item) => `${item.team_id}:${item.season_id}`));
   const obsoleteRosterIds = (affectedRosterRows.data ?? []).filter((row) => mappingPairs.has(`${row.team_id}:${row.season_id}`)).map((row) => Number(row.id));
@@ -610,5 +690,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  incidentIndexCache.clear();
   return NextResponse.json({ ok: true, created: autoCreatedPlayer != null, linked: true, player: autoCreatedPlayer, linkedParticipations: participationRows.length, rosterTeams: rosterRows.length, deactivatedProvisionalPlayers, decision: body.decision });
 }
