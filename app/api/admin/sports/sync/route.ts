@@ -56,6 +56,9 @@ function nameMatchesAbbreviation(sourceName: string, playerName: string, shortNa
     .replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
   const sourceParts = parts(sourceName);
   const playerParts = parts(playerName);
+  if (sourceParts.length >= 2 && playerParts.length >= 2
+    && sourceParts[0].length === 1 && playerParts[0].startsWith(sourceParts[0])
+    && sourceParts.slice(1).join("") === playerParts.slice(1).join("")) return true;
   if (sourceParts.length === 1 && sourceParts[0].length >= 4
     && playerParts.some((part) => part.startsWith(sourceParts[0]))) return true;
   const similarity = (left: string, right: string) => {

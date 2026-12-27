@@ -784,7 +784,13 @@ export async function getPublicPlayerProfile(playerId: number) {
     supabase.from("positions").select("id,name,short_name"),
     player.country_id == null ? Promise.resolve({ data: [], error: null }) : supabase.from("countries").select("id,name").eq("id", player.country_id).limit(1),
     supabase.from("player_market_values").select("current_value_eur,previous_value_eur,change_percent,period_start,updated_at,market_rating,eligible_matches").eq("player_id", playerId).maybeSingle(),
-    supabase.from("player_market_value_history").select("value_eur,period_start").eq("player_id", playerId).order("period_start", { ascending: false }).limit(24),
+    readAll<Row>((from, to) => supabase.from("player_market_value_history")
+      .select("id,value_eur,period_start,created_at")
+      .eq("player_id", playerId)
+      .order("period_start", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, to)),
   ]);
   for (const result of [historyResult, factsResult, seasonsResult, positionsResult, countryResult]) if (result.error) throw new Error(result.error.message);
   const histories = historyResult.data ?? [];
@@ -802,8 +808,15 @@ export async function getPublicPlayerProfile(playerId: number) {
   const positionMap = new Map((positionsResult.data ?? []).map((position) => [Number(position.id), position]));
   const matchMap = new Map((matchesResult.data ?? []).map((match) => [Number(match.id), match]));
   const activeSeason = (seasonsResult.data ?? []).find((season) => season.active);
-  const currentHistory = histories.find((history) => Number(history.season_id) === Number(activeSeason?.id)) ?? histories.find((history) => history.active);
+  const currentHistory = histories.find((history) => Number(history.season_id) === Number(activeSeason?.id) && Boolean(history.active));
   const currentTeam = currentHistory ? { ...teamMap.get(Number(currentHistory.team_id)), shirtNumber: currentHistory.shirt_number, position: positionMap.get(Number(currentHistory.position_id))?.name ?? positionMap.get(Number(currentHistory.position_id))?.short_name ?? null } : null;
+  const marketHistoryByPeriod = new Map<string, { valueEur: number; periodStart: string }>();
+  for (const item of marketHistoryResult) {
+    const periodStart = String(item.period_start).slice(0, 7) + "-01";
+    if (!marketHistoryByPeriod.has(periodStart)) {
+      marketHistoryByPeriod.set(periodStart, { valueEur: Number(item.value_eur), periodStart });
+    }
+  }
   const photoPromise = findCommonsPlayerPhoto(String(player.name), currentTeam?.name == null ? undefined : String(currentTeam.name));
   const summaries = new Map<number, { seasonId: number; seasonName: string; weighted: number; weight: number; matches: number; teams: Set<number> }>();
   for (const fact of facts) {
@@ -833,8 +846,8 @@ export async function getPublicPlayerProfile(playerId: number) {
       marketRating: Number(marketValueResult.data.market_rating),
       eligibleMatches: Number(marketValueResult.data.eligible_matches),
     },
-    marketValueHistory: (marketHistoryResult.data ?? []).map((item) => ({ valueEur: Number(item.value_eur), periodStart: String(item.period_start) })),
-    history: histories.map((history) => ({ season: seasonMap.get(Number(history.season_id))?.name ?? "Temporada", team: teamMap.get(Number(history.team_id))?.name ?? "Equipo", shirtNumber: history.shirt_number, position: positionMap.get(Number(history.position_id))?.name ?? null, startDate: history.start_date, endDate: history.end_date, current: Boolean(history.active) })),
+    marketValueHistory: Array.from(marketHistoryByPeriod.values()).slice(0, 24),
+    history: histories.map((history) => ({ seasonId: Number(history.season_id), teamId: Number(history.team_id), season: seasonMap.get(Number(history.season_id))?.name ?? "Temporada", team: teamMap.get(Number(history.team_id))?.name ?? "Equipo", shirtNumber: history.shirt_number, position: positionMap.get(Number(history.position_id))?.name ?? null, startDate: history.start_date, endDate: history.end_date, current: currentHistory != null && Number(history.id) === Number(currentHistory.id) })),
     seasons: Array.from(summaries.values()).map((summary) => ({ seasonId: summary.seasonId, seasonName: summary.seasonName, score: summary.weight > 0 ? summary.weighted / summary.weight : null, matches: summary.matches, teams: Array.from(summary.teams).map((id) => teamMap.get(id)?.name ?? "Equipo") })).sort((a, b) => b.seasonId - a.seasonId),
     matchHistory: facts.flatMap((fact) => {
       const match = matchMap.get(Number(fact.match_id));
