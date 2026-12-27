@@ -1,0 +1,26 @@
+[
+  {
+    "teamId": 96,
+    "name": "Linzer Athletik-Sport-Klub",
+    "providerName": "LASK Linz",
+    "reason": "identity_or_logo"
+  },
+  {
+    "teamId": 99,
+    "name": "Viking FK",
+    "providerName": "Viking",
+    "reason": "identity_or_logo"
+  },
+  {
+    "teamId": 112,
+    "name": "Sabah FK",
+    "providerName": "Sabah FA",
+    "reason": "identity_or_logo"
+  },
+  {
+    "teamId": 212,
+    "name": "Atert Bissen",
+    "providerName": "Atert Bissen",
+    "reason": "identity_or_logo"
+  }
+]

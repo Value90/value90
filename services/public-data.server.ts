@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { madridWallTimeToUtc } from "@/lib/timezone";
 import { sortStagesDescending } from "@/lib/stage-order";
+import teamCrests from "@/data/team-crests.json";
 
 const PAGE_SIZE = 1000;
 const PUBLIC_CACHE_MS = 60_000;
@@ -641,6 +642,10 @@ export async function getPublicTeams(params: URLSearchParams) {
   return {
     items: filtered.slice(start, start + pageSize).map((team) => ({
       id: Number(team.id), name: String(team.name), shortName: String(team.short_name ?? ""),
+      crestUrl: (() => {
+        const crest = (teamCrests as Record<string, { teamName: string; url: string }>)[String(team.id)];
+        return crest?.teamName === String(team.name) ? crest.url : null;
+      })(),
       city: String(team.city ?? ""), type: String(team.type ?? ""), countryId: team.country_id == null ? null : Number(team.country_id),
       foundationYear: team.foundation_year == null ? null : Number(team.foundation_year),
       stadiumCapacity: team.stadium_capacity == null ? null : Number(team.stadium_capacity),
@@ -803,7 +808,11 @@ export async function getPublicOverview() {
   });
 }
 
-export async function getPublicPlayerProfile(playerId: number) {
+export function getPublicPlayerProfile(playerId: number) {
+  return cached(`player-profile:${playerId}`, () => loadPublicPlayerProfile(playerId));
+}
+
+async function loadPublicPlayerProfile(playerId: number) {
   const { data: player, error: playerError } = await supabase.from("players").select("id,name,short_name,birth_date,country_id,active").eq("id", playerId).maybeSingle();
   if (playerError) throw new Error(playerError.message);
   if (!player) return null;
@@ -901,7 +910,10 @@ export async function getPublicPlayerProfile(playerId: number) {
   };
 }
 
-export async function getPublicTeamProfile(teamId: number) {
+export function getPublicTeamProfile(teamId: number, pages = { recent: 1, upcoming: 1 }) {
+  return cached(`team-profile:${teamId}:${pages.recent}:${pages.upcoming}`, () => loadPublicTeamProfile(teamId, pages));
+}
+async function loadPublicTeamProfile(teamId: number, pages: { recent: number; upcoming: number }) {
   const { data: team, error: teamError } = await supabase.from("teams")
     .select("*")
     .eq("id", teamId).maybeSingle();
@@ -914,11 +926,16 @@ export async function getPublicTeamProfile(teamId: number) {
     team.country_id == null ? Promise.resolve({ data: [], error: null }) : supabase.from("countries").select("id,name").eq("id", team.country_id).limit(1),
     supabase.from("hist_player_teams").select("id,player_id,season_id,shirt_number,position_id")
       .eq("team_id", teamId).eq("active", true).order("id", { ascending: false }),
-    supabase.from("matches").select("id,competition_id,date,status,home_team_id,away_team_id,home_score,away_score")
-      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).lt("date", now).order("date", { ascending: false }).limit(8),
-    supabase.from("matches").select("id,competition_id,date,status,home_team_id,away_team_id,home_score,away_score")
-      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).gte("date", now).order("date", { ascending: true }).limit(8),
-    findCommonsTeamCrest(String(team.name)),
+    supabase.from("matches").select("id,competition_id,date,status,home_team_id,away_team_id,home_score,away_score", { count: "exact" })
+      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).lt("date", now).eq("status", "Jugado").order("date", { ascending: false }).order("id", { ascending: false }).range((pages.recent - 1) * 5, pages.recent * 5 - 1),
+    supabase.from("matches").select("id,competition_id,date,status,home_team_id,away_team_id,home_score,away_score", { count: "exact" })
+      .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).gte("date", now).neq("status", "Cancelado").order("date", { ascending: true }).order("id").range((pages.upcoming - 1) * 5, pages.upcoming * 5 - 1),
+    Promise.resolve((() => {
+      const crest = (teamCrests as Record<string, { teamName: string; url: string; externalId: number }>)[String(teamId)];
+      if (!crest || crest.teamName !== String(team.name)) return null;
+      return { imageUrl: crest.url, pageUrl: "https://highlightly.net/football-api/documentation/teams/by-id/",
+        attribution: "Highlightly", license: "Fuente de datos", licenseUrl: null };
+    })()),
   ]);
   for (const result of [seasonResult, countryResult, rosterResult, recentResult, upcomingResult]) if (result.error) throw new Error(result.error.message);
   const activeSeasonId = seasonResult.data?.id == null ? null : Number(seasonResult.data.id);
@@ -965,5 +982,7 @@ export async function getPublicTeamProfile(teamId: number) {
     roster: rosterHistories.map((item) => ({ playerId: Number(item.player_id), name: playerMap.get(Number(item.player_id)) ?? "Jugador", position: positionMap.get(Number(item.position_id)) || null, shirtNumber: item.shirt_number == null ? null : Number(item.shirt_number) })).sort((a, b) => a.name.localeCompare(b.name, "es")),
     recentMatches: (recentResult.data ?? []).map(mapMatch),
     upcomingMatches: (upcomingResult.data ?? []).map(mapMatch),
+    recentCount: recentResult.count ?? 0,
+    upcomingCount: upcomingResult.count ?? 0,
   };
 }

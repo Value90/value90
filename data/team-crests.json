@@ -1,0 +1,1563 @@
+{
+  "1": {
+    "teamName": "España",
+    "externalId": 8443,
+    "providerName": "Spain",
+    "url": "https://highlightly.net/soccer/images/teams/8443.png",
+    "source": "Highlightly"
+  },
+  "2": {
+    "teamName": "Real Madrid CF.",
+    "externalId": 461175,
+    "providerName": "Real Madrid",
+    "url": "https://highlightly.net/soccer/images/teams/461175.png",
+    "source": "Highlightly"
+  },
+  "3": {
+    "teamName": "FC. Barcelona",
+    "externalId": 450963,
+    "providerName": "Barcelona",
+    "url": "https://highlightly.net/soccer/images/teams/450963.png",
+    "source": "Highlightly"
+  },
+  "4": {
+    "teamName": "Sevilla FC.",
+    "externalId": 456920,
+    "providerName": "Sevilla FC",
+    "url": "https://highlightly.net/soccer/images/teams/456920.png",
+    "source": "Highlightly"
+  },
+  "5": {
+    "teamName": "Real Betis Balompie",
+    "externalId": 462877,
+    "providerName": "Real Betis",
+    "url": "https://highlightly.net/soccer/images/teams/462877.png",
+    "source": "Highlightly"
+  },
+  "6": {
+    "teamName": "Argentina",
+    "externalId": 22910,
+    "providerName": "Argentina",
+    "url": "https://highlightly.net/soccer/images/teams/22910.png",
+    "source": "Highlightly"
+  },
+  "7": {
+    "teamName": "Brasil",
+    "externalId": 5890,
+    "providerName": "Brazil",
+    "url": "https://highlightly.net/soccer/images/teams/5890.png",
+    "source": "Highlightly"
+  },
+  "8": {
+    "teamName": "Paris Saint-Germain FC.",
+    "externalId": 73119,
+    "providerName": "Paris Saint Germain",
+    "url": "https://highlightly.net/soccer/images/teams/73119.png",
+    "source": "Highlightly"
+  },
+  "9": {
+    "teamName": "Deportivo Alavés",
+    "externalId": 462026,
+    "providerName": "Alavés",
+    "url": "https://highlightly.net/soccer/images/teams/462026.png",
+    "source": "Highlightly"
+  },
+  "10": {
+    "teamName": "Getafe CF.",
+    "externalId": 465430,
+    "providerName": "Getafe",
+    "url": "https://highlightly.net/soccer/images/teams/465430.png",
+    "source": "Highlightly"
+  },
+  "11": {
+    "teamName": "Rayo Vallecano",
+    "externalId": 620312,
+    "providerName": "Rayo Vallecano",
+    "url": "https://highlightly.net/soccer/images/teams/620312.png",
+    "source": "Highlightly"
+  },
+  "12": {
+    "teamName": "Racing de Santander",
+    "externalId": 3970699,
+    "providerName": "Racing Santander",
+    "url": "https://highlightly.net/soccer/images/teams/3970699.png",
+    "source": "Highlightly"
+  },
+  "13": {
+    "teamName": "Villarreal CF.",
+    "externalId": 454367,
+    "providerName": "Villarreal",
+    "url": "https://highlightly.net/soccer/images/teams/454367.png",
+    "source": "Highlightly"
+  },
+  "14": {
+    "teamName": "RCD. Espanyol",
+    "externalId": 460324,
+    "providerName": "Espanyol",
+    "url": "https://highlightly.net/soccer/images/teams/460324.png",
+    "source": "Highlightly"
+  },
+  "15": {
+    "teamName": "Levante UD.",
+    "externalId": 459473,
+    "providerName": "Levante",
+    "url": "https://highlightly.net/soccer/images/teams/459473.png",
+    "source": "Highlightly"
+  },
+  "16": {
+    "teamName": "RC. Deportivo de A Coruña",
+    "externalId": 463728,
+    "providerName": "Deportivo La Coruña",
+    "url": "https://highlightly.net/soccer/images/teams/463728.png",
+    "source": "Highlightly"
+  },
+  "17": {
+    "teamName": "Elche CF.",
+    "externalId": 679031,
+    "providerName": "Elche",
+    "url": "https://highlightly.net/soccer/images/teams/679031.png",
+    "source": "Highlightly"
+  },
+  "18": {
+    "teamName": "Club Atlético de Madrid",
+    "externalId": 451814,
+    "providerName": "Atlético Madrid",
+    "url": "https://highlightly.net/soccer/images/teams/451814.png",
+    "source": "Highlightly"
+  },
+  "19": {
+    "teamName": "Málaga CF.",
+    "externalId": 456069,
+    "providerName": "Malaga",
+    "url": "https://highlightly.net/soccer/images/teams/456069.png",
+    "source": "Highlightly"
+  },
+  "20": {
+    "teamName": "Athletic Club",
+    "externalId": 452665,
+    "providerName": "Athletic Club",
+    "url": "https://highlightly.net/soccer/images/teams/452665.png",
+    "source": "Highlightly"
+  },
+  "21": {
+    "teamName": "Real Sociedad de Fútbol",
+    "externalId": 467132,
+    "providerName": "Real Sociedad",
+    "url": "https://highlightly.net/soccer/images/teams/467132.png",
+    "source": "Highlightly"
+  },
+  "22": {
+    "teamName": "RC. Celta de Vigo",
+    "externalId": 458622,
+    "providerName": "Celta de Vigo",
+    "url": "https://highlightly.net/soccer/images/teams/458622.png",
+    "source": "Highlightly"
+  },
+  "23": {
+    "teamName": "CA. Osasuna",
+    "externalId": 619461,
+    "providerName": "Osasuna",
+    "url": "https://highlightly.net/soccer/images/teams/619461.png",
+    "source": "Highlightly"
+  },
+  "24": {
+    "teamName": "Valencia CF.",
+    "externalId": 453516,
+    "providerName": "Valencia",
+    "url": "https://highlightly.net/soccer/images/teams/453516.png",
+    "source": "Highlightly"
+  },
+  "25": {
+    "teamName": "Manchester City FC.",
+    "externalId": 43334,
+    "providerName": "Manchester City",
+    "url": "https://highlightly.net/soccer/images/teams/43334.png",
+    "source": "Highlightly"
+  },
+  "26": {
+    "teamName": "Manchester United FC.",
+    "externalId": 28867,
+    "providerName": "Manchester United",
+    "url": "https://highlightly.net/soccer/images/teams/28867.png",
+    "source": "Highlightly"
+  },
+  "27": {
+    "teamName": "Liverpool FC.",
+    "externalId": 34824,
+    "providerName": "Liverpool",
+    "url": "https://highlightly.net/soccer/images/teams/34824.png",
+    "source": "Highlightly"
+  },
+  "28": {
+    "teamName": "Chelsea FC.",
+    "externalId": 42483,
+    "providerName": "Chelsea",
+    "url": "https://highlightly.net/soccer/images/teams/42483.png",
+    "source": "Highlightly"
+  },
+  "29": {
+    "teamName": "Arsenal FC.",
+    "externalId": 36526,
+    "providerName": "Arsenal",
+    "url": "https://highlightly.net/soccer/images/teams/36526.png",
+    "source": "Highlightly"
+  },
+  "30": {
+    "teamName": "Aston Villa FC.",
+    "externalId": 56950,
+    "providerName": "Aston Villa",
+    "url": "https://highlightly.net/soccer/images/teams/56950.png",
+    "source": "Highlightly"
+  },
+  "31": {
+    "teamName": "Crystal Palace FC.",
+    "externalId": 45036,
+    "providerName": "Crystal Palace",
+    "url": "https://highlightly.net/soccer/images/teams/45036.png",
+    "source": "Highlightly"
+  },
+  "33": {
+    "teamName": "Sunderland Association FC.",
+    "externalId": 635630,
+    "providerName": "Sunderland",
+    "url": "https://highlightly.net/soccer/images/teams/635630.png",
+    "source": "Highlightly"
+  },
+  "34": {
+    "teamName": "Nottingham Forest FC.",
+    "externalId": 56099,
+    "providerName": "Nottingham Forest",
+    "url": "https://highlightly.net/soccer/images/teams/56099.png",
+    "source": "Highlightly"
+  },
+  "35": {
+    "teamName": "Newcastle United FC.",
+    "externalId": 29718,
+    "providerName": "Newcastle United",
+    "url": "https://highlightly.net/soccer/images/teams/29718.png",
+    "source": "Highlightly"
+  },
+  "39": {
+    "teamName": "Fulham FC.",
+    "externalId": 31420,
+    "providerName": "Fulham",
+    "url": "https://highlightly.net/soccer/images/teams/31420.png",
+    "source": "Highlightly"
+  },
+  "40": {
+    "teamName": "Everton FC.",
+    "externalId": 39079,
+    "providerName": "Everton",
+    "url": "https://highlightly.net/soccer/images/teams/39079.png",
+    "source": "Highlightly"
+  },
+  "42": {
+    "teamName": "Brighton & Hove Albion FC.",
+    "externalId": 44185,
+    "providerName": "Brighton",
+    "url": "https://highlightly.net/soccer/images/teams/44185.png",
+    "source": "Highlightly"
+  },
+  "43": {
+    "teamName": "Brentford FC.",
+    "externalId": 47589,
+    "providerName": "Brentford",
+    "url": "https://highlightly.net/soccer/images/teams/47589.png",
+    "source": "Highlightly"
+  },
+  "44": {
+    "teamName": "AFC Bournemouth",
+    "externalId": 30569,
+    "providerName": "Bournemouth",
+    "url": "https://highlightly.net/soccer/images/teams/30569.png",
+    "source": "Highlightly"
+  },
+  "45": {
+    "teamName": "Mexico",
+    "externalId": 14400,
+    "providerName": "Mexico",
+    "url": "https://highlightly.net/soccer/images/teams/14400.png",
+    "source": "Highlightly"
+  },
+  "46": {
+    "teamName": "Sudáfrica",
+    "externalId": 1303665,
+    "providerName": "South Africa",
+    "url": "https://highlightly.net/soccer/images/teams/1303665.png",
+    "source": "Highlightly"
+  },
+  "47": {
+    "teamName": "Corea del Sur",
+    "externalId": 15251,
+    "providerName": "South Korea",
+    "url": "https://highlightly.net/soccer/images/teams/15251.png",
+    "source": "Highlightly"
+  },
+  "48": {
+    "teamName": "Inglaterra",
+    "externalId": 9294,
+    "providerName": "England",
+    "url": "https://highlightly.net/soccer/images/teams/9294.png",
+    "source": "Highlightly"
+  },
+  "49": {
+    "teamName": "República Checa",
+    "externalId": 656054,
+    "providerName": "Czech Republic",
+    "url": "https://highlightly.net/soccer/images/teams/656054.png",
+    "source": "Highlightly"
+  },
+  "50": {
+    "teamName": "Canadá",
+    "externalId": 4705963,
+    "providerName": "Canada",
+    "url": "https://highlightly.net/soccer/images/teams/4705963.png",
+    "source": "Highlightly"
+  },
+  "51": {
+    "teamName": "Suiza",
+    "externalId": 13549,
+    "providerName": "Switzerland",
+    "url": "https://highlightly.net/soccer/images/teams/13549.png",
+    "source": "Highlightly"
+  },
+  "52": {
+    "teamName": "Bosnia y Herzegovina",
+    "externalId": 947947,
+    "providerName": "Bosnia & Herzegovina",
+    "url": "https://highlightly.net/soccer/images/teams/947947.png",
+    "source": "Highlightly"
+  },
+  "53": {
+    "teamName": "Catar",
+    "externalId": 1336003,
+    "providerName": "Qatar",
+    "url": "https://highlightly.net/soccer/images/teams/1336003.png",
+    "source": "Highlightly"
+  },
+  "54": {
+    "teamName": "Marruecos",
+    "externalId": 27165,
+    "providerName": "Morocco",
+    "url": "https://highlightly.net/soccer/images/teams/27165.png",
+    "source": "Highlightly"
+  },
+  "55": {
+    "teamName": "Escocia",
+    "externalId": 943692,
+    "providerName": "Scotland",
+    "url": "https://highlightly.net/soccer/images/teams/943692.png",
+    "source": "Highlightly"
+  },
+  "56": {
+    "teamName": "Haití",
+    "externalId": 2031270,
+    "providerName": "Haiti",
+    "url": "https://highlightly.net/soccer/images/teams/2031270.png",
+    "source": "Highlightly"
+  },
+  "57": {
+    "teamName": "Estados Unidos",
+    "externalId": 2029568,
+    "providerName": "USA",
+    "url": "https://highlightly.net/soccer/images/teams/2029568.png",
+    "source": "Highlightly"
+  },
+  "58": {
+    "teamName": "TurquIa",
+    "externalId": 662011,
+    "providerName": "Turkey",
+    "url": "https://highlightly.net/soccer/images/teams/662011.png",
+    "source": "Highlightly"
+  },
+  "59": {
+    "teamName": "Australia",
+    "externalId": 17804,
+    "providerName": "Australia",
+    "url": "https://highlightly.net/soccer/images/teams/17804.png",
+    "source": "Highlightly"
+  },
+  "60": {
+    "teamName": "Paraguay",
+    "externalId": 2026164,
+    "providerName": "Paraguay",
+    "url": "https://highlightly.net/soccer/images/teams/2026164.png",
+    "source": "Highlightly"
+  },
+  "61": {
+    "teamName": "Alemania",
+    "externalId": 22059,
+    "providerName": "Germany",
+    "url": "https://highlightly.net/soccer/images/teams/22059.png",
+    "source": "Highlightly"
+  },
+  "62": {
+    "teamName": "Ecuador",
+    "externalId": 2027866,
+    "providerName": "Ecuador",
+    "url": "https://highlightly.net/soccer/images/teams/2027866.png",
+    "source": "Highlightly"
+  },
+  "63": {
+    "teamName": "Costa de Marfil",
+    "externalId": 1278135,
+    "providerName": "Ivory Coast",
+    "url": "https://highlightly.net/soccer/images/teams/1278135.png",
+    "source": "Highlightly"
+  },
+  "64": {
+    "teamName": "Curazao",
+    "externalId": 4706814,
+    "providerName": "Curaçao",
+    "url": "https://highlightly.net/soccer/images/teams/4706814.png",
+    "source": "Highlightly"
+  },
+  "65": {
+    "teamName": "Países Bajos",
+    "externalId": 952202,
+    "providerName": "Netherlands",
+    "url": "https://highlightly.net/soccer/images/teams/952202.png",
+    "source": "Highlightly"
+  },
+  "66": {
+    "teamName": "Suecia",
+    "externalId": 5039,
+    "providerName": "Sweden",
+    "url": "https://highlightly.net/soccer/images/teams/5039.png",
+    "source": "Highlightly"
+  },
+  "67": {
+    "teamName": "Japón",
+    "externalId": 10996,
+    "providerName": "Japan",
+    "url": "https://highlightly.net/soccer/images/teams/10996.png",
+    "source": "Highlightly"
+  },
+  "68": {
+    "teamName": "Tunez",
+    "externalId": 24612,
+    "providerName": "Tunisia",
+    "url": "https://highlightly.net/soccer/images/teams/24612.png",
+    "source": "Highlightly"
+  },
+  "69": {
+    "teamName": "Bélgica",
+    "externalId": 1635,
+    "providerName": "Belgium",
+    "url": "https://highlightly.net/soccer/images/teams/1635.png",
+    "source": "Highlightly"
+  },
+  "70": {
+    "teamName": "Egipto",
+    "externalId": 28016,
+    "providerName": "Egypt",
+    "url": "https://highlightly.net/soccer/images/teams/28016.png",
+    "source": "Highlightly"
+  },
+  "71": {
+    "teamName": "Irán",
+    "externalId": 19506,
+    "providerName": "Iran",
+    "url": "https://highlightly.net/soccer/images/teams/19506.png",
+    "source": "Highlightly"
+  },
+  "72": {
+    "teamName": "Nueva Zelanda",
+    "externalId": 3977507,
+    "providerName": "New Zealand",
+    "url": "https://highlightly.net/soccer/images/teams/3977507.png",
+    "source": "Highlightly"
+  },
+  "73": {
+    "teamName": "Uruguay",
+    "externalId": 6741,
+    "providerName": "Uruguay",
+    "url": "https://highlightly.net/soccer/images/teams/6741.png",
+    "source": "Highlightly"
+  },
+  "74": {
+    "teamName": "Arabia Saudí",
+    "externalId": 20357,
+    "providerName": "Saudi Arabia",
+    "url": "https://highlightly.net/soccer/images/teams/20357.png",
+    "source": "Highlightly"
+  },
+  "75": {
+    "teamName": "Cabo Verde",
+    "externalId": 1305367,
+    "providerName": "Cape Verde",
+    "url": "https://highlightly.net/soccer/images/teams/1305367.png",
+    "source": "Highlightly"
+  },
+  "76": {
+    "teamName": "Francia",
+    "externalId": 2486,
+    "providerName": "France",
+    "url": "https://highlightly.net/soccer/images/teams/2486.png",
+    "source": "Highlightly"
+  },
+  "77": {
+    "teamName": "Noruega",
+    "externalId": 928374,
+    "providerName": "Norway",
+    "url": "https://highlightly.net/soccer/images/teams/928374.png",
+    "source": "Highlightly"
+  },
+  "78": {
+    "teamName": "Senegal",
+    "externalId": 11847,
+    "providerName": "Senegal",
+    "url": "https://highlightly.net/soccer/images/teams/11847.png",
+    "source": "Highlightly"
+  },
+  "79": {
+    "teamName": "Irak",
+    "externalId": 1334301,
+    "providerName": "Iraq",
+    "url": "https://highlightly.net/soccer/images/teams/1334301.png",
+    "source": "Highlightly"
+  },
+  "80": {
+    "teamName": "Austria",
+    "externalId": 660309,
+    "providerName": "Austria",
+    "url": "https://highlightly.net/soccer/images/teams/660309.png",
+    "source": "Highlightly"
+  },
+  "81": {
+    "teamName": "Argelia",
+    "externalId": 1304516,
+    "providerName": "Algeria",
+    "url": "https://highlightly.net/soccer/images/teams/1304516.png",
+    "source": "Highlightly"
+  },
+  "82": {
+    "teamName": "Jordania",
+    "externalId": 1318132,
+    "providerName": "Jordan",
+    "url": "https://highlightly.net/soccer/images/teams/1318132.png",
+    "source": "Highlightly"
+  },
+  "83": {
+    "teamName": "Portugal",
+    "externalId": 23761,
+    "providerName": "Portugal",
+    "url": "https://highlightly.net/soccer/images/teams/23761.png",
+    "source": "Highlightly"
+  },
+  "84": {
+    "teamName": "Colombia",
+    "externalId": 7592,
+    "providerName": "Colombia",
+    "url": "https://highlightly.net/soccer/images/teams/7592.png",
+    "source": "Highlightly"
+  },
+  "85": {
+    "teamName": "RD. del Congo",
+    "externalId": 1284092,
+    "providerName": "Congo DR",
+    "url": "https://highlightly.net/soccer/images/teams/1284092.png",
+    "source": "Highlightly"
+  },
+  "86": {
+    "teamName": "Uzbekistan",
+    "externalId": 1335152,
+    "providerName": "Uzbekistan",
+    "url": "https://highlightly.net/soccer/images/teams/1335152.png",
+    "source": "Highlightly"
+  },
+  "87": {
+    "teamName": "Croacia",
+    "externalId": 3337,
+    "providerName": "Croatia",
+    "url": "https://highlightly.net/soccer/images/teams/3337.png",
+    "source": "Highlightly"
+  },
+  "88": {
+    "teamName": "Ghana",
+    "externalId": 1280688,
+    "providerName": "Ghana",
+    "url": "https://highlightly.net/soccer/images/teams/1280688.png",
+    "source": "Highlightly"
+  },
+  "89": {
+    "teamName": "Panamá",
+    "externalId": 10145,
+    "providerName": "Panama",
+    "url": "https://highlightly.net/soccer/images/teams/10145.png",
+    "source": "Highlightly"
+  },
+  "90": {
+    "teamName": "Inter de Milán",
+    "externalId": 430539,
+    "providerName": "Inter",
+    "url": "https://highlightly.net/soccer/images/teams/430539.png",
+    "source": "Highlightly"
+  },
+  "91": {
+    "teamName": "LOSC Lille",
+    "externalId": 68013,
+    "providerName": "Lille",
+    "url": "https://highlightly.net/soccer/images/teams/68013.png",
+    "source": "Highlightly"
+  },
+  "92": {
+    "teamName": "Borussia Dortmund",
+    "externalId": 141199,
+    "providerName": "Borussia Dortmund",
+    "url": "https://highlightly.net/soccer/images/teams/141199.png",
+    "source": "Highlightly"
+  },
+  "93": {
+    "teamName": "FC. Oporto",
+    "externalId": 181196,
+    "providerName": "FC Porto",
+    "url": "https://highlightly.net/soccer/images/teams/181196.png",
+    "source": "Highlightly"
+  },
+  "94": {
+    "teamName": "Club Brugge KV",
+    "externalId": 485003,
+    "providerName": "Club Brugge KV",
+    "url": "https://highlightly.net/soccer/images/teams/485003.png",
+    "source": "Highlightly"
+  },
+  "95": {
+    "teamName": "AEK Athens",
+    "externalId": 490109,
+    "providerName": "AEK Athens FC",
+    "url": "https://highlightly.net/soccer/images/teams/490109.png",
+    "source": "Highlightly"
+  },
+  "96": {
+    "teamName": "Linzer Athletik-Sport-Klub",
+    "externalId": 873910,
+    "providerName": "LASK Linz",
+    "url": "https://highlightly.net/soccer/images/teams/873910.png",
+    "source": "Highlightly"
+  },
+  "97": {
+    "teamName": "Feyenoord Rotterdam",
+    "externalId": 178643,
+    "providerName": "Feyenoord",
+    "url": "https://highlightly.net/soccer/images/teams/178643.png",
+    "source": "Highlightly"
+  },
+  "98": {
+    "teamName": "VfB Stuttgart",
+    "externalId": 147156,
+    "providerName": "VfB Stuttgart",
+    "url": "https://highlightly.net/soccer/images/teams/147156.png",
+    "source": "Highlightly"
+  },
+  "99": {
+    "teamName": "Viking FK",
+    "externalId": 646693,
+    "providerName": "Viking",
+    "url": "https://highlightly.net/soccer/images/teams/646693.png",
+    "source": "Highlightly"
+  },
+  "100": {
+    "teamName": "ŠK Slovan Bratislava",
+    "externalId": 559040,
+    "providerName": "Slovan Bratislava",
+    "url": "https://highlightly.net/soccer/images/teams/559040.png",
+    "source": "Highlightly"
+  },
+  "101": {
+    "teamName": "Napoles",
+    "externalId": 419476,
+    "providerName": "Napoli",
+    "url": "https://highlightly.net/soccer/images/teams/419476.png",
+    "source": "Highlightly"
+  },
+  "102": {
+    "teamName": "Sporting CP",
+    "externalId": 194812,
+    "providerName": "Sporting CP",
+    "url": "https://highlightly.net/soccer/images/teams/194812.png",
+    "source": "Highlightly"
+  },
+  "103": {
+    "teamName": "Galatasaray",
+    "externalId": 549679,
+    "providerName": "Galatasaray",
+    "url": "https://highlightly.net/soccer/images/teams/549679.png",
+    "source": "Highlightly"
+  },
+  "104": {
+    "teamName": "Fenerbahçe",
+    "externalId": 520745,
+    "providerName": "Fenerbahce",
+    "url": "https://highlightly.net/soccer/images/teams/520745.png",
+    "source": "Highlightly"
+  },
+  "105": {
+    "teamName": "AS Roma",
+    "externalId": 423731,
+    "providerName": "AS Roma",
+    "url": "https://highlightly.net/soccer/images/teams/423731.png",
+    "source": "Highlightly"
+  },
+  "106": {
+    "teamName": "PSV Eindhoven",
+    "externalId": 168431,
+    "providerName": "PSV Eindhoven",
+    "url": "https://highlightly.net/soccer/images/teams/168431.png",
+    "source": "Highlightly"
+  },
+  "107": {
+    "teamName": "Shakhtar Donetsk",
+    "externalId": 468834,
+    "providerName": "Shakhtar Donetsk",
+    "url": "https://highlightly.net/soccer/images/teams/468834.png",
+    "source": "Highlightly"
+  },
+  "108": {
+    "teamName": "Como 1907",
+    "externalId": 762429,
+    "providerName": "Como",
+    "url": "https://highlightly.net/soccer/images/teams/762429.png",
+    "source": "Highlightly"
+  },
+  "109": {
+    "teamName": "RB Leipzig",
+    "externalId": 148007,
+    "providerName": "RB Leipzig",
+    "url": "https://highlightly.net/soccer/images/teams/148007.png",
+    "source": "Highlightly"
+  },
+  "110": {
+    "teamName": "FC Bayern München",
+    "externalId": 134391,
+    "providerName": "Bayern Munich",
+    "url": "https://highlightly.net/soccer/images/teams/134391.png",
+    "source": "Highlightly"
+  },
+  "111": {
+    "teamName": "Bodo/Glimt",
+    "externalId": 279061,
+    "providerName": "Bodø/Glimt",
+    "url": "https://highlightly.net/soccer/images/teams/279061.png",
+    "source": "Highlightly"
+  },
+  "113": {
+    "teamName": "SK Slavia Praga",
+    "externalId": 477344,
+    "providerName": "Slavia Praha",
+    "url": "https://highlightly.net/soccer/images/teams/477344.png",
+    "source": "Highlightly"
+  },
+  "114": {
+    "teamName": "RC Lens",
+    "externalId": 99500,
+    "providerName": "Lens",
+    "url": "https://highlightly.net/soccer/images/teams/99500.png",
+    "source": "Highlightly"
+  },
+  "115": {
+    "teamName": "RCD Mallorca",
+    "externalId": 679882,
+    "providerName": "Mallorca",
+    "url": "https://highlightly.net/soccer/images/teams/679882.png",
+    "source": "Highlightly"
+  },
+  "116": {
+    "teamName": "Real Oviedo",
+    "externalId": 611802,
+    "providerName": "Oviedo",
+    "url": "https://highlightly.net/soccer/images/teams/611802.png",
+    "source": "Highlightly"
+  },
+  "117": {
+    "teamName": "Girona FC",
+    "externalId": 466281,
+    "providerName": "Girona",
+    "url": "https://highlightly.net/soccer/images/teams/466281.png",
+    "source": "Highlightly"
+  },
+  "119": {
+    "teamName": "Tottenham",
+    "externalId": 40781,
+    "providerName": "Tottenham",
+    "url": "https://highlightly.net/soccer/images/teams/40781.png",
+    "source": "Highlightly"
+  },
+  "120": {
+    "teamName": "Bayer Leverkusen",
+    "externalId": 143752,
+    "providerName": "Bayer Leverkusen",
+    "url": "https://highlightly.net/soccer/images/teams/143752.png",
+    "source": "Highlightly"
+  },
+  "121": {
+    "teamName": "Benfica",
+    "externalId": 180345,
+    "providerName": "Benfica",
+    "url": "https://highlightly.net/soccer/images/teams/180345.png",
+    "source": "Highlightly"
+  },
+  "122": {
+    "teamName": "Monaco",
+    "externalId": 78225,
+    "providerName": "Monaco",
+    "url": "https://highlightly.net/soccer/images/teams/78225.png",
+    "source": "Highlightly"
+  },
+  "124": {
+    "teamName": "Qarabağ FK",
+    "externalId": 473940,
+    "providerName": "Qarabağ FK",
+    "url": "https://highlightly.net/soccer/images/teams/473940.png",
+    "source": "Highlightly"
+  },
+  "125": {
+    "teamName": "Olympiakos Piraeus",
+    "externalId": 471387,
+    "providerName": "Olympiakos Piraeus",
+    "url": "https://highlightly.net/soccer/images/teams/471387.png",
+    "source": "Highlightly"
+  },
+  "126": {
+    "teamName": "Marseille",
+    "externalId": 69715,
+    "providerName": "Marseille",
+    "url": "https://highlightly.net/soccer/images/teams/69715.png",
+    "source": "Highlightly"
+  },
+  "127": {
+    "teamName": "FC Copenhagen",
+    "externalId": 341184,
+    "providerName": "FC Copenhagen",
+    "url": "https://highlightly.net/soccer/images/teams/341184.png",
+    "source": "Highlightly"
+  },
+  "128": {
+    "teamName": "Kairat Almaty",
+    "externalId": 565848,
+    "providerName": "Kairat Almaty",
+    "url": "https://highlightly.net/soccer/images/teams/565848.png",
+    "source": "Highlightly"
+  },
+  "129": {
+    "teamName": "Union Saint-Gilloise",
+    "externalId": 1186227,
+    "providerName": "Union Saint-Gilloise",
+    "url": "https://highlightly.net/soccer/images/teams/1186227.png",
+    "source": "Highlightly"
+  },
+  "130": {
+    "teamName": "AFC Ajax",
+    "externalId": 165878,
+    "providerName": "Ajax",
+    "url": "https://highlightly.net/soccer/images/teams/165878.png",
+    "source": "Highlightly"
+  },
+  "131": {
+    "teamName": "Pafos FC",
+    "externalId": 2896737,
+    "providerName": "Pafos FC",
+    "url": "https://highlightly.net/soccer/images/teams/2896737.png",
+    "source": "Highlightly"
+  },
+  "132": {
+    "teamName": "Eintracht Frankfurt",
+    "externalId": 144603,
+    "providerName": "Eintracht Frankfurt",
+    "url": "https://highlightly.net/soccer/images/teams/144603.png",
+    "source": "Highlightly"
+  },
+  "133": {
+    "teamName": "Rangers FC",
+    "externalId": 219491,
+    "providerName": "Rangers FC",
+    "url": "https://highlightly.net/soccer/images/teams/219491.png",
+    "source": "Highlightly"
+  },
+  "134": {
+    "teamName": "FC Basel 1893",
+    "externalId": 469685,
+    "providerName": "FC Basel 1893",
+    "url": "https://highlightly.net/soccer/images/teams/469685.png",
+    "source": "Highlightly"
+  },
+  "135": {
+    "teamName": "Ferencvárosi TC",
+    "externalId": 554785,
+    "providerName": "Ferencvárosi TC",
+    "url": "https://highlightly.net/soccer/images/teams/554785.png",
+    "source": "Highlightly"
+  },
+  "136": {
+    "teamName": "FK Crvena zvezda",
+    "externalId": 509682,
+    "providerName": "FK Crvena zvezda",
+    "url": "https://highlightly.net/soccer/images/teams/509682.png",
+    "source": "Highlightly"
+  },
+  "137": {
+    "teamName": "Sturm Graz",
+    "externalId": 542871,
+    "providerName": "Sturm Graz",
+    "url": "https://highlightly.net/soccer/images/teams/542871.png",
+    "source": "Highlightly"
+  },
+  "138": {
+    "teamName": "Celtic",
+    "externalId": 210981,
+    "providerName": "Celtic",
+    "url": "https://highlightly.net/soccer/images/teams/210981.png",
+    "source": "Highlightly"
+  },
+  "139": {
+    "teamName": "Lech Poznan",
+    "externalId": 296081,
+    "providerName": "Lech Poznan",
+    "url": "https://highlightly.net/soccer/images/teams/296081.png",
+    "source": "Highlightly"
+  },
+  "140": {
+    "teamName": "Nice",
+    "externalId": 72268,
+    "providerName": "Nice",
+    "url": "https://highlightly.net/soccer/images/teams/72268.png",
+    "source": "Highlightly"
+  },
+  "141": {
+    "teamName": "Ludogorets Razgrad",
+    "externalId": 482450,
+    "providerName": "Ludogorets Razgrad",
+    "url": "https://highlightly.net/soccer/images/teams/482450.png",
+    "source": "Highlightly"
+  },
+  "142": {
+    "teamName": "RB Salzburg",
+    "externalId": 486705,
+    "providerName": "RB Salzburg",
+    "url": "https://highlightly.net/soccer/images/teams/486705.png",
+    "source": "Highlightly"
+  },
+  "143": {
+    "teamName": "Malmö FF",
+    "externalId": 319909,
+    "providerName": "Malmö FF",
+    "url": "https://highlightly.net/soccer/images/teams/319909.png",
+    "source": "Highlightly"
+  },
+  "144": {
+    "teamName": "Plzen",
+    "externalId": 483301,
+    "providerName": "Plzen",
+    "url": "https://highlightly.net/soccer/images/teams/483301.png",
+    "source": "Highlightly"
+  },
+  "145": {
+    "teamName": "Dynamo Kyiv",
+    "externalId": 487556,
+    "providerName": "Dynamo Kyiv",
+    "url": "https://highlightly.net/soccer/images/teams/487556.png",
+    "source": "Highlightly"
+  },
+  "146": {
+    "teamName": "Shkëndija Tetovo",
+    "externalId": 519043,
+    "providerName": "Shkëndija Tetovo",
+    "url": "https://highlightly.net/soccer/images/teams/519043.png",
+    "source": "Highlightly"
+  },
+  "147": {
+    "teamName": "Servette FC",
+    "externalId": 1859368,
+    "providerName": "Servette FC",
+    "url": "https://highlightly.net/soccer/images/teams/1859368.png",
+    "source": "Highlightly"
+  },
+  "148": {
+    "teamName": "Brann",
+    "externalId": 272253,
+    "providerName": "Brann",
+    "url": "https://highlightly.net/soccer/images/teams/272253.png",
+    "source": "Highlightly"
+  },
+  "149": {
+    "teamName": "Breidablik",
+    "externalId": 235660,
+    "providerName": "Breidablik",
+    "url": "https://highlightly.net/soccer/images/teams/235660.png",
+    "source": "Highlightly"
+  },
+  "150": {
+    "teamName": "Artsakh",
+    "externalId": 3135868,
+    "providerName": "Artsakh",
+    "url": "https://highlightly.net/soccer/images/teams/3135868.png",
+    "source": "Highlightly"
+  },
+  "151": {
+    "teamName": "Panathinaikos",
+    "externalId": 525851,
+    "providerName": "Panathinaikos",
+    "url": "https://highlightly.net/soccer/images/teams/525851.png",
+    "source": "Highlightly"
+  },
+  "152": {
+    "teamName": "Maccabi Tel Aviv",
+    "externalId": 514788,
+    "providerName": "Maccabi Tel Aviv",
+    "url": "https://highlightly.net/soccer/images/teams/514788.png",
+    "source": "Highlightly"
+  },
+  "153": {
+    "teamName": "FCSB",
+    "externalId": 476493,
+    "providerName": "FCSB",
+    "url": "https://highlightly.net/soccer/images/teams/476493.png",
+    "source": "Highlightly"
+  },
+  "154": {
+    "teamName": "HNK Rijeka",
+    "externalId": 478195,
+    "providerName": "HNK Rijeka",
+    "url": "https://highlightly.net/soccer/images/teams/478195.png",
+    "source": "Highlightly"
+  },
+  "155": {
+    "teamName": "Rīgas FS",
+    "externalId": 3540944,
+    "providerName": "Rīgas FS",
+    "url": "https://highlightly.net/soccer/images/teams/3540944.png",
+    "source": "Highlightly"
+  },
+  "156": {
+    "teamName": "Shelbourne",
+    "externalId": 3280538,
+    "providerName": "Shelbourne",
+    "url": "https://highlightly.net/soccer/images/teams/3280538.png",
+    "source": "Highlightly"
+  },
+  "157": {
+    "teamName": "Lincoln Red Imps",
+    "externalId": 568401,
+    "providerName": "Lincoln Red Imps",
+    "url": "https://highlightly.net/soccer/images/teams/568401.png",
+    "source": "Highlightly"
+  },
+  "158": {
+    "teamName": "Zrinjski",
+    "externalId": 501172,
+    "providerName": "Zrinjski",
+    "url": "https://highlightly.net/soccer/images/teams/501172.png",
+    "source": "Highlightly"
+  },
+  "159": {
+    "teamName": "Hamrun Spartans",
+    "externalId": 3937510,
+    "providerName": "Hamrun Spartans",
+    "url": "https://highlightly.net/soccer/images/teams/3937510.png",
+    "source": "Highlightly"
+  },
+  "160": {
+    "teamName": "Drita",
+    "externalId": 12153915,
+    "providerName": "Drita",
+    "url": "https://highlightly.net/soccer/images/teams/12153915.png",
+    "source": "Highlightly"
+  },
+  "161": {
+    "teamName": "KuPS",
+    "externalId": 992199,
+    "providerName": "KuPS",
+    "url": "https://highlightly.net/soccer/images/teams/992199.png",
+    "source": "Highlightly"
+  },
+  "162": {
+    "teamName": "Dinamo Minsk",
+    "externalId": 336078,
+    "providerName": "Dinamo Minsk",
+    "url": "https://highlightly.net/soccer/images/teams/336078.png",
+    "source": "Highlightly"
+  },
+  "163": {
+    "teamName": "Linfield",
+    "externalId": 496917,
+    "providerName": "Linfield",
+    "url": "https://highlightly.net/soccer/images/teams/496917.png",
+    "source": "Highlightly"
+  },
+  "164": {
+    "teamName": "Buducnost Podgorica",
+    "externalId": 493513,
+    "providerName": "Buducnost Podgorica",
+    "url": "https://highlightly.net/soccer/images/teams/493513.png",
+    "source": "Highlightly"
+  },
+  "165": {
+    "teamName": "Egnatia Rrogozhinë",
+    "externalId": 2832061,
+    "providerName": "Egnatia Rrogozhinë",
+    "url": "https://highlightly.net/soccer/images/teams/2832061.png",
+    "source": "Highlightly"
+  },
+  "166": {
+    "teamName": "Virtus",
+    "externalId": 4517892,
+    "providerName": "Virtus",
+    "url": "https://highlightly.net/soccer/images/teams/4517892.png",
+    "source": "Highlightly"
+  },
+  "167": {
+    "teamName": "Inter Club d'Escaldes",
+    "externalId": 2844826,
+    "providerName": "Inter Club d'Escaldes",
+    "url": "https://highlightly.net/soccer/images/teams/2844826.png",
+    "source": "Highlightly"
+  },
+  "168": {
+    "teamName": "FC Differdange 03",
+    "externalId": 582868,
+    "providerName": "FC Differdange 03",
+    "url": "https://highlightly.net/soccer/images/teams/582868.png",
+    "source": "Highlightly"
+  },
+  "169": {
+    "teamName": "FC Levadia",
+    "externalId": 1935107,
+    "providerName": "FC Levadia",
+    "url": "https://highlightly.net/soccer/images/teams/1935107.png",
+    "source": "Highlightly"
+  },
+  "170": {
+    "teamName": "Saburtalo",
+    "externalId": 2980986,
+    "providerName": "Saburtalo",
+    "url": "https://highlightly.net/soccer/images/teams/2980986.png",
+    "source": "Highlightly"
+  },
+  "171": {
+    "teamName": "FK Zalgiris Vilnius",
+    "externalId": 499470,
+    "providerName": "FK Zalgiris Vilnius",
+    "url": "https://highlightly.net/soccer/images/teams/499470.png",
+    "source": "Highlightly"
+  },
+  "172": {
+    "teamName": "Milsami Orhei",
+    "externalId": 588825,
+    "providerName": "Milsami Orhei",
+    "url": "https://highlightly.net/soccer/images/teams/588825.png",
+    "source": "Highlightly"
+  },
+  "173": {
+    "teamName": "Víkingur Gøta",
+    "externalId": 494364,
+    "providerName": "Víkingur Gøta",
+    "url": "https://highlightly.net/soccer/images/teams/494364.png",
+    "source": "Highlightly"
+  },
+  "174": {
+    "teamName": "Olimpija Ljubljana",
+    "externalId": 576911,
+    "providerName": "Olimpija Ljubljana",
+    "url": "https://highlightly.net/soccer/images/teams/576911.png",
+    "source": "Highlightly"
+  },
+  "176": {
+    "teamName": "The New Saints",
+    "externalId": 302038,
+    "providerName": "The New Saints",
+    "url": "https://highlightly.net/soccer/images/teams/302038.png",
+    "source": "Highlightly"
+  },
+  "177": {
+    "teamName": "West Ham",
+    "externalId": 41632,
+    "providerName": "West Ham",
+    "url": "https://highlightly.net/soccer/images/teams/41632.png",
+    "source": "Highlightly"
+  },
+  "178": {
+    "teamName": "Leeds",
+    "externalId": 54397,
+    "providerName": "Leeds",
+    "url": "https://highlightly.net/soccer/images/teams/54397.png",
+    "source": "Highlightly"
+  },
+  "179": {
+    "teamName": "Burnley",
+    "externalId": 38228,
+    "providerName": "Burnley",
+    "url": "https://highlightly.net/soccer/images/teams/38228.png",
+    "source": "Highlightly"
+  },
+  "180": {
+    "teamName": "Wolves",
+    "externalId": 33973,
+    "providerName": "Wolves",
+    "url": "https://highlightly.net/soccer/images/teams/33973.png",
+    "source": "Highlightly"
+  },
+  "181": {
+    "teamName": "Ipswich",
+    "externalId": 49291,
+    "providerName": "Ipswich",
+    "url": "https://highlightly.net/soccer/images/teams/49291.png",
+    "source": "Highlightly"
+  },
+  "182": {
+    "teamName": "Hull City",
+    "externalId": 55248,
+    "providerName": "Hull City",
+    "url": "https://highlightly.net/soccer/images/teams/55248.png",
+    "source": "Highlightly"
+  },
+  "183": {
+    "teamName": "Coventry",
+    "externalId": 1146230,
+    "providerName": "Coventry",
+    "url": "https://highlightly.net/soccer/images/teams/1146230.png",
+    "source": "Highlightly"
+  },
+  "184": {
+    "teamName": "Juventus de Turín",
+    "externalId": 422880,
+    "providerName": "Juventus",
+    "url": "https://highlightly.net/soccer/images/teams/422880.png",
+    "source": "Highlightly"
+  },
+  "185": {
+    "teamName": "Atalanta Bergamasca Calcio",
+    "externalId": 425433,
+    "providerName": "Atalanta",
+    "url": "https://highlightly.net/soccer/images/teams/425433.png",
+    "source": "Highlightly"
+  },
+  "190": {
+    "teamName": "Dinamo Zagreb",
+    "externalId": 528404,
+    "providerName": "Dinamo Zagreb",
+    "url": "https://highlightly.net/soccer/images/teams/528404.png",
+    "source": "Highlightly"
+  },
+  "191": {
+    "teamName": "Lyon",
+    "externalId": 68864,
+    "providerName": "Lyon",
+    "url": "https://highlightly.net/soccer/images/teams/68864.png",
+    "source": "Highlightly"
+  },
+  "192": {
+    "teamName": "Levski Sofia",
+    "externalId": 550530,
+    "providerName": "Levski Sofia",
+    "url": "https://highlightly.net/soccer/images/teams/550530.png",
+    "source": "Highlightly"
+  },
+  "193": {
+    "teamName": "Celje",
+    "externalId": 3711144,
+    "providerName": "Celje",
+    "url": "https://highlightly.net/soccer/images/teams/3711144.png",
+    "source": "Highlightly"
+  },
+  "194": {
+    "teamName": "NEC Nijmegen",
+    "externalId": 352247,
+    "providerName": "NEC Nijmegen",
+    "url": "https://highlightly.net/soccer/images/teams/352247.png",
+    "source": "Highlightly"
+  },
+  "195": {
+    "teamName": "Hapoel Beer Sheva",
+    "externalId": 479897,
+    "providerName": "Hapoel Beer Sheva",
+    "url": "https://highlightly.net/soccer/images/teams/479897.png",
+    "source": "Highlightly"
+  },
+  "196": {
+    "teamName": "Sparta Praha",
+    "externalId": 535212,
+    "providerName": "Sparta Praha",
+    "url": "https://highlightly.net/soccer/images/teams/535212.png",
+    "source": "Highlightly"
+  },
+  "197": {
+    "teamName": "Mjällby AIF",
+    "externalId": 1907024,
+    "providerName": "Mjällby AIF",
+    "url": "https://highlightly.net/soccer/images/teams/1907024.png",
+    "source": "Highlightly"
+  },
+  "198": {
+    "teamName": "Ararat-Armenia",
+    "externalId": 3135017,
+    "providerName": "Ararat-Armenia",
+    "url": "https://highlightly.net/soccer/images/teams/3135017.png",
+    "source": "Highlightly"
+  },
+  "199": {
+    "teamName": "Kauno Žalgiris",
+    "externalId": 3295856,
+    "providerName": "Kauno Žalgiris",
+    "url": "https://highlightly.net/soccer/images/teams/3295856.png",
+    "source": "Highlightly"
+  },
+  "200": {
+    "teamName": "Aarhus GF",
+    "externalId": 346290,
+    "providerName": "Aarhus GF",
+    "url": "https://highlightly.net/soccer/images/teams/346290.png",
+    "source": "Highlightly"
+  },
+  "201": {
+    "teamName": "Larne",
+    "externalId": 4557038,
+    "providerName": "Larne",
+    "url": "https://highlightly.net/soccer/images/teams/4557038.png",
+    "source": "Highlightly"
+  },
+  "202": {
+    "teamName": "Gornik Zabrze",
+    "externalId": 290124,
+    "providerName": "Gornik Zabrze",
+    "url": "https://highlightly.net/soccer/images/teams/290124.png",
+    "source": "Highlightly"
+  },
+  "203": {
+    "teamName": "Universitatea Craiova",
+    "externalId": 538616,
+    "providerName": "Universitatea Craiova",
+    "url": "https://highlightly.net/soccer/images/teams/538616.png",
+    "source": "Highlightly"
+  },
+  "204": {
+    "teamName": "Víkingur Reykjavík",
+    "externalId": 237362,
+    "providerName": "Víkingur Reykjavík",
+    "url": "https://highlightly.net/soccer/images/teams/237362.png",
+    "source": "Highlightly"
+  },
+  "205": {
+    "teamName": "KÍ Klaksvík",
+    "externalId": 597335,
+    "providerName": "KÍ Klaksvík",
+    "url": "https://highlightly.net/soccer/images/teams/597335.png",
+    "source": "Highlightly"
+  },
+  "206": {
+    "teamName": "Omonia Nicosia",
+    "externalId": 2895886,
+    "providerName": "Omonia Nicosia",
+    "url": "https://highlightly.net/soccer/images/teams/2895886.png",
+    "source": "Highlightly"
+  },
+  "207": {
+    "teamName": "Shamrock Rovers",
+    "externalId": 555636,
+    "providerName": "Shamrock Rovers",
+    "url": "https://highlightly.net/soccer/images/teams/555636.png",
+    "source": "Highlightly"
+  },
+  "208": {
+    "teamName": "Heart of Midlothian",
+    "externalId": 216938,
+    "providerName": "Heart of Midlothian",
+    "url": "https://highlightly.net/soccer/images/teams/216938.png",
+    "source": "Highlightly"
+  },
+  "209": {
+    "teamName": "FC Thun",
+    "externalId": 861996,
+    "providerName": "FC Thun",
+    "url": "https://highlightly.net/soccer/images/teams/861996.png",
+    "source": "Highlightly"
+  },
+  "210": {
+    "teamName": "Sutjeska",
+    "externalId": 573507,
+    "providerName": "Sutjeska",
+    "url": "https://highlightly.net/soccer/images/teams/573507.png",
+    "source": "Highlightly"
+  },
+  "211": {
+    "teamName": "Petrocub",
+    "externalId": 1933405,
+    "providerName": "Petrocub",
+    "url": "https://highlightly.net/soccer/images/teams/1933405.png",
+    "source": "Highlightly"
+  },
+  "213": {
+    "teamName": "MKK-Dnepr",
+    "externalId": 6645392,
+    "providerName": "MKK-Dnepr",
+    "url": "https://highlightly.net/soccer/images/teams/6645392.png",
+    "source": "Highlightly"
+  },
+  "214": {
+    "teamName": "Floriana",
+    "externalId": 3936659,
+    "providerName": "Floriana",
+    "url": "https://highlightly.net/soccer/images/teams/3936659.png",
+    "source": "Highlightly"
+  },
+  "215": {
+    "teamName": "Tre Fiori",
+    "externalId": 1924044,
+    "providerName": "Tre Fiori",
+    "url": "https://highlightly.net/soccer/images/teams/1924044.png",
+    "source": "Highlightly"
+  },
+  "216": {
+    "teamName": "Borac Banja Luka",
+    "externalId": 2863548,
+    "providerName": "Borac Banja Luka",
+    "url": "https://highlightly.net/soccer/images/teams/2863548.png",
+    "source": "Highlightly"
+  },
+  "217": {
+    "teamName": "Riga FC",
+    "externalId": 8616308,
+    "providerName": "Riga FC",
+    "url": "https://highlightly.net/soccer/images/teams/8616308.png",
+    "source": "Highlightly"
+  },
+  "218": {
+    "teamName": "Gyori ETO FC",
+    "externalId": 2044886,
+    "providerName": "Gyori ETO FC",
+    "url": "https://highlightly.net/soccer/images/teams/2044886.png",
+    "source": "Highlightly"
+  },
+  "219": {
+    "teamName": "Flora Tallinn",
+    "externalId": 585421,
+    "providerName": "Flora Tallinn",
+    "url": "https://highlightly.net/soccer/images/teams/585421.png",
+    "source": "Highlightly"
+  },
+  "220": {
+    "teamName": "Vardar Skopje",
+    "externalId": 489258,
+    "providerName": "Vardar Skopje",
+    "url": "https://highlightly.net/soccer/images/teams/489258.png",
+    "source": "Highlightly"
+  },
+  "221": {
+    "teamName": "Verona",
+    "externalId": 429688,
+    "providerName": "Verona",
+    "url": "https://highlightly.net/soccer/images/teams/429688.png",
+    "source": "Highlightly"
+  },
+  "222": {
+    "teamName": "Torino F. C.",
+    "externalId": 428837,
+    "providerName": "Torino",
+    "url": "https://highlightly.net/soccer/images/teams/428837.png",
+    "source": "Highlightly"
+  },
+  "223": {
+    "teamName": "AC Milan",
+    "externalId": 416923,
+    "providerName": "AC Milan",
+    "url": "https://highlightly.net/soccer/images/teams/416923.png",
+    "source": "Highlightly"
+  },
+  "224": {
+    "teamName": "Cagliari Calcio",
+    "externalId": 417774,
+    "providerName": "Cagliari",
+    "url": "https://highlightly.net/soccer/images/teams/417774.png",
+    "source": "Highlightly"
+  },
+  "225": {
+    "teamName": "Lecce",
+    "externalId": 738601,
+    "providerName": "Lecce",
+    "url": "https://highlightly.net/soccer/images/teams/738601.png",
+    "source": "Highlightly"
+  },
+  "226": {
+    "teamName": "Genoa FC",
+    "externalId": 422029,
+    "providerName": "Genoa",
+    "url": "https://highlightly.net/soccer/images/teams/422029.png",
+    "source": "Highlightly"
+  },
+  "227": {
+    "teamName": "Cremonese",
+    "externalId": 443304,
+    "providerName": "Cremonese",
+    "url": "https://highlightly.net/soccer/images/teams/443304.png",
+    "source": "Highlightly"
+  },
+  "228": {
+    "teamName": "Udinese",
+    "externalId": 421178,
+    "providerName": "Udinese",
+    "url": "https://highlightly.net/soccer/images/teams/421178.png",
+    "source": "Highlightly"
+  },
+  "229": {
+    "teamName": "Parma",
+    "externalId": 445857,
+    "providerName": "Parma",
+    "url": "https://highlightly.net/soccer/images/teams/445857.png",
+    "source": "Highlightly"
+  },
+  "230": {
+    "teamName": "Sassuolo",
+    "externalId": 416072,
+    "providerName": "Sassuolo",
+    "url": "https://highlightly.net/soccer/images/teams/416072.png",
+    "source": "Highlightly"
+  },
+  "231": {
+    "teamName": "S. S. Lazio",
+    "externalId": 415221,
+    "providerName": "Lazio",
+    "url": "https://highlightly.net/soccer/images/teams/415221.png",
+    "source": "Highlightly"
+  },
+  "232": {
+    "teamName": "Pisa",
+    "externalId": 682435,
+    "providerName": "Pisa",
+    "url": "https://highlightly.net/soccer/images/teams/682435.png",
+    "source": "Highlightly"
+  },
+  "233": {
+    "teamName": "Bologna FC",
+    "externalId": 426284,
+    "providerName": "Bologna",
+    "url": "https://highlightly.net/soccer/images/teams/426284.png",
+    "source": "Highlightly"
+  },
+  "234": {
+    "teamName": "ACF Fiorentina",
+    "externalId": 427986,
+    "providerName": "Fiorentina",
+    "url": "https://highlightly.net/soccer/images/teams/427986.png",
+    "source": "Highlightly"
+  },
+  "235": {
+    "teamName": "Venezia F. C.",
+    "externalId": 440751,
+    "providerName": "Venezia",
+    "url": "https://highlightly.net/soccer/images/teams/440751.png",
+    "source": "Highlightly"
+  },
+  "236": {
+    "teamName": "Frosinone Calcio",
+    "externalId": 436496,
+    "providerName": "Frosinone",
+    "url": "https://highlightly.net/soccer/images/teams/436496.png",
+    "source": "Highlightly"
+  },
+  "237": {
+    "teamName": "AC Monza",
+    "externalId": 1344513,
+    "providerName": "Monza",
+    "url": "https://highlightly.net/soccer/images/teams/1344513.png",
+    "source": "Highlightly"
+  }
+}

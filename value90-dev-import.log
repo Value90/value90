@@ -1,0 +1,11 @@
+
+> v90@0.1.0 dev
+> next dev --hostname 0.0.0.0 --port 3131
+
+   ▲ Next.js 15.5.24
+   - Local:        http://localhost:3131
+   - Network:      http://0.0.0.0:3131
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.4s

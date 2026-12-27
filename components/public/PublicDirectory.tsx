@@ -5,6 +5,7 @@ import Link from "next/link";
 import PublicHeader from "@/components/public/PublicHeader";
 import PublicFooter from "@/components/public/PublicFooter";
 import PublicPageHeader from "@/components/public/PublicPageHeader";
+import TeamCrestImage from "@/components/public/TeamCrestImage";
 import { getPublicJson, type PublicFilters, type PublicPageResult } from "@/components/public/public-api";
 
 type DirectoryKind = "players" | "teams" | "competitions";
@@ -103,7 +104,7 @@ export default function PublicDirectory({ kind, initialFilters, initialResult }:
                 const id = Number(item.id);
                 return <article key={id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
                   {kind === "players" && <><Link href={`/public/jugadores/${id}`} className="text-lg font-black text-slate-900 hover:text-emerald-700">{item.name}</Link><p className="mt-1 text-sm text-slate-500">{item.teamName}{item.shirtNumber ? ` · Dorsal ${item.shirtNumber}` : ""}</p><Link href={`/public/jugadores/${id}`} className="mt-4 inline-flex min-h-10 items-center text-sm font-bold text-emerald-700">Ver ficha →</Link></>}
-                  {kind === "teams" && <><Link href={`/public/equipos/${id}`} className="text-lg font-black text-slate-900 hover:text-emerald-700">{item.name}</Link><p className="mt-1 text-sm text-slate-500">{item.city || ""}{item.type ? `${item.city ? " · " : ""}${item.type}` : ""}</p><p className="mt-3 text-xs font-semibold text-emerald-700">{item.shortName || "Equipo"}</p><Link href={`/public/equipos/${id}`} className="mt-4 inline-flex min-h-10 items-center text-sm font-bold text-emerald-700">Ver ficha →</Link></>}
+                  {kind === "teams" && <><div className="flex items-center gap-3"><TeamCrestImage name={String(item.name)} shortName={String(item.shortName ?? "")} imageUrl={typeof item.crestUrl === "string" ? item.crestUrl : undefined} isNational={item.type === "Selección"} size={44} /><Link href={`/public/equipos/${id}`} className="text-lg font-black text-slate-900 hover:text-emerald-700">{item.name}</Link></div><p className="mt-1 text-sm text-slate-500">{item.city || ""}{item.type ? `${item.city ? " · " : ""}${item.type}` : ""}</p><p className="mt-3 text-xs font-semibold text-emerald-700">{item.shortName || "Equipo"}</p><Link href={`/public/equipos/${id}`} className="mt-4 inline-flex min-h-10 items-center text-sm font-bold text-emerald-700">Ver ficha →</Link></>}
                   {kind === "competitions" && <><p className="text-lg font-black">{item.name}</p><p className="mt-1 text-sm text-slate-500">{item.type || "Competición"}</p><div className="mt-4 flex gap-4 text-xs font-semibold text-slate-600"><span>{Number(item.teams).toLocaleString("es-ES")} equipos</span><span>{Number(item.matches).toLocaleString("es-ES")} partidos</span></div></>}
                 </article>;
               })}
