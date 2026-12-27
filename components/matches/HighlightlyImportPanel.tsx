@@ -260,7 +260,8 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
   const isPremier = normalizedCompetition.includes("premierleague");
   const isWorldCup = normalizedCompetition.includes("mundial") || normalizedCompetition.includes("worldcup");
   const isLaLiga = normalizedCompetition.includes("laliga") || normalizedCompetition.includes("primeradivision");
-  const legacyCompetitionKey = isLaLiga ? "laliga" : isChampions ? "champions" : isPremier ? "premier" : isWorldCup ? "worldcup" : null;
+  const isSerieA = normalizedCompetition.includes("seriea");
+  const legacyCompetitionKey = isLaLiga ? "laliga" : isSerieA ? "seriea" : isChampions ? "champions" : isPremier ? "premier" : isWorldCup ? "worldcup" : null;
   
   const importCompetitionPayload = {
   competitionId: Number(competitionId),
@@ -269,8 +270,8 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     const quotaQuery = selectedCompetition && legacyCompetitionKey
     ? `competition=${legacyCompetitionKey}`
     : `competitionId=${competitionId}&competitionName=${encodeURIComponent(selectedCompetition?.name ?? "")}`;
-  const totalMatches = isLaLiga || isPremier ? 380 : isChampions ? 144 : isWorldCup ? 104 : selectedCompetition?.competitionType === "League" ? 380 : 160;
-  const matchesPerRound = isLaLiga || isPremier ? 10 : isChampions ? 18 : isWorldCup ? 16 : selectedCompetition?.competitionType === "League" ? 10 : 16;
+  const totalMatches = isLaLiga || isSerieA || isPremier ? 380 : isChampions ? 144 : isWorldCup ? 104 : selectedCompetition?.competitionType === "League" ? 380 : 160;
+  const matchesPerRound = isLaLiga || isSerieA || isPremier ? 10 : isChampions ? 18 : isWorldCup ? 16 : selectedCompetition?.competitionType === "League" ? 10 : 16;
   const estimatedCalls = importMode === "season"
     ? Math.ceil(totalMatches / 100) + (legacyCompetitionKey ? 0 : 1)
     : importMode === "round"
@@ -569,7 +570,7 @@ async function resolveCompetition(item: PendingCompetition) {
       {importMode === "round" ? <label className="block min-w-0 sm:col-span-2">
         <span className="mb-1 block text-sm font-medium text-slate-700">Jornada</span>
         <select value={round} onChange={(event) => setRound(event.target.value)} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm sm:max-w-sm">
-          {Array.from({ length: isLaLiga || isPremier ? 38 : isChampions ? 8 : isWorldCup ? 3 : selectedCompetition?.competitionType === "League" ? 38 : 50 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{isChampions ? `League stage · Jornada ${value}` : `Jornada ${value}`}</option>)}
+          {Array.from({ length: isLaLiga || isSerieA || isPremier ? 38 : isChampions ? 8 : isWorldCup ? 3 : selectedCompetition?.competitionType === "League" ? 38 : 50 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>{isChampions ? `League stage · Jornada ${value}` : `Jornada ${value}`}</option>)}
         </select>
       </label> : importMode === "dates" ? <>
         <label className="block min-w-0">

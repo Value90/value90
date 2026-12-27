@@ -10,6 +10,7 @@ export const maxDuration = 120;
 const DEFAULT_SEASON_YEAR = 2026;
 const TARGETS = {
   laliga: { leagueId: 119924, competition: "laliga" as const, competitionName: "LaLiga", matchesPerRound: 10, totalMatches: 380 },
+  seriea: { leagueId: 115669, competition: "seriea" as const, competitionName: "Serie A", matchesPerRound: 10, totalMatches: 380 },
   champions: { leagueId: 2486, competition: "champions" as const, competitionName: "Champions League", matchesPerRound: 18, totalMatches: 144 },
   premier: { leagueId: 33973, competition: "premier" as const, competitionName: "Premier League", matchesPerRound: 10, totalMatches: 380 },
   worldcup: { leagueId: 1635, competition: "worldcup" as const, competitionName: "Copa Mundial FIFA", matchesPerRound: 16, totalMatches: 104 },
@@ -29,6 +30,12 @@ const TEAM_ALIASES: Record<string, string[]> = {
   sunderland: ["Sunderland Association FC."], "west ham": ["West Ham United FC."],
   wolves: ["Wolverhampton Wanderers FC."],
   fenerbahce: ["Fenerbahçe"], inter: ["Inter de Milán"], como: ["Como 1907"],
+  juventus: ["Juventus de Turín"], "ac milan": ["Milan"],
+  "atalanta bergamasca calcio": ["Atalanta"], torino: ["Torino FC"], verona: ["Hellas Verona"],
+  cagliari: ["Cagliari Calcio"], lecce: ["US Lecce"], genoa: ["Genoa CFC"],
+  cremonese: ["US Cremonese"], udinese: ["Udinese Calcio"], parma: ["Parma Calcio 1913"],
+  sassuolo: ["US Sassuolo"], lazio: ["SS Lazio"], pisa: ["Pisa Sporting Club"],
+  bologna: ["Bologna FC 1909"], fiorentina: ["ACF Fiorentina"],
   "slavia praha": ["SK Slavia Praga"], "sabah fa": ["Sabah FK"], viking: ["Viking FK"],
   feyenoord: ["Feyenoord Rotterdam"], "aek athens fc": ["AEK Athens"], "bodø/glimt": ["Bodo/Glimt"],
   "lask linz": ["Linzer Athletik-Sport-Klub"], osasuna: ["CA. Osasuna"], levante: ["Levante UD."],
@@ -57,9 +64,9 @@ function roundNumber(round: string) {
   return match ? Number(match[1]) : null;
 }
 
-function stageName(competition: "laliga" | "champions" | "premier" | "worldcup" | "other", round: string) {
+function stageName(competition: "laliga" | "seriea" | "champions" | "premier" | "worldcup" | "other", round: string) {
   const number = roundNumber(round);
-  if (number != null && (competition === "laliga" || competition === "premier" || competition === "other" || /league\s+stage|group\s+stage/i.test(round))) return `Jornada ${number}`;
+  if (number != null && (competition === "laliga" || competition === "seriea" || competition === "premier" || competition === "other" || /league\s+stage|group\s+stage/i.test(round))) return `Jornada ${number}`;
   if (competition === "worldcup") {
     const normalized = normalize(round);
     if (/roundof32|roundofthirtytwo|dieciseisavos/.test(normalized)) return "Dieciseisavos de final";
@@ -99,12 +106,12 @@ async function fetchMatchesForSeason(leagueId: number, seasonYear: number) {
   return { matches, remaining, limit, requests, quotaExhausted };
 }
 
-function findTeam(teams: Array<{ id: number; name: string; short_name: string | null; stadium: string | null }>, name: string) {
+function findTeam(teams: Array<{ id: number; name: string; short_name: string | null; stadium: string | null; active?: boolean }>, name: string) {
   const key = normalize(name);
-  return teams.find((team) => normalize(team.name) === key || normalize(team.short_name ?? "") === key)
-    ?? TEAM_ALIASES[name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()]
-      ?.map((alias) => teams.find((team) => normalize(team.name) === normalize(alias) || normalize(team.short_name ?? "") === normalize(alias)))
-      .find(Boolean);
+  const aliases = TEAM_ALIASES[name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()] ?? [];
+  const keys = [key, ...aliases.map(normalize)];
+  const candidates = teams.filter((team) => keys.includes(normalize(team.name)) || keys.includes(normalize(team.short_name ?? "")));
+  return candidates.find((team) => team.active === true) ?? candidates[0];
 }
 
 function isFinished(match: HighlightlyMatch) {
@@ -402,7 +409,7 @@ if (providerLeagueId == null) {
     const competitionKind = legacyTarget?.competition ?? (genericWorldCup ? "worldcup" : "other");
     let fetched: { matches: HighlightlyMatch[]; remaining: string | null; limit: string | null; requests: number; quotaExhausted: boolean };
     if (input.mode === "round") {
-      const maxRound = legacyTarget?.competition === "laliga" || legacyTarget?.competition === "premier" ? 38 : legacyTarget?.competition === "champions" ? 8 : legacyTarget?.competition === "worldcup" ? 3 : 50;
+      const maxRound = legacyTarget?.competition === "laliga" || legacyTarget?.competition === "seriea" || legacyTarget?.competition === "premier" ? 38 : legacyTarget?.competition === "champions" ? 8 : legacyTarget?.competition === "worldcup" ? 3 : 50;
       if (!Number.isInteger(input.round) || Number(input.round) < 1 || Number(input.round) > maxRound) {
         return NextResponse.json({ error: `Selecciona una jornada entre 1 y ${maxRound}.` }, { status: 400 });
       }
@@ -443,9 +450,9 @@ if (providerLeagueId == null) {
 
     const [seasonsResult, competitionsResult, stagesResult, teamsResult] = await Promise.all([
       supabase.from("seasons").select("id,name,start_date,end_date,active"),
-      supabase.from("competitions").select("id,name,short_name"),
+      supabase.from("competitions").select("id,name,short_name,country_id,confederation"),
       supabase.from("stages").select("id,season_id,name,display_order,active"),
-      supabase.from("teams").select("id,name,short_name,stadium"),
+      supabase.from("teams").select("id,name,short_name,stadium,active"),
     ]);
     for (const result of [seasonsResult, competitionsResult, stagesResult, teamsResult]) {
       if (result.error) throw new Error(result.error.message);
@@ -471,11 +478,15 @@ if (providerLeagueId == null) {
       : (competitionsResult.data ?? []).find((item) => {
       const name = normalize(`${item.name} ${item.short_name ?? ""}`);
       if (legacyTarget?.competition === "laliga") return name.includes("laliga") || name.includes("primeradivision");
+      if (legacyTarget?.competition === "seriea") return name.includes("seriea");
       if (legacyTarget?.competition === "champions") return name.includes("championsleague");
       if (legacyTarget?.competition === "premier") return name.includes("premierleague");
       return (name.includes("mundial") && name.includes("fifa")) || name.includes("worldcup");
     });
     if (!competition) throw new Error(`No se encontró la competición «${providerName}» en Value90. Créala primero en Configuración > Competiciones.`);
+    const competitionName = normalize(`${competition.name} ${competition.short_name ?? ""}`);
+    const domesticLeague = /laliga|primeradivision|premierleague|seriea/.test(competitionName);
+    const allowNewTeams = domesticLeague || legacyTarget?.competition === "champions";
     const existingMatchesResult = await supabase.from("matches")
       .select("id,home_team_id,away_team_id,date")
       .eq("season_id", season.id).eq("competition_id", competition.id).order("id");
@@ -501,18 +512,16 @@ if (providerLeagueId == null) {
     for (const match of targetMatches) {
       let home = findTeam(teamsResult.data ?? [], match.homeTeam.name);
       let away = findTeam(teamsResult.data ?? [], match.awayTeam.name);
-      // International calendars can include clubs that have not appeared in
-      // Value90 yet. Keep generated records inactive until an admin adds their
-      // country/stadium details; the fixtures can still be imported.
-      if (legacyTarget?.competition === "champions" || legacyTarget?.competition === "premier") {
+      if (allowNewTeams) {
         for (const [side, teamName] of [["home", match.homeTeam.name], ["away", match.awayTeam.name]] as const) {
           if ((side === "home" ? home : away) || !teamName?.trim()) continue;
           let provisional = findTeam(teamsResult.data ?? [], teamName);
           if (!provisional) {
             const created = await supabase.from("teams").insert({
-              name: teamName.trim(), short_name: teamName.trim(), type: "Club", active: false,
-              country_id: null, confederation: null, city: null, stadium: null,
-            }).select("id,name,short_name,stadium").single();
+              name: teamName.trim(), short_name: teamName.trim(), type: "Club", active: domesticLeague,
+              country_id: competition.country_id ?? null, confederation: competition.confederation ?? null,
+              competition_id: competition.id, city: null, stadium: null,
+            }).select("id,name,short_name,stadium,active").single();
             if (created.error) throw new Error(`No se pudo guardar el club provisional ${teamName}: ${created.error.message}`);
             teamsResult.data?.push(created.data);
             provisional = created.data;
@@ -526,6 +535,10 @@ if (providerLeagueId == null) {
         if (!away) missingTeams.add(match.awayTeam.name);
         skipped.push({ round: match.round, home: match.homeTeam.name, away: match.awayTeam.name, reason: "Falta crear o asociar uno de los equipos en Value90." });
         continue;
+      }
+
+      for (const team of [{ external: match.homeTeam.id, local: home.id }, { external: match.awayTeam.id, local: away.id }]) {
+        teamMappings.set(Number(team.external), team.local);
       }
 
       const currentStageName = stageName(competitionKind, match.round);
@@ -577,9 +590,6 @@ if (providerLeagueId == null) {
         existingMatches.push({ id: localMatchId, home_team_id: home.id, away_team_id: away.id, date: match.date });
       }
 
-      for (const team of [{ external: match.homeTeam.id, local: home.id }, { external: match.awayTeam.id, local: away.id }]) {
-        teamMappings.set(Number(team.external), team.local);
-      }
       const scheduledAt = kickoff + 2 * 60 * 60_000;
       const shouldSchedule = !previousMapping?.finalSyncedAt && previousMapping?.resultAttempts !== 5
         && scheduledAt >= Date.now() - 48 * 60 * 60_000;
@@ -602,6 +612,14 @@ if (providerLeagueId == null) {
         { onConflict: "provider,external_team_id" },
       );
       if (mapped.error) throw new Error(`No se pudieron asociar los equipos de Highlightly: ${mapped.error.message}`);
+
+      const teamCompetitionRows = [...new Set(teamMappings.values())].map((teamId) => ({
+        team_id: teamId, competition_id: competition.id, season_id: season.id, active: true,
+      }));
+      const savedTeamCompetitions = await supabase.from("hist_team_competitions").upsert(teamCompetitionRows, {
+        onConflict: "team_id,competition_id,season_id",
+      });
+      if (savedTeamCompetitions.error) throw new Error(`No se pudieron guardar los equipos de la competición y temporada: ${savedTeamCompetitions.error.message}`);
     }
 
     // A successful calendar import resolves previous calendar incidents for

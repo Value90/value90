@@ -128,11 +128,6 @@ export default function TeamForm({
     team?.active ?? true
   );
 
-  const [displayOrder, setDisplayOrder] =
-    useState(
-      team?.displayOrder ?? 1
-    );
-
   /*
    * ============================================================
    * DATOS AUXILIARES
@@ -533,7 +528,8 @@ export default function TeamForm({
     }
 
     const parsedFoundationYear = foundationYear ? Number(foundationYear) : null;
-    const parsedStadiumCapacity = stadiumCapacity ? Number(stadiumCapacity) : null;
+    const capacityDigits = stadiumCapacity.replace(/\D/g, "");
+    const parsedStadiumCapacity = capacityDigits ? Number(capacityDigits) : null;
     const currentYear = new Date().getFullYear();
     if (parsedFoundationYear !== null && (!Number.isInteger(parsedFoundationYear) || parsedFoundationYear < 1800 || parsedFoundationYear > currentYear)) {
       setError(`El año de fundación debe estar entre 1800 y ${currentYear}.`);
@@ -625,23 +621,6 @@ export default function TeamForm({
     if (!confederation) {
       setError(
         "Debes seleccionar una confederación."
-      );
-
-      return;
-    }
-
-    /*
-     * ==========================================================
-     * ORDEN DE VISUALIZACIÓN
-     * ==========================================================
-     */
-
-    if (
-      team &&
-      displayOrder < 1
-    ) {
-      setError(
-        "El orden de visualización debe ser mayor que 0."
       );
 
       return;
@@ -743,9 +722,7 @@ export default function TeamForm({
 
             active,
 
-            displayOrder: team
-              ? displayOrder
-              : teamToUpdate.displayOrder,
+            displayOrder: teamToUpdate.displayOrder,
           }
         );
 
@@ -919,8 +896,8 @@ export default function TeamForm({
           </label>
           <label className="min-w-0">
             <span className="mb-2 block text-sm font-medium text-slate-700">Aforo del estadio</span>
-            <input type="number" inputMode="numeric" min="0" step="1" value={stadiumCapacity} onChange={(event) => setStadiumCapacity(event.target.value)} placeholder="Ej. 60000" className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 sm:px-4" />
-            <span className="mt-1 block text-xs text-slate-500">Plazas máximas del estadio indicado.</span>
+            <input type="text" inputMode="numeric" value={stadiumCapacity} onChange={(event) => setStadiumCapacity(event.target.value.replace(/[^\d.,\s]/g, ""))} onBlur={() => { const digits = stadiumCapacity.replace(/\D/g, ""); if (digits) setStadiumCapacity(Number(digits).toLocaleString("es-ES")); }} placeholder="Ej. 60.000" className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 sm:px-4" />
+            <span className="mt-1 block text-xs text-slate-500">Plazas máximas del estadio indicado. Puedes usar puntos como separadores de miles.</span>
           </label>
         </div>
 
@@ -1329,38 +1306,6 @@ export default function TeamForm({
           </select>
 
         </div>
-
-        {/* ====================================================
-            ORDEN DE VISUALIZACIÓN
-            ==================================================== */}
-
-        {team && (
-          <div className="min-w-0">
-
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Orden de visualización
-            </label>
-
-            <input
-              type="number"
-              min="1"
-              value={displayOrder}
-              onChange={(event) =>
-                setDisplayOrder(
-                  Number(
-                    event.target.value
-                  )
-                )
-              }
-              className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500 sm:px-4"
-            />
-
-            <p className="mt-1 text-xs text-slate-500">
-              Determina la posición del equipo en la lista.
-            </p>
-
-          </div>
-        )}
 
         {/* ====================================================
             ACTIVO

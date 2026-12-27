@@ -5,6 +5,7 @@ import {
   getPublicMatches,
   getPublicOverview,
   getPublicPlayers,
+  getPublicQuickSearch,
   getPublicRankings,
   getPublicStatistics,
   getPublicTeams,
@@ -25,6 +26,7 @@ export async function GET(request: NextRequest) {
     switch (section) {
       case "overview": result = await getPublicOverview(); break;
       case "players": result = await getPublicPlayers(params); break;
+      case "quick-search": result = await getPublicQuickSearch(params.get("q")); break;
       case "teams": result = await getPublicTeams(params); break;
       case "competitions": result = await getPublicCompetitions(params); break;
       case "matches": result = await getPublicMatches(params); break;

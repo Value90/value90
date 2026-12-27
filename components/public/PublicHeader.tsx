@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { normalizeAdSensePublisherId } from "@/lib/adsense";
 import PublicAdSense from "@/components/public/PublicAdSense";
+import PublicGlobalSearch from "@/components/public/PublicGlobalSearch";
 
 const navigation = [
   { label: "Inicio", href: "/public" },
@@ -30,7 +31,7 @@ export default function PublicHeader() {
       crossOrigin="anonymous"
     />}
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex min-h-[52px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
+      <div className="mx-auto flex min-h-[52px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8 lg:px-10">
         <Link href="/public" className="flex shrink-0 items-center gap-2" aria-label="Value90, inicio">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-black text-white">V</span>
           <span className="text-lg font-black tracking-tight text-slate-900">VALUE<span className="text-emerald-600">90</span></span>
@@ -47,6 +48,8 @@ export default function PublicHeader() {
             );
           })}
         </nav>
+
+        <PublicGlobalSearch />
 
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/login" className="hidden rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 sm:inline-flex">

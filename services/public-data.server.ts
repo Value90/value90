@@ -649,6 +649,36 @@ export async function getPublicTeams(params: URLSearchParams) {
   };
 }
 
+export async function getPublicQuickSearch(value: string | null) {
+  const query = safeSearch(value);
+  if (query.length < 2) return { players: [], teams: [] };
+  const cacheKey = `public-quick-search:${query.toLocaleLowerCase("es")}`;
+  return cached(cacheKey, async () => {
+    const pattern = `%${query}%`;
+    const [playersByName, playersByShortName, teamsByName, teamsByShortName] = await Promise.all([
+      supabase.from("players").select("id,name").eq("active", true).ilike("name", pattern).order("name").limit(6),
+      supabase.from("players").select("id,name").eq("active", true).ilike("short_name", pattern).order("name").limit(6),
+      supabase.from("teams").select("id,name,city").eq("active", true).ilike("name", pattern).order("name").limit(6),
+      supabase.from("teams").select("id,name,city").eq("active", true).ilike("short_name", pattern).order("name").limit(6),
+    ]);
+    const results = [playersByName, playersByShortName, teamsByName, teamsByShortName];
+    const failed = results.find((result) => result.error);
+    if (failed?.error) throw new Error(failed.error.message);
+    const players = new Map<number, { id: number; name: string }>();
+    for (const row of [...(playersByName.data ?? []), ...(playersByShortName.data ?? [])]) {
+      players.set(Number(row.id), { id: Number(row.id), name: String(row.name) });
+    }
+    const teams = new Map<number, { id: number; name: string; city: string }>();
+    for (const row of [...(teamsByName.data ?? []), ...(teamsByShortName.data ?? [])]) {
+      teams.set(Number(row.id), { id: Number(row.id), name: String(row.name), city: String(row.city ?? "") });
+    }
+    return {
+      players: [...players.values()].sort((a, b) => a.name.localeCompare(b.name, "es")).slice(0, 5),
+      teams: [...teams.values()].sort((a, b) => a.name.localeCompare(b.name, "es")).slice(0, 5),
+    };
+  });
+}
+
 export async function getPublicCompetitions(params: URLSearchParams) {
   const seasonId = positiveId(params.get("seasonId"));
   const q = safeSearch(params.get("q")).toLocaleLowerCase("es");

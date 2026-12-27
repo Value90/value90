@@ -271,7 +271,16 @@ export async function POST(request: NextRequest) {
     const { data: relatedMatches, error: relatedError } = await supabase.from("matches").select("id,competition_id,season_id")
       .in("id", pendingRows.map((row) => Number(row.match_id)));
     if (relatedError) throw new Error(relatedError.message);
-    if (!(relatedMatches ?? []).some((match) => [1, 2, 3].includes(Number(match.competition_id)) && [1, 2].includes(Number(match.season_id)))) {
+    const competitionIds = [...new Set((relatedMatches ?? []).map((match) => Number(match.competition_id)))];
+    const seasonIds = [...new Set((relatedMatches ?? []).map((match) => Number(match.season_id)))];
+    const [activeCompetitions, eligibleSeasons] = await Promise.all([
+      competitionIds.length ? supabase.from("competitions").select("id").in("id", competitionIds).eq("active", true).eq("highlightly_active", true) : Promise.resolve({ data: [], error: null }),
+      seasonIds.length ? supabase.from("seasons").select("id").in("id", seasonIds).or("active.eq.true,start_date.gte.2025-07-01") : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (activeCompetitions.error || eligibleSeasons.error) throw new Error(activeCompetitions.error?.message ?? eligibleSeasons.error?.message);
+    const eligibleCompetitionIds = new Set((activeCompetitions.data ?? []).map((item) => Number(item.id)));
+    const eligibleSeasonIds = new Set((eligibleSeasons.data ?? []).map((item) => Number(item.id)));
+    if (!(relatedMatches ?? []).some((match) => eligibleCompetitionIds.has(Number(match.competition_id)) && eligibleSeasonIds.has(Number(match.season_id)))) {
       return NextResponse.json({ created: false, reason: "outside_requested_competitions" });
     }
     const sourceName = String(pendingRows[0].source_name ?? "").trim();
