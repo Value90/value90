@@ -643,6 +643,7 @@ export async function getPublicTeams(params: URLSearchParams) {
     items: filtered.slice(start, start + pageSize).map((team) => ({
       id: Number(team.id), name: String(team.name), shortName: String(team.short_name ?? ""),
       crestUrl: (() => {
+        if (typeof team.highlightly_logo_url === "string" && /^https:\/\//i.test(team.highlightly_logo_url)) return team.highlightly_logo_url;
         const crest = (teamCrests as Record<string, { teamName: string; url: string }>)[String(team.id)];
         return crest?.teamName === String(team.name) ? crest.url : null;
       })(),
@@ -931,6 +932,10 @@ async function loadPublicTeamProfile(teamId: number, pages: { recent: number; up
     supabase.from("matches").select("id,competition_id,date,status,home_team_id,away_team_id,home_score,away_score", { count: "exact" })
       .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`).gte("date", now).neq("status", "Cancelado").order("date", { ascending: true }).order("id").range((pages.upcoming - 1) * 5, pages.upcoming * 5 - 1),
     Promise.resolve((() => {
+      if (typeof team.highlightly_logo_url === "string" && /^https:\/\//i.test(team.highlightly_logo_url)) {
+        return { imageUrl: team.highlightly_logo_url, pageUrl: "https://highlightly.net/football-api/documentation/teams/by-id/",
+          attribution: "Highlightly", license: "Fuente de datos", licenseUrl: null };
+      }
       const crest = (teamCrests as Record<string, { teamName: string; url: string; externalId: number }>)[String(teamId)];
       if (!crest || crest.teamName !== String(team.name)) return null;
       return { imageUrl: crest.url, pageUrl: "https://highlightly.net/football-api/documentation/teams/by-id/",

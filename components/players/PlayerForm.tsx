@@ -3,6 +3,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -18,6 +19,7 @@ import {
 
 interface PlayerFormProps {
   player?: Player;
+  initialValues?: Partial<Omit<Player, "id">>;
   onCancel: () => void;
   onSaved: (savedPlayer?: Player) => void;
 }
@@ -30,6 +32,7 @@ function suggestShortName(fullName: string): string {
 
 export default function PlayerForm({
   player,
+  initialValues,
   onCancel,
   onSaved,
 }: PlayerFormProps) {
@@ -54,12 +57,12 @@ export default function PlayerForm({
 
   const [name, setName] =
     useState(
-      player?.name ?? ""
+      player?.name ?? initialValues?.name ?? ""
     );
 
   const [shortName, setShortName] =
     useState(
-      player?.shortName ?? ""
+      player?.shortName ?? initialValues?.shortName ?? suggestShortName(initialValues?.name ?? "")
     );
 
   const [shortNameManuallyEdited, setShortNameManuallyEdited] =
@@ -67,17 +70,17 @@ export default function PlayerForm({
 
   const [countryId, setCountryId] =
     useState(
-      player?.countryId?.toString() ?? ""
+      player?.countryId?.toString() ?? initialValues?.countryId?.toString() ?? ""
     );
 
   const [birthDate, setBirthDate] =
     useState(
-      player?.birthDate ?? ""
+      player?.birthDate ?? initialValues?.birthDate ?? ""
     );
 
   const [active, setActive] =
     useState(
-      player?.active ?? true
+      player?.active ?? initialValues?.active ?? true
     );
 
   const [error, setError] =
@@ -88,6 +91,17 @@ export default function PlayerForm({
 
   const [saving, setSaving] =
     useState(false);
+
+  const edited = useRef({ name: false, shortName: false, country: false, birthDate: false });
+  useEffect(() => {
+    if (player || !initialValues) return;
+    if (!edited.current.name && initialValues.name) setName(initialValues.name);
+    if (!edited.current.name && !edited.current.shortName) {
+      setShortName(initialValues.shortName || suggestShortName(initialValues.name ?? ""));
+    }
+    if (!edited.current.country && initialValues.countryId != null) setCountryId(String(initialValues.countryId));
+    if (!edited.current.birthDate && initialValues.birthDate) setBirthDate(initialValues.birthDate);
+  }, [player, initialValues]);
 
   /*
    * ============================================================
@@ -403,6 +417,7 @@ export default function PlayerForm({
             onChange={(event) =>
               {
                 const value = event.target.value;
+                edited.current.name = true;
                 setName(value);
                 if (!player && !shortNameManuallyEdited) {
                   setShortName(suggestShortName(value));
@@ -435,6 +450,7 @@ export default function PlayerForm({
             onChange={(event) =>
               {
                 setShortNameManuallyEdited(true);
+                edited.current.shortName = true;
                 setShortName(event.target.value);
               }
             }
@@ -466,11 +482,7 @@ export default function PlayerForm({
           <select
             id="player-country"
             value={countryId}
-            onChange={(event) =>
-              setCountryId(
-                event.target.value
-              )
-            }
+            onChange={(event) => { edited.current.country = true; setCountryId(event.target.value); }}
             className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 disabled:cursor-not-allowed disabled:bg-slate-100 sm:px-4"
           >
 
@@ -510,11 +522,7 @@ export default function PlayerForm({
             id="player-birth-date"
             type="date"
             value={birthDate}
-            onChange={(event) =>
-              setBirthDate(
-                event.target.value
-              )
-            }
+            onChange={(event) => { edited.current.birthDate = true; setBirthDate(event.target.value); }}
             className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500 sm:px-4"
           />
 

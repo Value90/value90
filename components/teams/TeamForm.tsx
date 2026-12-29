@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import HighlightlyTeamImport, { type ImportedHighlightlyTeam, type FootballEnrichment } from "@/components/teams/HighlightlyTeamImport";
 
 import {
   addTeam,
@@ -32,6 +33,22 @@ import {
 interface TeamFormProps {
   team?: Team;
   onCancel: () => void;
+}
+
+function normalizeTeamValue(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function footballCountryMatches(country: Country, name: string) {
+  const aliases: Record<string, string> = { spain: "españa", england: "inglaterra", italy: "italia", germany: "alemania",
+    france: "francia", portugal: "portugal", netherlands: "países bajos", scotland: "escocia", wales: "gales",
+    "united states": "estados unidos", brazil: "brasil", belgium: "bélgica", switzerland: "suiza", turkey: "turquía" };
+  const key = name.toLowerCase();
+  const names = [name, aliases[key] ?? ""];
+  if (/^[A-Z]{2}$/i.test(country.code ?? "")) {
+    try { names.push(new Intl.DisplayNames(["en"], { type: "region" }).of(country.code.toUpperCase()) ?? ""); } catch { /* Non-ISO code. */ }
+  }
+  return names.some((candidate) => candidate && normalizeTeamValue(candidate) === normalizeTeamValue(country.name));
 }
 
 export default function TeamForm({
@@ -153,6 +170,47 @@ export default function TeamForm({
 
   const [saving, setSaving] =
     useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importedTeam, setImportedTeam] = useState<ImportedHighlightlyTeam | null>(null);
+
+  function applyHighlightlyTeam(imported: ImportedHighlightlyTeam, replace: boolean, extra: FootballEnrichment | null) {
+    if (replace || !name.trim()) setName(imported.name);
+    if (!shortName.trim()) {
+      const words = imported.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .split(/\s+/).filter((word) => !/^(fc|cf|sc|club)$/i.test(word));
+      setShortName(extra?.team.code || (words.length > 1 ? words.map((word) => word[0]).join("") : (words[0] ?? imported.name).slice(0, 3)).slice(0, 4).toUpperCase());
+    }
+    if (replace && imported.type) {
+      setType(imported.type === "national" ? "Selección" : "Club");
+      if (imported.type === "national") setCompetitionId(null);
+    }
+    const league = competitions.find((competition) => competition.id === competitionId && competition.competitionType === "League");
+    if (imported.type === "club" && league) {
+      if (!countryId && league.countryId) setCountryId(league.countryId);
+      if (!confederation && league.confederation) setConfederation(league.confederation);
+    }
+    if (extra) {
+      const countryMatches = extra.team.country ? countries.filter((country) => footballCountryMatches(country, extra.team.country!)) : [];
+      const matchedCountry = countryMatches.length === 1 ? countryMatches[0] : null;
+      if (!countryId && matchedCountry) setCountryId(matchedCountry.id);
+      if (!city.trim() && extra.team.city) setCity(extra.team.city);
+      if (!stadium.trim() && extra.team.stadium) setStadium(extra.team.stadium);
+      if (!foundationYear && extra.team.founded && extra.team.founded >= 1800 && extra.team.founded <= new Date().getFullYear()) setFoundationYear(String(extra.team.founded));
+      if (!stadiumCapacity && extra.team.capacity != null && extra.team.capacity >= 0) setStadiumCapacity(extra.team.capacity.toLocaleString("es-ES"));
+      if (!competitionId && imported.type === "club" && matchedCountry) {
+        const domestic = extra.leagues.filter((item) => item.type === "League" && footballCountryMatches(matchedCountry, item.country));
+        const matches = competitions.filter((item) => item.active && item.competitionType === "League" && item.countryId === matchedCountry.id
+          && domestic.some((source) => [item.name, item.shortName].some((label) => normalizeTeamValue(label) === normalizeTeamValue(source.name))));
+        if (matches.length === 1) {
+          setCompetitionId(matches[0].id);
+          setSelectedCompetitionIds((current) => [...new Set([...current, matches[0].id])]);
+          if (!confederation && matches[0].confederation) setConfederation(matches[0].confederation);
+        }
+      }
+    }
+    setImportedTeam(imported);
+    setImportOpen(false);
+  }
 
   /*
    * ============================================================
@@ -222,14 +280,7 @@ export default function TeamForm({
          * alfabéticamente en availableCountries.
          */
 
-        if (
-          !team &&
-          countriesData.length > 0
-        ) {
-          setCountryId(
-            countriesData[0].id
-          );
-        }
+        // The country is selected explicitly when creating a team.
       } catch (error) {
         console.error(
           "Error cargando datos del formulario:",
@@ -735,6 +786,15 @@ export default function TeamForm({
        * ========================================================
        */
 
+      if (importedTeam) {
+        const response = await fetch("/api/admin/sports/team-import", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ teamId: savedTeamId, externalId: importedTeam.id }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "No se pudo guardar la vinculación con Highlightly.");
+      }
+
       const existingRelations =
         await getTeamCompetitionsByTeamAndSeason(
           savedTeamId,
@@ -832,11 +892,11 @@ export default function TeamForm({
 
       <div className="mb-5 sm:mb-6">
 
-        <h2 className="text-xl font-bold text-slate-800 sm:text-2xl">
+        <div className="flex flex-wrap items-center gap-3"><h2 className="text-xl font-bold text-slate-800 sm:text-2xl">
           {team
             ? "Editar equipo"
             : "Nuevo equipo"}
-        </h2>
+        </h2><button type="button" onClick={() => setImportOpen((open) => !open)} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100">{importOpen ? "Cerrar importación" : "Importar de Highlightly"}</button></div>
 
         <p className="mt-1 text-sm text-slate-500">
           {team
@@ -845,6 +905,10 @@ export default function TeamForm({
         </p>
 
       </div>
+
+      {importOpen && <HighlightlyTeamImport teamId={team?.id ?? pendingCreatedTeam?.id} initialName={name}
+        onApply={applyHighlightlyTeam} onClose={() => setImportOpen(false)} />}
+      {importedTeam && <p className="mb-4 text-sm text-emerald-700" role="status">Highlightly: {importedTeam.name} (#{importedTeam.id}). La vinculación se guardará al guardar el equipo.</p>}
 
       {/* ======================================================
           ERROR

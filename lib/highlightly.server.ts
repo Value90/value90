@@ -123,6 +123,23 @@ export async function getHighlightlyLeagues(params: { leagueName?: string; count
   return request<HighlightlyPage<HighlightlyLeague>>("/leagues", query);
 }
 
+export interface HighlightlyTeam {
+  id: number;
+  name: string;
+  type?: "club" | "national" | null;
+  logo?: string | null;
+}
+
+export async function searchHighlightlyTeams(name: string) {
+  return request<HighlightlyPage<HighlightlyTeam>>("/teams", { name, limit: 20, offset: 0 });
+}
+
+export async function getHighlightlyTeam(id: number) {
+  const response = await request<HighlightlyTeam | HighlightlyTeam[]>(`/teams/${id}`);
+  const body = Array.isArray(response.body) ? response.body[0] : response.body;
+  return { ...response, body };
+}
+
 export async function getHighlightlyMatches(leagueId: number, season: number, offset: number, date?: string, limit = 100) {
   return request<HighlightlyPage<HighlightlyMatch>>("/matches", {
     leagueId,

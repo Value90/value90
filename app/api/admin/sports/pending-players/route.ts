@@ -135,15 +135,81 @@ export async function GET(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Inicia sesión para revisar jugadores." }, { status: 401 });
 
+  const profileKey = request.nextUrl.searchParams.get("profileKey");
+  if (profileKey) {
+    const provider = request.nextUrl.searchParams.get("provider") ?? "highlightly";
+    const { data: mapping, error } = await supabase.from("external_player_mappings")
+      .select("source_name,external_player_id").eq("provider", provider).eq("external_player_key", profileKey)
+      .eq("status", "pending").limit(1).maybeSingle();
+    if (error || !mapping) return NextResponse.json({ error: error?.message ?? "Incidencia no encontrada." }, { status: 404 });
+    const name = String(mapping.source_name ?? "").trim();
+    const short = (value: string) => {
+      const parts = value.trim().split(/\s+/).filter(Boolean);
+      return parts.length > 1 ? `${parts[0][0].toLocaleUpperCase("es")}. ${parts[parts.length - 1]}` : value;
+    };
+    let values = { name, shortName: short(name), countryId: null as number | null, birthDate: null as string | null };
+    if (provider === "highlightly" && Number(mapping.external_player_id) > 0) {
+      try {
+        const { body: profile } = await getHighlightlyPlayer(Number(mapping.external_player_id));
+        const fullName = String(profile?.fullName ?? profile?.profile?.fullName ?? "").trim();
+        if (Number(profile?.id) === Number(mapping.external_player_id) && fullName && namesMatch(name, fullName, profile?.name ?? "")) {
+          values = { ...values, name: fullName, shortName: short(fullName) };
+          const date = String(profile?.profile?.birthDate ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          const iso = date ? `${date[3]}-${date[2]}-${date[1]}` : null;
+          if (iso && !Number.isNaN(Date.parse(`${iso}T00:00:00Z`)) && new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso) values.birthDate = iso;
+          const citizenship = String(profile?.profile?.citizenship ?? "").trim();
+          if (citizenship && !citizenship.includes(",")) {
+            const { data: countries } = await supabase.from("countries").select("id,name,code");
+            const english = new Intl.DisplayNames(["en"], { type: "region" });
+            const matches = (countries ?? []).filter((c) => normalize(String(c.name)) === normalize(citizenship)
+              || (/^[A-Z]{2}$/.test(String(c.code ?? "")) && normalize(english.of(c.code) ?? "") === normalize(citizenship)));
+            if (matches.length === 1) values.countryId = Number(matches[0].id);
+          }
+        }
+      } catch { /* The imported name remains available if the provider is unavailable. */ }
+    }
+    return NextResponse.json(values);
+  }
+
   const requestedPage = Number(request.nextUrl.searchParams.get("page") ?? 1);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const pageSize = 10;
+  const refresh = request.nextUrl.searchParams.get("refresh") === "1";
+  const pageSize = refresh ? 100 : 10;
+  const scopeTeam = Number(request.nextUrl.searchParams.get("teamId"));
+  const scopeSeason = Number(request.nextUrl.searchParams.get("seasonId"));
+  const scoped = refresh && Number.isSafeInteger(scopeTeam) && scopeTeam > 0 && Number.isSafeInteger(scopeSeason) && scopeSeason > 0;
+  const groupedPage = await supabase.rpc("value90_pending_player_keys", { p_offset: (page - 1) * pageSize, p_limit: pageSize });
   let incidentKeys: IncidentKey[];
-  try { incidentKeys = await loadIncidentIndex(supabase, user.id); }
-  catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Error cargando incidencias." }, { status: 500 }); }
-  const orderedKeys = incidentKeys.map((row) => [`${row.provider}:${row.external_player_key}`, row] as const);
-  const total = orderedKeys.length;
-  const selectedKeys = orderedKeys.slice((page - 1) * pageSize, page * pageSize);
+  let total: number;
+  if (scoped) {
+    const keys = new Map<string, IncidentKey>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("external_player_mappings")
+        .select("provider,external_player_key,source_name,created_at").eq("status", "pending")
+        .eq("team_id", scopeTeam).eq("season_id", scopeSeason)
+        .order("created_at", { ascending: false }).order("match_id").range(from, from + 999);
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      for (const row of data ?? []) {
+        const key = `${row.provider}:${row.external_player_key}`;
+        if (!keys.has(key)) keys.set(key, row);
+      }
+      if ((data ?? []).length < 1000) break;
+    }
+    total = keys.size;
+    incidentKeys = [...keys.values()].slice((page - 1) * pageSize, page * pageSize);
+  } else if (!groupedPage.error) {
+    const result = groupedPage.data as { keys: IncidentKey[]; total: number };
+    incidentKeys = result.keys;
+    total = Number(result.total);
+  } else {
+    // Older databases can continue serving requests until the migration is applied.
+    if (groupedPage.error.code !== "PGRST202") return NextResponse.json({ error: groupedPage.error.message }, { status: 500 });
+    try { incidentKeys = await loadIncidentIndex(supabase, user.id); }
+    catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Error cargando incidencias." }, { status: 500 }); }
+    total = incidentKeys.length;
+    incidentKeys = incidentKeys.slice((page - 1) * pageSize, page * pageSize);
+  }
+  const selectedKeys = incidentKeys.map((row) => [`${row.provider}:${row.external_player_key}`, row] as const);
   if (!selectedKeys.length) return NextResponse.json({ pending: [], total, page, pageSize });
 
   const selectedIdentities = new Set(selectedKeys.map(([key]) => key));
@@ -162,8 +228,13 @@ export async function GET(request: NextRequest) {
   const teamIds = [...new Set(rows.map((row) => Number(row.team_id)))];
   const matchIds = [...new Set(rows.map((row) => Number(row.match_id)))];
   const seasonIds = [...new Set(rows.map((row) => Number(row.season_id)))];
-  const matchesResult = await supabase.from("matches").select("id,date,status,home_team_id,away_team_id").in("id", matchIds);
-  if (matchesResult.error) return NextResponse.json({ error: matchesResult.error.message }, { status: 500 });
+  const matchRows: Array<{ id: number; date: string; status: string; home_team_id: number; away_team_id: number }> = [];
+  for (let i = 0; !refresh && i < matchIds.length; i += 150) {
+    const result = await supabase.from("matches").select("id,date,status,home_team_id,away_team_id").in("id", matchIds.slice(i, i + 150));
+    if (result.error) return NextResponse.json({ error: result.error.message }, { status: 500 });
+    matchRows.push(...(result.data ?? []));
+  }
+  const matchesResult = { data: matchRows };
   // PostgREST returns at most 1,000 rows by default. A single season can have
   // more roster rows than that, which previously hid valid historical squads
   // and shirt numbers from the incident resolver.
@@ -184,13 +255,25 @@ export async function GET(request: NextRequest) {
     ? await supabase.from("teams").select("id,name").in("id", allTeamIds)
     : { data: [], error: null };
   if (teamsResult.error) return NextResponse.json({ error: teamsResult.error.message }, { status: 500 });
-  const players = await loadIdentityPlayers(createAdminSupabaseClient());
+  const admin = createAdminSupabaseClient();
+  const players = refresh && request.nextUrl.searchParams.get("fresh") === "1"
+    ? await readIdentityPlayers(admin) : await loadIdentityPlayers(admin);
   const teams = new Map((teamsResult.data ?? []).map((team) => [Number(team.id), team]));
   const matches = new Map((matchesResult.data ?? []).map((match) => [Number(match.id), match]));
   const playerById = new Map(players.map((player) => [Number(player.id), player]));
   const externalIds = [...new Set(rows.filter((row) => row.provider === "highlightly" && row.external_player_id != null).map((row) => Number(row.external_player_id)))];
   const linkedByExternalId = new Map<number, Set<number>>();
-  if (externalIds.length) for (let from = 0; ; from += 1000) {
+  const conflictedExternalIds = new Set<number>();
+  if (externalIds.length && !groupedPage.error) {
+    const identities = await supabase.from("external_player_identities").select("external_player_id,player_id,conflicted")
+      .eq("provider", "highlightly").in("external_player_id", externalIds);
+    if (identities.error) return NextResponse.json({ error: identities.error.message }, { status: 500 });
+    for (const identity of identities.data ?? []) {
+      const id = Number(identity.external_player_id);
+      if (identity.conflicted) conflictedExternalIds.add(id);
+      else if (identity.player_id != null) linkedByExternalId.set(id, new Set([Number(identity.player_id)]));
+    }
+  } else if (externalIds.length) for (let from = 0; ; from += 1000) {
     const linked = await supabase.from("external_player_mappings").select("external_player_id,player_id")
       .eq("provider", "highlightly").eq("status", "linked").not("player_id", "is", null)
       .in("external_player_id", externalIds).order("external_player_id").order("match_id").range(from, from + 999);
@@ -279,7 +362,7 @@ export async function GET(request: NextRequest) {
       && occurrences.every((item) => item.external_player_id != null && Number(item.external_player_id) === externalId
         && namesMatch(String(item.source_name), linkedPlayer.name, linkedPlayer.short_name ?? ""))
       ? Number(linkedPlayer.id) : null;
-    const conflictingIdentity = (linkedIds && linkedIds.size > 1)
+    const conflictingIdentity = (externalId != null && conflictedExternalIds.has(externalId)) || (linkedIds && linkedIds.size > 1)
       || (linkedId != null && verifiedLinkedId == null)
       || (verifiedLinkedId != null && rosterPlayerId != null && verifiedLinkedId !== rosterPlayerId);
     const safePlayerId = conflictingIdentity ? null : verifiedLinkedId
@@ -307,7 +390,7 @@ export async function GET(request: NextRequest) {
       position_id: positionId == null ? (safeRosterRow?.position_id == null ? null : Number(safeRosterRow.position_id)) : Number(positionId),
       is_starting_xi: Boolean(first.is_starting_xi),
       provisional_player: provisional ? { id: Number(provisional.id), name: String(provisional.name), shortName: String(provisional.short_name ?? ""), countryId: provisional.country_id == null ? null : Number(provisional.country_id), birthDate: provisional.birth_date ?? null, active: Boolean(provisional.active) } : null,
-      suggestions: cachedPlayerSuggestions(String(first.source_name), players, provisionalId).map((candidate) => {
+      suggestions: (refresh ? [] : cachedPlayerSuggestions(String(first.source_name), players, provisionalId)).map((candidate) => {
         const roster = relevantRosterFor(candidate.id);
         return {
           ...candidate,
@@ -318,7 +401,7 @@ export async function GET(request: NextRequest) {
       auto_match: safePlayer && safePositionId != null
         ? { player_id: safePlayerId, player_name: String(safePlayer.name), position_id: Number(safePositionId) }
         : null,
-      occurrences: occurrences.map((item) => {
+      occurrences: refresh ? [] : occurrences.map((item) => {
         const match = matches.get(Number(item.match_id));
         return {
           match_id: Number(item.match_id),
@@ -497,6 +580,21 @@ export async function POST(request: NextRequest) {
   }
 
   const provider = body.provider ?? "highlightly";
+  const atomicLink = await supabase.rpc("value90_link_player_incident", {
+    p_provider: provider, p_key: body.external_player_key, p_player: body.player_id,
+    p_position: body.position_id ?? null, p_decision: body.decision,
+    p_target_team: body.target_team_id ?? null, p_target_season: body.target_season_id ?? null,
+  });
+  if (!atomicLink.error) {
+    incidentIndexCache.clear();
+    const result = atomicLink.data as { linkedParticipations: number; rosterTeams: number };
+    return NextResponse.json({ ok: true, created: autoCreatedPlayer != null, linked: true,
+      player: autoCreatedPlayer, ...result, deactivatedProvisionalPlayers: 0, decision: body.decision });
+  }
+  if (atomicLink.error.code !== "PGRST202") {
+    return NextResponse.json({ error: atomicLink.error.message }, { status: 409 });
+  }
+  // Compatibility with databases that have not yet applied the link migration.
   const { data: mappings, error: mappingError } = await supabase.from("external_player_mappings").select("*")
     .eq("provider", provider).eq("external_player_key", body.external_player_key).eq("status", "pending").order("match_id").range(0, 999);
   if (mappingError || !mappings?.length) return NextResponse.json({ error: mappingError?.message ?? "La incidencia ya no está pendiente." }, { status: 404 });

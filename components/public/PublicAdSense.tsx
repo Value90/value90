@@ -32,16 +32,14 @@ export default function PublicAdSense() {
 
   return (
     <aside className="border-y border-slate-200 bg-slate-50 px-2 py-1" aria-label="Publicidad">
-      <div className="mx-auto flex min-h-[38px] max-w-[970px] items-center gap-2 sm:min-h-[48px]">
-        <span className="shrink-0 text-[9px] font-medium uppercase tracking-wider text-slate-400">Publicidad</span>
+      <div className="mx-auto flex max-w-[970px] flex-col items-center gap-0.5 sm:flex-row sm:gap-2">
+        <span className="shrink-0 text-[9px] font-medium uppercase leading-3 tracking-wider text-slate-400">Publicidad</span>
         <ins
           ref={adRef}
-          className="adsbygoogle block min-w-0 flex-1"
-          style={{ display: "block", minHeight: "36px" }}
+          className="adsbygoogle public-ad-slot"
           data-ad-client={publisherId}
           data-ad-slot={slotId}
-          data-ad-format="horizontal"
-          data-full-width-responsive="true"
+          data-full-width-responsive="false"
         />
       </div>
     </aside>

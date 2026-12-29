@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { refreshPlayerIncidents } from "@/lib/refresh-player-incidents";
 import { getPlayers, type Player } from "@/services/player.service";
 import PlayerForm from "@/components/players/PlayerForm";
 import { getPositions, type Position } from "@/services/position.service";
@@ -57,6 +58,23 @@ function matchDateInMadrid(value: string) {
 }
 
 function incidentKey(item: PendingPlayer) { return `${item.provider}:${item.external_player_key}`; }
+function IncidentPlayerForm({ item, onCancel, onSaved }: { item: PendingPlayer; onCancel: () => void; onSaved: (player?: Player) => void }) {
+  const [values, setValues] = useState<Partial<Omit<Player, "id">>>(() => {
+    const parts = item.source_name.trim().split(/\s+/).filter(Boolean);
+    return { name: item.source_name, shortName: parts.length > 1 ? `${parts[0][0].toLocaleUpperCase("es")}. ${parts[parts.length - 1]}` : item.source_name };
+  });
+  useEffect(() => {
+    if (item.provisional_player) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ profileKey: item.external_player_key, provider: item.provider });
+    fetch(`/api/admin/sports/pending-players?${params}`, { signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((profile) => { if (profile && !controller.signal.aborted) setValues(profile); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [item.external_player_key, item.provider, item.provisional_player]);
+  return <PlayerForm player={item.provisional_player ?? undefined} initialValues={values} onCancel={onCancel} onSaved={onSaved} />;
+}
 function normalize(value: string) { return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").replace(/[^a-z0-9]/g, ""); }
 function formatDate(value: string | null) {
   if (!value) return "Fecha pendiente";
@@ -70,11 +88,13 @@ function formatBirthDate(value: string | null) {
   return parts.length === 3 ? `Nacimiento: ${parts[2]}/${parts[1]}/${parts[0]}` : `Nacimiento: ${value}`;
 }
 
-export default function HighlightlyImportPanel({ onImported }: { onImported?: () => void }) {
+export default function HighlightlyImportPanel({ onImported, mode = "import" }: { onImported?: () => void; mode?: "import" | "incidents" }) {
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState<PendingPlayer[]>([]);
   const [pendingTotal, setPendingTotal] = useState(0);
+  const [refreshingLinks, setRefreshingLinks] = useState(false);
+  const [linkProgress, setLinkProgress] = useState("");
   const attemptedAutomatic = useRef(new Set<string>());
   const pendingRequest = useRef(0);
   const [incidentPage, setIncidentPage] = useState(1);
@@ -114,7 +134,7 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     }
   }, []);
 
-  const loadPending = useCallback(async (page: number) => {
+  const loadPending = useCallback(async (page: number, automatic = true) => {
     const requestId = ++pendingRequest.current;
     const response = await fetch(`/api/admin/sports/pending-players?page=${page}`, { cache: "no-store" });
     const payload = await response.json();
@@ -123,6 +143,7 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     let rows: PendingPlayer[] = payload.pending ?? [];
     setPending(rows);
     setPendingTotal(Number(payload.total ?? rows.length));
+    if (!automatic) return 0;
     const autoLinkResults: boolean[] = [];
     // Keep requests bounded so reviewing a page does not overload the API.
     const autoMatches = rows.filter((item) => item.auto_match && !attemptedAutomatic.current.has(incidentKey(item)));
@@ -190,6 +211,19 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
     if (requestId === pendingRequest.current) setPending(rows);
     return autoLinked;
   }, []);
+
+  async function refreshLinks() {
+    setRefreshingLinks(true);
+    setLinkProgress("Revisando coincidencias…");
+    try {
+      const result = await refreshPlayerIncidents(undefined, (checked, linked) =>
+        setLinkProgress(`Revisadas ${checked} incidencias · ${linked} vinculadas`));
+      setLinkProgress(`Revisadas ${result.checked} incidencias · ${result.linked} vinculadas${result.failed ? ` · ${result.failed} requieren revisión` : ""}.`);
+      await loadPending(incidentPage, false);
+    } catch (error) {
+      setLinkProgress(error instanceof Error ? error.message : "No se pudieron actualizar los vínculos.");
+    } finally { setRefreshingLinks(false); }
+  }
   
   const loadPendingCompetitions = useCallback(async () => {
       const response = await fetch(
@@ -226,6 +260,11 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
   }, []);
 
   useEffect(() => {
+    if (mode === "incidents") {
+      loadPlayers().catch(() => undefined);
+      getPositions().then(setPositions).catch(() => undefined);
+      return;
+    }
     loadPlayers().catch(() => undefined);
     loadPastMatches().catch(() => undefined);
     getPositions().then(setPositions).catch(() => undefined);
@@ -247,17 +286,19 @@ export default function HighlightlyImportPanel({ onImported }: { onImported?: ()
       }
       setSeasonOptions([...years.entries()].map(([year, name]) => ({ year, name })).sort((a, b) => b.year - a.year));
     }).catch((error) => console.error("No se pudieron cargar las temporadas para importar:", error));
-  }, [loadPlayers, loadPastMatches]);
+  }, [loadPlayers, loadPastMatches, mode]);
 
   useEffect(() => {
+    if (mode !== "import") return;
     loadPendingCompetitions().catch((error) => {
       console.error("Error cargando incidencias de competiciones:", error);
     });
-  }, [loadPendingCompetitions]);
+  }, [loadPendingCompetitions, mode]);
 
   useEffect(() => {
+    if (mode !== "incidents") return;
     loadPending(incidentPage).catch((error) => setMessage(error instanceof Error ? error.message : "Error cargando incidencias."));
-  }, [loadPending, incidentPage]);
+  }, [loadPending, incidentPage, mode]);
 
   async function refreshQuota() {
     setCheckingQuota(true);
@@ -557,6 +598,19 @@ async function resolveCompetition(item: PendingCompetition) {
 }
 
   return <section className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    {mode === "incidents" && <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-slate-900">Incidencias de jugadores</h1>
+        <button type="button" onClick={() => void refreshLinks()} disabled={refreshingLinks}
+          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {refreshingLinks ? "Actualizando vínculos…" : "Actualizar vínculos"}
+        </button>
+      </div>
+      <p className="mt-2 text-sm text-slate-600">Revisa las incidencias pendientes y vincula las coincidencias seguras con las fichas existentes.</p>
+      {linkProgress && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{linkProgress}</p>}
+      {message && <p role="status" className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{message}</p>}
+    </>}
+    {mode === "import" && <>
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 className="font-semibold text-slate-900">Importar calendario</h2>
@@ -726,7 +780,8 @@ async function resolveCompetition(item: PendingCompetition) {
 )}
 
 
-    {pendingTotal > 0 && <div className="mt-5 border-t border-slate-200 pt-4">
+    </>}
+    {mode === "incidents" && <>{pendingTotal > 0 && <div className="mt-5 border-t border-slate-200 pt-4">
       <h3 className="font-semibold text-amber-900">Incidencias de jugadores ({pendingTotal})</h3>
       <p className="mt-1 text-sm text-slate-600">No se crean jugadores automáticamente. Revisa las coincidencias propuestas; al resolver una incidencia, esa referencia se recordará para próximas importaciones.</p>
       <p className="mt-2 text-xs text-slate-500">Mostrando {Math.min((incidentPage - 1) * INCIDENTS_PER_PAGE + 1, pendingTotal)}–{Math.min((incidentPage - 1) * INCIDENTS_PER_PAGE + pending.length, pendingTotal)} de {pendingTotal} incidencias.</p>
@@ -753,7 +808,7 @@ async function resolveCompetition(item: PendingCompetition) {
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => setCreatingFor(isEditing ? null : item)} disabled={isSaving} className="min-h-11 rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-950 disabled:opacity-50">{isEditing ? "Cerrar ficha" : item.provisional_player ? "Revisar ficha y confirmar como nuevo" : "Revisar ficha y guardar como nuevo"}</button>{selectedCandidates[key] && <button type="button" onClick={() => linkPlayer(item, selectedCandidates[key].id, "updated_existing")} disabled={isSaving || (!item.position_id && !selectedPosition[key])} className="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Vincular ficha y guardar plantilla</button>}{isSaving && <span className="self-center text-sm text-slate-600">Guardando vínculo…</span>}</div>
-          {isEditing && <div className="mt-3 rounded-lg border border-amber-200 bg-white p-3"><p className="mb-3 text-sm text-slate-600">Completa o corrige los datos de la ficha. Al guardar, el jugador se asociará a esta plantilla y a las participaciones que correspondan.</p><PlayerForm key={item.provisional_player?.id ?? key} player={item.provisional_player ?? undefined} onCancel={() => setCreatingFor(null)} onSaved={(savedPlayer) => confirmNewPlayer(item, savedPlayer)} /></div>}
+          {isEditing && <div className="mt-3 rounded-lg border border-amber-200 bg-white p-3"><p className="mb-3 text-sm text-slate-600">Completa o corrige los datos de la ficha. Al guardar, el jugador se asociará a esta plantilla y a las participaciones que correspondan.</p><IncidentPlayerForm key={key} item={item} onCancel={() => setCreatingFor(null)} onSaved={(savedPlayer) => confirmNewPlayer(item, savedPlayer)} /></div>}
         </li>;
       })}</ul>
       {incidentPageCount > 1 && <nav aria-label="Paginación de incidencias de jugadores" className="mt-4 flex items-center justify-center gap-3">
@@ -762,6 +817,6 @@ async function resolveCompetition(item: PendingCompetition) {
         <button type="button" disabled={incidentPage >= incidentPageCount} onClick={() => setIncidentPage((current) => Math.min(incidentPageCount, current + 1))} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold disabled:opacity-40">Siguiente</button>
       </nav>}
     </div>}
-    {!pendingTotal && !pending.length && <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">No hay incidencias de jugadores pendientes.</p>}
+    {!pendingTotal && !pending.length && <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">No hay incidencias de jugadores pendientes.</p>}</>}
   </section>;
 }

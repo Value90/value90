@@ -25,6 +25,13 @@ function date(value: string) {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString("es-ES", { day: "2-digit", month: "short", timeZone: "Europe/Madrid" });
 }
 
+function kickoffTime(value: string) {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleTimeString("es-ES", {
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Madrid",
+  });
+}
+
 function madridToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
@@ -107,8 +114,8 @@ export default function PublicHome({ initialData }: { initialData?: Overview }) 
 
         <section className="mx-auto grid max-w-[1440px] gap-8 px-4 pb-14 sm:px-8 lg:grid-cols-[1.2fr_0.8fr] lg:px-10">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 className="font-black">Partidos de hoy</h2><Link href="/public/partidos" className="text-sm font-bold text-emerald-700">Ver calendario →</Link></div>
-            {loading ? <p className="p-6 text-sm text-slate-500" role="status">Cargando partidos…</p> : matchesByCompetition.length ? <div className="divide-y divide-slate-100">{matchesByCompetition.map(([competition, matches]) => <section key={competition}><h3 className="bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-600">{competition}</h3><ul className="divide-y divide-slate-100">{matches.map((match) => <li key={match.id} className="px-4 py-4 sm:px-5"><p className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_minmax(0,1fr)] items-center gap-1 text-xs font-bold sm:gap-3 sm:text-sm"><span className="truncate text-right">{match.homeTeam}</span><span>{match.homeScore ?? "—"}</span><span className="text-slate-400">vs</span><span>{match.awayScore ?? "—"}</span><span className="truncate">{match.awayTeam}</span></p><p className={`mt-2 text-center text-xs ${match.status === "EN VIVO" ? "font-black text-red-600" : "text-slate-500"}`}>{match.status === "EN VIVO" ? "EN VIVO" : `${date(match.date)} · ${match.status}`}</p></li>)}</ul></section>)}</div> : <p className="p-6 text-sm text-slate-500">No hay partidos disponibles hoy.</p>}
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4"><div><h2 className="font-black">Partidos de hoy</h2><p className="text-xs text-slate-500">Hora de Madrid</p></div><Link href="/public/partidos" className="text-sm font-bold text-emerald-700">Ver calendario →</Link></div>
+            {loading ? <p className="p-6 text-sm text-slate-500" role="status">Cargando partidos…</p> : matchesByCompetition.length ? <div className="divide-y divide-slate-100">{matchesByCompetition.map(([competition, matches]) => <section key={competition}><h3 className="bg-slate-50 px-5 py-3 text-xs font-black uppercase tracking-wide text-slate-600">{competition}</h3><ul className="divide-y divide-slate-100">{matches.map((match) => <li key={match.id} className="px-4 py-4 sm:px-5"><p className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_minmax(0,1fr)] items-center gap-1 text-xs font-bold sm:gap-3 sm:text-sm"><span className="truncate text-right">{match.homeTeam}</span><span>{match.homeScore ?? "—"}</span><span className="text-slate-400">vs</span><span>{match.awayScore ?? "—"}</span><span className="truncate">{match.awayTeam}</span></p><p className={`mt-2 text-center text-xs ${match.status === "EN VIVO" ? "font-black text-red-600" : "text-slate-500"}`}>{date(match.date)}{kickoffTime(match.date) && <> · <time dateTime={match.date}>{kickoffTime(match.date)}</time></>} · {match.status}</p></li>)}</ul></section>)}</div> : <p className="p-6 text-sm text-slate-500">No hay partidos disponibles hoy.</p>}
           </div>
         </section>
       </main>

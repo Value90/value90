@@ -74,6 +74,7 @@ export default function Sidebar({
     { id: "dashboard", label: "Dashboard" },
     { id: "progreso", label: "Progreso" },
     { id: "matches", label: "Partidos" },
+    { id: "player-incidents", label: "Incidencias de jugadores" },
     { id: "participations", label: "Participaciones" },
     { id: "player-match-stats", label: "PlayerMatchStats" },
     { id: "rankings", label: "Rankings" },

@@ -2,6 +2,20 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Fixed-height responsive ad sizes keep the mobile banner compact. */
+.public-ad-slot {
+    display: block;
+    width: 100%;
+    height: 90px;
+}
+
+@media (max-width: 639px) {
+    .public-ad-slot {
+        width: min(300px, 100%);
+        height: 50px;
+    }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

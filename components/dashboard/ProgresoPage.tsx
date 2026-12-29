@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getSeasons } from "@/services/season.service";
 import { getCompetitions } from "@/services/competition.service";
 import { getTeams } from "@/services/team.service";
-import { getStages } from "@/services/stage.service";
-import { getMatches } from "@/services/match.service";
-import { getParticipations } from "@/services/participation.service";
-import { getPlayerMatchStats } from "@/services/player-match-stat.service";
 import HighlightlyProgress from "@/components/dashboard/HighlightlyProgress";
 import HighlightlyCompetitions from "@/components/dashboard/HighlightlyCompetitions";
+import TeamSquadCheck from "@/components/dashboard/TeamSquadCheck";
 import {
   getHistPlayerTeamsByTeamAndSeason,
 } from "@/services/hist-player-team.service";
@@ -20,9 +17,9 @@ import type { Competition } from "@/services/competition.service";
 import type { Team } from "@/services/team.service";
 import type { Stage } from "@/services/stage.service";
 import type { Match } from "@/services/match.service";
-import type { Participation } from "@/services/participation.service";
-import type { PlayerMatchStat } from "@/services/player-match-stat.service";
-import type { HistPlayerTeam } from "@/services/hist-player-team.service";
+
+type ProgressMatch = Pick<Match, "id" | "competitionId" | "seasonId" | "stageId" | "homeTeamId" | "awayTeamId" | "date">;
+type MatchDetail = { count: number; statsCount: number; teams: number[]; statsTeams: number[] };
 
 type Tab = "teams" | "stages" | "highlightly" | "competitions";
 
@@ -43,7 +40,7 @@ interface StageProgress {
 }
 
 interface MatchProgress {
-  match: Match;
+  match: ProgressMatch;
   homeTeamName: string;
   awayTeamName: string;
   hasParticipationHome: boolean;
@@ -71,14 +68,15 @@ export default function ProgresoPage() {
   const [stages, setStages] =
     useState<Stage[]>([]);
 
-  const [matches, setMatches] =
-    useState<Match[]>([]);
-
-  const [participations, setParticipations] =
-    useState<Participation[]>([]);
-
-  const [playerMatchStats, setPlayerMatchStats] =
-    useState<PlayerMatchStat[]>([]);
+  const [matches, setMatches] = useState<ProgressMatch[]>([]);
+  const [squadCounts, setSquadCounts] = useState<Record<number, number>>({});
+  const [details, setDetails] = useState<Record<number, MatchDetail>>({});
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [detailsError, setDetailsError] = useState("");
+  const overviewCache = useRef(new Map<number, { at: number; matches: ProgressMatch[]; stages: Stage[]; squadCounts: Record<number, number> }>());
+  const detailsCache = useRef(new Map<string, { at: number; details: Record<number, MatchDetail> }>());
 
   const [selectedSeasonId, setSelectedSeasonId] =
     useState<number | "">("");
@@ -108,14 +106,17 @@ export default function ProgresoPage() {
   const [recalculatingRound, setRecalculatingRound] = useState(false);
   const [roundCalculationMessage, setRoundCalculationMessage] = useState("");
 
-  /*
-   * ============================================================
-   * PLANTILLAS
-   * ============================================================
-   */
-
-  const [squadData, setSquadData] =
-    useState<Record<number, HistPlayerTeam[]>>({});
+  const [checkingTeam, setCheckingTeam] = useState<Team | null>(null);
+  async function refreshCheckedSquad() {
+    if (!checkingTeam || selectedSeasonId === "") return;
+    const teamId = checkingTeam.id;
+    try {
+      const squad = await getHistPlayerTeamsByTeamAndSeason(teamId, selectedSeasonId);
+      setSquadCounts((old) => ({ ...old, [teamId]: squad.length }));
+      const cached = overviewCache.current.get(selectedSeasonId);
+      if (cached) cached.squadCounts = { ...cached.squadCounts, [teamId]: squad.length };
+    } catch (error) { console.error("No se pudo actualizar el contador de plantilla:", error); }
+  }
 
   /*
    * ============================================================
@@ -128,38 +129,15 @@ export default function ProgresoPage() {
       try {
         setLoading(true);
 
-        const [
-          seasonsData,
-          competitionsData,
-          teamsData,
-          stagesData,
-          matchesData,
-          participationsData,
-          playerMatchStatsData,
-        ] = await Promise.all([
-          getSeasons(),
-          getCompetitions(),
-          getTeams(),
-          getStages(),
-          getMatches(),
-          getParticipations(),
-          getPlayerMatchStats(),
+        const [seasonsData, competitionsData, teamsData] = await Promise.all([
+          getSeasons(), getCompetitions(), getTeams(),
         ]);
-
-        setSeasons(seasonsData);
-        setCompetitions(competitionsData);
-        setTeams(teamsData);
-        setStages(stagesData);
-        setMatches(matchesData);
-        setParticipations(participationsData);
-        setPlayerMatchStats(playerMatchStatsData);
-
-        if (seasonsData.length > 0) {
-          setSelectedSeasonId(
-            seasonsData[0].id
-          );
-        }
+        setSeasons(seasonsData); setCompetitions(competitionsData); setTeams(teamsData);
+        const preferred = [...seasonsData].sort((a, b) => Number(b.active) - Number(a.active)
+          || String(b.startDate ?? "").localeCompare(String(a.startDate ?? "")))[0];
+        if (preferred) setSelectedSeasonId(preferred.id);
       } catch (error) {
+        setLoadError("No se pudieron cargar los datos de Progreso.");
         console.error(
           "Error cargando datos de progreso:",
           error
@@ -253,7 +231,7 @@ export default function ProgresoPage() {
     setSelectedSeasonId(seasonId);
     setSelectedCompetitionId("");
     setSelectedStageId("");
-    setSquadData({});
+    setSquadCounts({});
   };
 
   /*
@@ -264,19 +242,12 @@ export default function ProgresoPage() {
 
   const availableStages = useMemo(() => {
     if (selectedSeasonId === "") return [];
+    const competitionStages = selectedCompetitionId === "" ? null : new Set(matches
+      .filter((match) => match.competitionId === selectedCompetitionId).map((match) => match.stageId));
 
     return stages
       .filter((stage) => stage.seasonId === selectedSeasonId)
-      .filter((stage) =>
-        selectedCompetitionId === ""
-          ? true
-          : matches.some(
-              (match) =>
-                match.seasonId === selectedSeasonId &&
-                match.stageId === stage.id &&
-                match.competitionId === selectedCompetitionId
-            )
-      )
+      .filter((stage) => !competitionStages || competitionStages.has(stage.id))
       .sort((a, b) => {
         const numberA = Number(a.name.match(/\d+/)?.[0] ?? -1);
         const numberB = Number(b.name.match(/\d+/)?.[0] ?? -1);
@@ -308,11 +279,8 @@ export default function ProgresoPage() {
      * registrada son equipos válidos aunque no tengan todavía
      * partidos cargados.
      */
-    const teamsWithSeasonSquad = new Set<number>(
-      Object.entries(squadData)
-        .filter(([, squad]) => squad.length > 0)
-        .map(([teamId]) => Number(teamId))
-    );
+    const teamsWithSeasonSquad = new Set<number>(Object.entries(squadCounts)
+      .filter(([, count]) => count > 0).map(([teamId]) => Number(teamId)));
 
     /*
      * Equipos que aparecen en partidos de la competición
@@ -361,7 +329,7 @@ export default function ProgresoPage() {
           teamsWithSeasonSquad.has(team.id),
 
         playerCount:
-          squadData[team.id]?.length ?? 0,
+          squadCounts[team.id] ?? 0,
 
         hasCountry:
           team.countryId !== null &&
@@ -383,67 +351,56 @@ export default function ProgresoPage() {
     matches,
     selectedCompetitionId,
     selectedSeasonId,
-    squadData,
+    squadCounts,
   ]);
-
-  /*
-   * ============================================================
-   * CARGAR PLANTILLAS
-   * ============================================================
-   */
 
   useEffect(() => {
-    if (selectedSeasonId === "") {
-      setSquadData({});
-      return;
+    if (selectedSeasonId === "") { setOverviewLoading(false); return; }
+    const cached = overviewCache.current.get(selectedSeasonId);
+    if (cached && Date.now() - cached.at < 60_000) {
+      setMatches(cached.matches); setStages(cached.stages); setSquadCounts(cached.squadCounts);
+      setLoadError(""); setOverviewLoading(false); return;
     }
+    const controller = new AbortController();
+    setOverviewLoading(true); setLoadError("");
+    fetch("/api/admin/sports/progress-overview?seasonId=" + selectedSeasonId, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "No se pudo cargar el progreso.");
+        if (!controller.signal.aborted) {
+          const entry = { at: Date.now(), matches: data.matches ?? [], squadCounts: data.squadCounts ?? {}, stages: data.stages ?? [] };
+          overviewCache.current.set(selectedSeasonId, entry);
+          setMatches(entry.matches); setSquadCounts(entry.squadCounts); setStages(entry.stages);
+        }
+      }).catch((error) => { if (!controller.signal.aborted) setLoadError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setOverviewLoading(false); });
+    return () => controller.abort();
+  }, [selectedSeasonId]);
 
-    const loadSquads = async () => {
-      try {
-        const result: Record<
-          number,
-          HistPlayerTeam[]
-        > = {};
-
-        /*
-         * IMPORTANTE:
-         * No filtramos aquí por competición.
-         *
-         * hist_player_teams guarda equipo + temporada, pero
-         * no guarda competition_id. Por tanto primero debemos
-         * cargar las plantillas de TODOS los equipos de la
-         * temporada y después aplicar el filtro de competición.
-         */
-        await Promise.all(
-          teams.map(async (team) => {
-            const squad =
-              await getHistPlayerTeamsByTeamAndSeason(
-                team.id,
-                selectedSeasonId
-              );
-
-            if (squad.length > 0) {
-              result[team.id] = squad;
-            }
-          })
-        );
-
-        setSquadData(result);
-      } catch (error) {
-        console.error(
-          "Error obteniendo plantillas:",
-          error
-        );
-
-        setSquadData({});
-      }
-    };
-
-    loadSquads();
-  }, [
-    selectedSeasonId,
-    teams,
-  ]);
+  useEffect(() => {
+    if (activeTab !== "stages" || selectedSeasonId === "") return;
+    const controller = new AbortController();
+    setDetailsLoading(true); setDetailsError(""); setDetails({});
+    const params = new URLSearchParams({ seasonId: String(selectedSeasonId), details: "1" });
+    if (selectedCompetitionId !== "") params.set("competitionId", String(selectedCompetitionId));
+    if (selectedStageId !== "") params.set("stageId", String(selectedStageId));
+    const key = params.toString();
+    const cached = detailsCache.current.get(key);
+    if (cached && Date.now() - cached.at < 60_000) {
+      setDetails(cached.details); setDetailsLoading(false); return;
+    }
+    fetch("/api/admin/sports/progress-overview?" + params, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "No se pudieron cargar las jornadas.");
+        if (!controller.signal.aborted) {
+          const entry = { at: Date.now(), details: data.details ?? {} };
+          detailsCache.current.set(key, entry); setDetails(entry.details);
+        }
+      }).catch((error) => { if (!controller.signal.aborted) setDetailsError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setDetailsLoading(false); });
+    return () => controller.abort();
+  }, [activeTab, selectedSeasonId, selectedCompetitionId, selectedStageId]);
 
   /*
    * ============================================================
@@ -478,288 +435,39 @@ export default function ProgresoPage() {
    * ============================================================
    */
 
-  const stageProgress =
-    useMemo<StageProgress[]>(() => {
-      if (selectedSeasonId === "") {
-        return [];
-      }
-
-      const seasonStages =
-        stages
-          .filter(
-            (stage) =>
-              stage.seasonId ===
-              selectedSeasonId
-          )
-          .sort((a, b) => {
-            /*
-             * Extraer el número de jornada
-             * del nombre.
-             *
-             * Ejemplos:
-             * "Jornada 4" -> 4
-             * "Jornada 3" -> 3
-             * "Jornada 2" -> 2
-             * "Jornada 1" -> 1
-             */
-
-            const numberA =
-              Number(
-                a.name.match(/\d+/)?.[0] ??
-                  -1
-              );
-
-            const numberB =
-              Number(
-                b.name.match(/\d+/)?.[0] ??
-                  -1
-              );
-
-            /*
-             * DESCENDENTE
-             *
-             * 4 → 3 → 2 → 1
-             */
-
-            if (
-              numberA !== numberB
-            ) {
-              return numberB - numberA;
-            }
-
-            /*
-             * Si no tienen número o tienen
-             * el mismo número, usamos
-             * displayOrder como desempate.
-             */
-
-            return (
-              b.displayOrder -
-              a.displayOrder
-            );
-          });
-
-      return seasonStages.map(
-        (stage) => {
-          /*
-           * ======================================================
-           * PARTIDOS DE LA JORNADA
-           * ======================================================
-           */
-
-          let stageMatches =
-            matches.filter(
-              (match) =>
-                match.seasonId ===
-                  selectedSeasonId &&
-                match.stageId ===
-                  stage.id
-            );
-
-          if (
-            selectedCompetitionId !== ""
-          ) {
-            stageMatches =
-              stageMatches.filter(
-                (match) =>
-                  match.competitionId ===
-                  selectedCompetitionId
-              );
-          }
-
-          const matchIds =
-            new Set(
-              stageMatches.map(
-                (match) => match.id
-              )
-            );
-
-          /*
-           * ======================================================
-           * PARTICIPACIONES DE LA JORNADA
-           * ======================================================
-           */
-
-          const stageParticipations =
-            participations.filter(
-              (participation) =>
-                matchIds.has(
-                  participation.matchId
-                )
-            );
-
-          /*
-           * ======================================================
-           * EQUIPOS CON PARTICIPACIONES
-           * ======================================================
-           */
-
-          const participationTeamIds =
-            new Set<number>();
-
-          stageParticipations.forEach(
-            (participation) => {
-              if (
-                participation.teamId !==
-                  null &&
-                participation.teamId !==
-                  undefined
-              ) {
-                participationTeamIds.add(
-                  participation.teamId
-                );
-              }
-            }
-          );
-
-          const participationIds = new Set(stageParticipations.map((item) => item.id));
-          const statsCount = playerMatchStats.filter((stat) => participationIds.has(stat.participationId)).length;
-
-          return {
-            stage,
-
-            matchCount:
-              stageMatches.length,
-
-            participationTeamCount:
-              participationTeamIds.size,
-
-            participationCount:
-              stageParticipations.length,
-
-            statsCount,
-          };
-        }
-      );
-    }, [
-      selectedSeasonId,
-      selectedCompetitionId,
-      stages,
-      matches,
-      participations,
-      playerMatchStats,
-    ]);
-
-  /*
-   * ============================================================
-   * PARTIDOS DE LA JORNADA SELECCIONADA
-   * ============================================================
-   */
-
- const matchProgress = useMemo<MatchProgress[]>(() => {
-    if (
-      selectedSeasonId === "" ||
-      selectedStageId === ""
-      ) {
-    return [];
+  const stageProgress = useMemo<StageProgress[]>(() => {
+    const byStage = new Map<number, ProgressMatch[]>();
+    for (const match of matches) {
+      if (selectedCompetitionId !== "" && match.competitionId !== selectedCompetitionId) continue;
+      const list = byStage.get(match.stageId) ?? [];
+      list.push(match); byStage.set(match.stageId, list);
     }
+    return availableStages.map((stage) => {
+      const list = byStage.get(stage.id) ?? []; const teamIds = new Set<number>();
+      let participationCount = 0, statsCount = 0;
+      for (const match of list) {
+        const detail = details[match.id]; if (!detail) continue;
+        detail.teams.forEach((id) => teamIds.add(id));
+        participationCount += detail.count; statsCount += detail.statsCount;
+      }
+      return { stage, matchCount: list.length, participationTeamCount: teamIds.size, participationCount, statsCount };
+    });
+  }, [availableStages, matches, details, selectedCompetitionId]);
 
-    return matches
-      .filter(
-        (match) =>
-          match.seasonId === selectedSeasonId &&
-          match.stageId === selectedStageId
-      )
-      .filter((match) =>
-        selectedCompetitionId === ""
-          ? true
-          : match.competitionId ===
-            selectedCompetitionId
-      )
-      .sort((a, b) =>
-        a.date.localeCompare(b.date)
-      )
-      .map((match) => {
-        const matchParticipations =
-          participations.filter(
-            (participation) =>
-              participation.matchId ===
-              match.id
-          );
-
-        const homeParticipationIds =
-          new Set(
-            matchParticipations
-              .filter(
-                (participation) =>
-                  participation.teamId ===
-                  match.homeTeamId
-              )
-              .map(
-                (participation) =>
-                  participation.id
-              )
-          );
-
-        const awayParticipationIds =
-          new Set(
-            matchParticipations
-              .filter(
-                (participation) =>
-                  participation.teamId ===
-                  match.awayTeamId
-              )
-              .map(
-                (participation) =>
-                  participation.id
-              )
-          );
-
-        const hasParticipationHome =
-          homeParticipationIds.size > 0;
-
-        const hasParticipationAway =
-          awayParticipationIds.size > 0;
-
-        const hasStatsHome =
-          playerMatchStats.some(
-            (stat) =>
-              homeParticipationIds.has(
-                stat.participationId
-              )
-          );
-
-        const hasStatsAway =
-          playerMatchStats.some(
-            (stat) =>
-              awayParticipationIds.has(
-                stat.participationId
-              )
-          );
-
-        return {
-          match,
-          homeTeamName:
-            teams.find(
-              (team) =>
-                team.id ===
-                match.homeTeamId
-            )?.name ??
-            `Equipo ${match.homeTeamId}`,
-
-          awayTeamName:
-            teams.find(
-              (team) =>
-                team.id ===
-                match.awayTeamId
-            )?.name ??
-            `Equipo ${match.awayTeamId}`,
-
-          hasParticipationHome,
-          hasParticipationAway,
-          hasStatsHome,
-          hasStatsAway,
-        };
+  const matchProgress = useMemo<MatchProgress[]>(() => {
+    if (selectedStageId === "") return [];
+    const teamNames = new Map(teams.map((team) => [team.id, team.name]));
+    return matches.filter((m) => m.stageId === selectedStageId && (selectedCompetitionId === "" || m.competitionId === selectedCompetitionId))
+      .sort((a, b) => a.date.localeCompare(b.date)).map((match) => {
+        const detail = details[match.id];
+        return { match, homeTeamName: teamNames.get(match.homeTeamId) ?? "Local",
+          awayTeamName: teamNames.get(match.awayTeamId) ?? "Visitante",
+          hasParticipationHome: detail?.teams.includes(match.homeTeamId) ?? false,
+          hasParticipationAway: detail?.teams.includes(match.awayTeamId) ?? false,
+          hasStatsHome: detail?.statsTeams.includes(match.homeTeamId) ?? false,
+          hasStatsAway: detail?.statsTeams.includes(match.awayTeamId) ?? false };
       });
-  }, [
-    matches,
-    teams,
-    participations,
-    playerMatchStats,
-    selectedSeasonId,
-    selectedStageId,
-    selectedCompetitionId,
-  ]);
+  }, [matches, teams, details, selectedStageId, selectedCompetitionId]);
 
   /*
    * ============================================================
@@ -885,15 +593,16 @@ export default function ProgresoPage() {
               value={
                 selectedCompetitionId
               }
-              onChange={(event) =>
+              onChange={(event) => {
+                setSelectedStageId("");
                 setSelectedCompetitionId(
                   event.target.value === ""
                     ? ""
                     : Number(
                         event.target.value
                       )
-                )
-              }
+                );
+              }}
               disabled={
                 selectedSeasonId === ""
               }
@@ -999,9 +708,10 @@ export default function ProgresoPage() {
           CARGANDO
           ====================================================== */}
 
+      {loadError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-red-800">{loadError}</p>}
       {activeTab === "competitions" ? (
         <HighlightlyCompetitions />
-      ) : loading ? (
+      ) : loading || overviewLoading ? (
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500 sm:p-8">
           Cargando progreso...
@@ -1143,6 +853,10 @@ export default function ProgresoPage() {
 
                           <td className="px-5 py-3 text-center">
 
+                            {item.team.type === "Club" && <button type="button" onClick={() => setCheckingTeam(item.team)}
+                              className="mr-2 rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+                              Comprobar plantilla
+                            </button>}
                             <button
                               type="button"
                               onClick={() =>
@@ -1190,11 +904,15 @@ export default function ProgresoPage() {
 
           )}
 
+          {checkingTeam && <TeamSquadCheck key={checkingTeam.id}
+            teamId={checkingTeam.id} teamName={checkingTeam.name} seasonId={selectedSeasonId}
+            onClose={() => setCheckingTeam(null)} onSaved={() => { void refreshCheckedSquad(); }} />}
+
           {/* ==================================================
               JORNADAS
               ================================================== */}
 
-          {activeTab === "stages" && (
+          {activeTab === "stages" && (detailsLoading ? <p role="status" className="p-4 text-slate-600">Cargando datos de jornadas…</p> : detailsError ? <p role="alert" className="p-4 text-red-700">{detailsError}</p> : (
             <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-200 px-4 py-4 sm:px-5">
                 <h2 className="text-lg font-bold text-slate-800">Progreso de jornadas</h2>
@@ -1264,7 +982,7 @@ export default function ProgresoPage() {
                 </div>
               )}
             </div>
-          )}
+          ))}
 
           {activeTab === "highlightly" && (
             <HighlightlyProgress

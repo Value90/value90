@@ -151,8 +151,14 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
   ]);
   if (linkedPlayersResult.error || rosterResult.error) throw new Error(linkedPlayersResult.error?.message ?? rosterResult.error?.message);
   const rosterRows = rosterResult.data ?? [];
+  const identityResult = externalPlayerIds.length
+    ? await supabase.from("external_player_identities").select("external_player_id,player_id,conflicted")
+      .eq("provider", "highlightly").in("external_player_id", externalPlayerIds)
+    : { data: [], error: null };
+  if (identityResult.error && identityResult.error.code !== "PGRST205") throw new Error(identityResult.error.message);
+  const identities = new Map((identityResult.data ?? []).map((row) => [Number(row.external_player_id), row]));
   const [linkedByIdResult, linkedRosterResult] = await Promise.all([
-    externalPlayerIds.length && localTeamIds.length
+    externalPlayerIds.length && localTeamIds.length && identityResult.error
       ? supabase.from("external_player_mappings").select("external_player_key,external_player_id,player_id,position_id,team_id,season_id,shirt_number,source_name").eq("provider", "highlightly").eq("season_id", seasonId).eq("status", "linked").in("team_id", localTeamIds).in("external_player_id", externalPlayerIds).limit(5000)
       : Promise.resolve({ data: [], error: null }),
     localTeamIds.length && rosterRows.length
@@ -161,7 +167,7 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
   ]);
   if (linkedByIdResult.error || linkedRosterResult.error) throw new Error(linkedByIdResult.error?.message ?? linkedRosterResult.error?.message);
   // Fetch only relevant players, avoiding the API's default row limit and a full table scan per match.
-  const playerIds = [...new Set([...rosterRows, ...(linkedPlayersResult.data ?? []), ...(linkedByIdResult.data ?? []), ...(linkedRosterResult.data ?? [])]
+  const playerIds = [...new Set([...rosterRows, ...(linkedPlayersResult.data ?? []), ...(linkedByIdResult.data ?? []), ...(linkedRosterResult.data ?? []), ...(identityResult.data ?? [])]
     .map((row) => Number(row.player_id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
   const players: Array<{ id: number; name: string; short_name: string | null; country_id: number | null; active: boolean }> = [];
   for (let offset = 0; offset < playerIds.length; offset += 100) {
@@ -190,9 +196,14 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
           && Number(row.shirt_number) === Number(player.number)
           && row.player_id != null
           && nameMatchesAbbreviation(player.name, String(playersById.get(Number(row.player_id))?.name ?? row.source_name), String(playersById.get(Number(row.player_id))?.short_name ?? "")));
-      const linkedPlayer = knownMapping?.player_id
+      const identity = player.id ? identities.get(Number(player.id)) : undefined;
+      const mappedPlayer = knownMapping?.player_id
         ? playersById.get(Number(knownMapping.player_id)) ?? null
         : null;
+      const identityPlayer = identity?.player_id ? playersById.get(Number(identity.player_id)) ?? null : null;
+      const linkedPlayer = identity?.conflicted ? null : identityPlayer
+        ? (nameMatchesAbbreviation(player.name, identityPlayer.name, identityPlayer.short_name ?? "") ? identityPlayer : null)
+        : mappedPlayer && nameMatchesAbbreviation(player.name, mappedPlayer.name, mappedPlayer.short_name ?? "") ? mappedPlayer : null;
       const rosterCandidates = rosterRows.filter((row) => Number(row.team_id) === teamId
         && Number(row.season_id) === seasonId && Number(row.shirt_number) === Number(player.number)
         && players.some((item) => Number(item.id) === Number(row.player_id)
@@ -201,7 +212,7 @@ async function syncLineup(supabase: ReturnType<typeof createAdminSupabaseClient>
       const strictPlayer = strictCandidateIds.length === 1
         ? players.find((item) => Number(item.id) === strictCandidateIds[0]) ?? null
         : null;
-      const localPlayer = linkedPlayer ?? strictPlayer;
+      const localPlayer = identity?.conflicted || (identityPlayer && !linkedPlayer) ? null : linkedPlayer ?? strictPlayer;
       const rosterPositionId = rosterCandidates.find((row) => Number(row.player_id) === Number(localPlayer?.id))?.position_id
         ?? knownMapping?.position_id;
       const position = positions.find((item) => positionMatches(player.position, item.name, item.short_name ?? ""))

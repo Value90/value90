@@ -41,6 +41,10 @@ const PositionsPage = dynamic(
   () => import("@/components/positions/PositionsPage"),
   { loading: AdminPageLoading },
 );
+const PlayerIncidentsPanel = dynamic(
+  () => import("@/components/matches/HighlightlyImportPanel"),
+  { loading: AdminPageLoading },
+);
 const MatchesPage = dynamic(
   () => import("@/components/matches/MatchesPage"),
   { loading: AdminPageLoading },
@@ -94,6 +98,9 @@ export default function AdminContent({
 
     case "matches":
       return <MatchesPage />;
+
+    case "player-incidents":
+      return <div className="p-3 sm:p-6"><PlayerIncidentsPanel mode="incidents" /></div>;
 
     case "participations":
       return <ParticipationsPage />;

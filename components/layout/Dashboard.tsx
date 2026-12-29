@@ -20,15 +20,6 @@ import {
 import StatCard from "@/components/dashboard/StatCard";
 
 export default function Dashboard() {
-  const [notifications, setNotifications] = useState<Array<{ id: number; title: string; message: string; target_page: string; match_id: number | null; competition_id: number | null; created_at: string }>>([]);
-  const [notificationsError, setNotificationsError] = useState("");
-  useEffect(() => {
-    fetch("/api/admin/notifications", { cache: "no-store" }).then(async (response) => {
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "No se pudieron cargar las incidencias.");
-      setNotifications(payload.notifications ?? []);
-    }).catch((error) => setNotificationsError(error instanceof Error ? error.message : "No se pudieron cargar las incidencias."));
-  }, []);
   /*
    * ============================================================
    * ESTADO
@@ -42,9 +33,6 @@ export default function Dashboard() {
 
   const [competitionCount, setCompetitionCount] =
     useState(0);
-
-  const [dashboardCompetitions, setDashboardCompetitions] =
-    useState<Awaited<ReturnType<typeof getCompetitions>>>([]);
 
   const [
     competitionsLoading,
@@ -65,9 +53,6 @@ export default function Dashboard() {
 
   const [stageCount, setStageCount] =
     useState(0);
-
-  const [dashboardStages, setDashboardStages] =
-    useState<Awaited<ReturnType<typeof getStages>>>([]);
 
   const [stagesLoading, setStagesLoading] =
     useState(true);
@@ -170,7 +155,6 @@ export default function Dashboard() {
         setCompetitionCount(
           competitions.length
         );
-        setDashboardCompetitions(competitions);
       } catch (error) {
         console.error(
           "Error obteniendo competiciones para el dashboard:",
@@ -258,7 +242,6 @@ export default function Dashboard() {
         const stages = await getStages();
 
         setStageCount(stages.length);
-        setDashboardStages(stages);
       } catch (error) {
         console.error(
           "Error obteniendo jornadas / fases para el dashboard:",
@@ -468,34 +451,6 @@ export default function Dashboard() {
     (match) => !matchIdsWithRatings.has(match.id)
   ).length;
 
-  const oldestPendingStage = [...dashboardStages]
-    .filter((stage) => {
-      const stageMatches = dashboardMatches.filter(
-        (match) => match.stageId === stage.id
-      );
-
-      return (
-        stageMatches.length > 0 &&
-        stageMatches.every((match) => !matchIdsWithRatings.has(match.id))
-      );
-    })
-    .sort((a, b) => {
-      const getNumber = (name: string) =>
-        Number(name.match(/\d+/)?.[0] ?? Number.MAX_SAFE_INTEGER);
-
-      return getNumber(a.name) - getNumber(b.name);
-    })[0];
-
-  const oldestPendingCompetition = oldestPendingStage
-    ? dashboardCompetitions.find((competition) => {
-        const stageMatch = dashboardMatches.find(
-          (match) => match.stageId === oldestPendingStage.id
-        );
-
-        return competition.id === stageMatch?.competitionId;
-      })
-    : undefined;
-
   /*
    * ============================================================
    * RENDER
@@ -521,10 +476,6 @@ export default function Dashboard() {
 
       </div>
 
-      <section className="mb-8 rounded-xl border border-amber-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-800">Notificaciones</h2><p className="mt-1 text-sm text-slate-500">Incidencias de los últimos 7 días</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-900">{notifications.length}</span></div>
-        {notificationsError ? <p role="alert" className="mt-4 text-sm text-red-700">{notificationsError}</p> : notifications.length ? <ul className="mt-4 divide-y divide-slate-100">{notifications.map((item) => <li key={item.id}><button type="button" onClick={() => { if (item.match_id) sessionStorage.setItem("value90-notification-match", String(item.match_id)); window.dispatchEvent(new CustomEvent("navigate-page", { detail: { page: item.target_page || "progreso" } })); if ((item.target_page || "progreso") === "progreso") window.setTimeout(() => window.dispatchEvent(new CustomEvent("navigate-progress-tab", { detail: { competitionId: item.competition_id } })), 100); }} className="w-full rounded-lg px-2 py-3 text-left hover:bg-amber-50"><span className="block font-semibold text-slate-800">{item.title}</span><span className="mt-1 block text-sm text-slate-600">{item.message}</span><time className="mt-1 block text-xs text-slate-400">{new Intl.DateTimeFormat("es-ES", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.created_at))}</time></button></li>)}</ul> : <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">No hay incidencias registradas esta semana.</p>}
-      </section>
 
       {/* ======================================================
           1. MOTOR V90
@@ -544,7 +495,7 @@ export default function Dashboard() {
 
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
 
           <StatCard
             title="V90 medio jugadores"
@@ -586,17 +537,7 @@ export default function Dashboard() {
             }
           />
 
-          <StatCard
-            title="Jornada pendiente"
-            compactValue
-            value={
-              v90Loading || matchesLoading || matchRatingsLoading || stagesLoading
-                ? "..."
-                : oldestPendingStage
-                  ? `${oldestPendingStage.name.replace(/jornada/gi, "J").replace(/\s+/g, "")}${oldestPendingCompetition ? ` ${oldestPendingCompetition.name}` : ""}`
-                  : "—"
-            }
-          />
+
 
         </div>
 
