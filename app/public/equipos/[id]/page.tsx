@@ -51,7 +51,7 @@ export default async function TeamPage({ params, searchParams }: {
       </nav>}
     </article>;
   }
-  return <div className="min-h-screen bg-slate-50 text-slate-900"><PublicHeader /><main className="mx-auto max-w-[1440px] space-y-6 px-4 py-5 sm:px-7 lg:px-10">
+  return <div className="min-h-screen bg-slate-50 text-slate-900"><PublicHeader showAds={profile.roster.length >= 5 && profile.recentCount >= 1} /><main className="mx-auto max-w-[1440px] space-y-6 px-4 py-5 sm:px-7 lg:px-10">
     <Link href="/public/equipos" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700">← Equipos / Ficha</Link>
     <header className="relative overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-[#082d36] via-[#0b2932] to-[#123e36] text-white shadow-[0_20px_60px_-34px_rgba(4,35,39,0.65)]">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-40 h-[28rem] w-[28rem] rounded-full border border-white/[0.07]" />

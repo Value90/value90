@@ -77,7 +77,7 @@ export default function PublicRankings({ initialFilters, initialResult }: { init
   }
   const sortArrow = (field: "score" | "marketValue") => sortBy === field ? (sortDirection === "desc" ? " ↓" : " ↑") : "";
 
-  return <div className="min-h-screen bg-slate-50 text-slate-900"><PublicHeader /><main>
+  return <div className="min-h-screen bg-slate-50 text-slate-900"><PublicHeader showAds={Boolean(result && result.items.length >= 10 && !loading)} /><main>
     <PublicPageHeader eyebrow="Clasificación" title="Rankings V90" description="Consulta el rendimiento y valor de mercado con filtros a tu medida.">
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
           <label className="col-span-2 min-w-0 lg:col-span-1"><span className="mb-1 block text-[11px] font-bold text-slate-600">Buscar jugador</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nombre del jugador" className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" /></label>

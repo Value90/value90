@@ -21,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/public/equipos", "weekly", 0.7],
     ["/public/partidos", "daily", 0.8],
     ["/public/rankings", "daily", 0.9],
+    ["/public/metodologia", "monthly", 0.6],
+    ["/public/contacto", "yearly", 0.3],
     ["/public/aviso-legal", "yearly", 0.2],
     ["/public/privacidad", "yearly", 0.2],
     ["/public/cookies", "yearly", 0.2],

@@ -56,7 +56,7 @@ export default async function PublicPlayerProfilePage({ params }: { params: Prom
     .sort((a, b) => b.periodStart.localeCompare(a.periodStart))
     .slice(0, 3);
 
-  return <div className="min-h-screen bg-[#f3f6f7] text-slate-950"><PublicHeader /><main>
+  return <div className="min-h-screen bg-[#f3f6f7] text-slate-950"><PublicHeader showAds={profile.seasons.some((season) => season.matches >= 5)} /><main>
     <div className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-7 lg:px-10">
       <Link href="/public/jugadores" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"><span aria-hidden="true">←</span> Jugadores <span className="text-slate-300">/</span> <span className="text-slate-800">Ficha</span></Link>
 

@@ -17,14 +17,14 @@ const navigation = [
   { label: "Contacto", href: "/public/contacto" },
 ];
 
-export default function PublicHeader() {
+export default function PublicHeader({ showAds = false }: { showAds?: boolean }) {
   const publisherId = normalizeAdSensePublisherId(process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID ?? "pub-6147383489510665");
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <>
-    {publisherId && <Script
+    {showAds && publisherId && <Script
       id="google-adsense"
       async
       strategy="afterInteractive"
@@ -79,7 +79,7 @@ export default function PublicHeader() {
         </nav>
       )}
     </header>
-    <PublicAdSense />
+    {showAds && <PublicAdSense />}
     </>
   );
 }
