@@ -10,7 +10,7 @@ export default async function PublicRankingsPage() {
   let initialFilters;
   let initialResult;
   try {
-    const params = new URLSearchParams("page=1&limit=20&minMatches=1");
+    const params = new URLSearchParams("page=1&limit=20&minMatches=5");
     [initialFilters, initialResult] = await Promise.all([
       getPublicFilters(),
       getPublicRankings(params),

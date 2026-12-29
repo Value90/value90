@@ -23,7 +23,7 @@ export default function PublicRankings({ initialFilters, initialResult }: { init
   const [seasonId, setSeasonId] = useState(() => String(initialFilters?.seasons.find((season) => season.active)?.id ?? ""));
   const [teamId, setTeamId] = useState("");
   const [positionId, setPositionId] = useState("");
-  const [minMatches, setMinMatches] = useState("1");
+  const [minMatches, setMinMatches] = useState("5");
   const [sortBy, setSortBy] = useState<"score" | "marketValue">("score");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
@@ -51,7 +51,7 @@ export default function PublicRankings({ initialFilters, initialResult }: { init
   if (teamId) params.set("teamId", teamId);
   if (positionId) params.set("positionId", positionId);
   const requestKey = params.toString();
-  const lastRequestKey = useRef(initialResult ? new URLSearchParams({ section: "rankings", page: "1", limit: "20", minMatches: "1", sortBy: "score", sortDirection: "desc", ...(seasonId ? { seasonId } : {}) }).toString() : "");
+  const lastRequestKey = useRef(initialResult ? new URLSearchParams({ section: "rankings", page: "1", limit: "20", minMatches: "5", sortBy: "score", sortDirection: "desc", ...(seasonId ? { seasonId } : {}) }).toString() : "");
 
   useEffect(() => {
     if (requestKey === lastRequestKey.current) return;
@@ -85,11 +85,11 @@ export default function PublicRankings({ initialFilters, initialResult }: { init
           <SelectFilter label="Tipo de ranking / temporada" value={seasonId === "all" ? "" : seasonId} onChange={(value) => setFilter(setSeasonId, value || "all")} allLabel="Trayectoria completa" options={(filters?.seasons ?? []).map((season) => ({ id: season.id, name: season.name }))} />
           <SelectFilter label="Equipo" value={teamId} onChange={(value) => setFilter(setTeamId, value)} options={filters?.teams ?? []} />
           <SelectFilter label="Posición" value={positionId} onChange={(value) => setFilter(setPositionId, value)} options={(filters?.positions ?? []).map((position) => ({ id: position.id, name: position.name }))} />
-          <label className="min-w-0"><span className="mb-1 block text-[11px] font-bold text-slate-600">Mínimo de partidos</span><input type="number" inputMode="numeric" min="1" max="1000" value={minMatches} onChange={(event) => setFilter(setMinMatches, event.target.value || "1")} className="h-10 w-full rounded-lg border border-slate-200 px-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" /></label>
+          <label className="min-w-0"><span className="mb-1 block text-[11px] font-bold text-slate-600">Mínimo de partidos valorados</span><input type="number" inputMode="numeric" min="5" max="1000" value={minMatches} onChange={(event) => setFilter(setMinMatches, String(Math.max(5, Math.min(1000, Number(event.target.value) || 5))))} className="h-10 w-full rounded-lg border border-slate-200 px-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" /></label>
       </div>
     </PublicPageHeader>
     <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-8 sm:py-6 lg:px-10">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>{loading ? "Actualizando clasificación…" : `${(result?.total ?? 0).toLocaleString("es-ES")} jugadores`}</span><span>Media ponderada de los hechos V90 activos calculados.</span></div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>{loading ? "Actualizando clasificación…" : `${(result?.total ?? 0).toLocaleString("es-ES")} jugadores`}</span><span>Media V90 ponderada. Se requieren 5 partidos valorados y participar en al menos el 60 % de los partidos de un equipo en la temporada.</span></div>
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3 sm:hidden">
           <span className="mr-1 text-xs font-bold text-slate-500">Ordenar:</span>

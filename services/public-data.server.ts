@@ -323,7 +323,7 @@ async function getRankingMatchScope(competitionId: number | null, seasonId: numb
 async function getRankingParticipations(competitionId: number | null, seasonId: number | null) {
   return cached(`ranking-participations:${competitionId ?? "all"}:${seasonId ?? "all"}`, () =>
     readAll<Row>((from, to) => {
-      let query = supabase.from("participations").select("id,player_id,match_id,team_id,match:matches!inner(season_id,competition_id)").order("id");
+      let query = supabase.from("participations").select("id,player_id,match_id,team_id,minutes_played,is_starting_xi,match:matches!inner(season_id,competition_id)").order("id");
       if (competitionId) query = query.eq("match.competition_id", competitionId);
       if (seasonId) query = query.eq("match.season_id", seasonId);
       return query.range(from, to);
@@ -340,8 +340,8 @@ export async function getPublicRankings(params: URLSearchParams) {
   const requestedSeason = params.get("seasonId");
   const seasonId = requestedSeason === "all" ? null : positiveId(requestedSeason) ?? await getActiveSeasonId();
   const positionId = positiveId(params.get("positionId"));
-  const requestedMinimum = Math.floor(Number(params.get("minMatches")) || 1);
-  const minMatches = Math.max(1, Math.min(1000, requestedMinimum));
+  const requestedMinimum = Math.floor(Number(params.get("minMatches")) || 5);
+  const minMatches = Math.max(5, Math.min(1000, requestedMinimum));
   const sortBy = params.get("sortBy") === "marketValue" ? "marketValue" : "score";
   const sortDirection = params.get("sortDirection") === "asc" ? "asc" : "desc";
 
@@ -352,8 +352,8 @@ export async function getPublicRankings(params: URLSearchParams) {
   const [base, matchScope, eligibilityMatchScope, participationRows, positionPlayerIds, marketValueRows] = await Promise.all([
     getRankingBase(),
     matchScopePromise,
-    !teamId && competitionId ? getRankingMatchScope(null, seasonId) : matchScopePromise,
-    teamId ? Promise.resolve([] as Row[]) : getRankingParticipations(null, seasonId),
+    competitionId ? getRankingMatchScope(null, seasonId) : matchScopePromise,
+    getRankingParticipations(null, seasonId),
     positionId
       ? cached(`ranking-position:${positionId}:${teamId ?? "all"}:${seasonId ?? "all"}`, () =>
           readAll<Row>((from, to) => {
@@ -388,7 +388,7 @@ export async function getPublicRankings(params: URLSearchParams) {
   const playedStatuses = new Set(["jugado", "played", "finished", "finalizado", "finalizada", "completed", "terminado", "terminada"]);
   const teamSeasonKey = (team: number, season: number) => `${season}:${team}`;
 
-  if (!teamId) {
+  {
     for (const match of eligibilityMatchScope) {
       if (!playedStatuses.has(String(match.status ?? "").trim().toLocaleLowerCase("es"))) continue;
       const season = Number(match.season_id);
@@ -399,6 +399,7 @@ export async function getPublicRankings(params: URLSearchParams) {
     }
 
     for (const participation of participationRows) {
+      if (Number(participation.minutes_played) <= 0 && !participation.is_starting_xi) continue;
       const matchId = Number(participation.match_id);
       const match = eligibilityMatchesById.get(matchId);
       if (!match || !playedStatuses.has(String(match.status ?? "").trim().toLocaleLowerCase("es"))) continue;
@@ -413,12 +414,16 @@ export async function getPublicRankings(params: URLSearchParams) {
     }
   }
 
+  const countedFacts = new Set<string>();
   for (const fact of base.facts) {
     if (teamId && fact.teamId !== teamId) continue;
     const match = matchesById.get(fact.matchId);
     if (!match || !playedStatuses.has(String(match.status ?? "").trim().toLocaleLowerCase("es"))) continue;
     if (String(match.date ?? "") < "2025-07-01") continue;
     if (positionPlayerIds && !positionPlayerIds.has(fact.playerId)) continue;
+    const factKey = `${fact.playerId}:${fact.matchId}`;
+    if (countedFacts.has(factKey)) continue;
+    countedFacts.add(factKey);
 
     const aggregate = aggregates.get(fact.playerId) ?? {
       contribution: 0,
@@ -452,9 +457,9 @@ export async function getPublicRankings(params: URLSearchParams) {
         const [season, team] = key.split(":").map(Number);
         if (teamId && team !== teamId) return false;
         const teamMatchCount = teamMatches.get(teamSeasonKey(team, season)) ?? 0;
-        return teamMatchCount > 0 && playedMatches.size / teamMatchCount >= 0.85;
+        return teamMatchCount >= 5 && playedMatches.size / teamMatchCount >= 0.60;
       });
-      return (teamId != null || meetsTeamThreshold) && item.score > 0;
+      return meetsTeamThreshold && item.matches >= 5 && item.score > 0;
     });
     },
   );

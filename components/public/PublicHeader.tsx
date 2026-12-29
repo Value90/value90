@@ -14,6 +14,7 @@ const navigation = [
   { label: "Equipos", href: "/public/equipos" },
   { label: "Partidos", href: "/public/partidos" },
   { label: "Rankings", href: "/public/rankings" },
+  { label: "Contacto", href: "/public/contacto" },
 ];
 
 export default function PublicHeader() {
