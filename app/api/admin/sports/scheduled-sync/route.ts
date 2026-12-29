@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { POST as syncMatchPost } from "@/app/api/admin/sports/sync/route";
 import { recalculateV90Forward } from "@/lib/recalculate-v90-forward.server";
+import { retryIncompleteV90 } from "@/lib/retry-v90.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,17 @@ export async function GET(request: NextRequest) {
 
   try {
     const supabase = createAdminSupabaseClient();
+    // Retry independently of the provider's final-sync flag. A missing migration
+    // must not stop match imports.
+    let v90Retries: Awaited<ReturnType<typeof retryIncompleteV90>> = [];
+    let v90RetryError: string | null = null;
+    if ((request.nextUrl.searchParams.get("scope") ?? "all") === "all") {
+      try { v90Retries = await retryIncompleteV90(supabase); }
+      catch (error) {
+        v90RetryError = error instanceof Error ? error.message : "Falló el reintento V90.";
+        console.error("Error en los reintentos V90:", v90RetryError);
+      }
+    }
     const scope = request.nextUrl.searchParams.get("scope") ?? "all";
     const now = new Date();
     const { data: configuredCompetitions, error: configuredError } = await supabase
@@ -97,7 +109,7 @@ export async function GET(request: NextRequest) {
     const v90 = successfulMatchIds.length
       ? await recalculateV90Forward(supabase, Math.min(...successfulMatchIds))
       : null;
-    return NextResponse.json({ ok: true, due: dueMappings?.length ?? 0, processed: results.length, callsUsed, callsRemaining, callsLimit, synced: successfulMatchIds.length, v90, results });
+    return NextResponse.json({ ok: true, due: dueMappings?.length ?? 0, processed: results.length, callsUsed, callsRemaining, callsLimit, synced: successfulMatchIds.length, v90, v90Retries, v90RetryError, results });
   } catch (error) {
     console.error("Error en el cron de sincronización Highlightly:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Falló la sincronización automática." }, { status: 500 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { highlightlyStatColumns, mapHighlightlyPlayerStats } from "@/lib/highlightly-player-stats";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -485,27 +486,23 @@ async function syncHighlightlyResult(
     if (savedParticipationIds.error) throw new Error(savedParticipationIds.error.message);
     const participationIdByPlayer = new Map((savedParticipationIds.data ?? [])
       .map((row) => [Number(row.player_id), Number(row.id)]));
+    const participationIds = [...participationIdByPlayer.values()];
+    const existingStats = participationIds.length ? await supabase.from("player_match_stats")
+      .select("*").in("participation_id", participationIds) : { data: [], error: null };
+    if (existingStats.error) throw new Error(existingStats.error.message);
+    const existingByParticipation = new Map((existingStats.data ?? []).map((row) => [Number(row.participation_id), row]));
     const playerStatsRows = [...statsByPlayerId.entries()].flatMap(([playerId, stats]) => {
       const participationId = participationIdByPlayer.get(playerId);
       if (!participationId) return [];
-      const count = (value: number | undefined) => Number.isFinite(Number(value)) ? Math.max(0, Math.trunc(Number(value))) : 0;
+      const imported = mapHighlightlyPlayerStats(stats);
+      if (!Object.keys(imported).length) return [];
+      const existing = existingByParticipation.get(participationId);
+      const preserved = Object.fromEntries(Object.values(highlightlyStatColumns)
+        .map((column) => [column, existing?.[column] ?? 0]));
       return [{
         participation_id: participationId,
-        goals: count(stats.goalsScored),
-        shots: count(stats.shotsTotal),
-        shots_on_target: count(stats.shotsOnTarget),
-        dribbles: count(stats.dribblesTotal),
-        dribbles_completed: count(stats.dribblesSuccessful),
-        assists: count(stats.assists),
-        duels: count(stats.duelsTotal),
-        duels_won: count(stats.duelsWon),
-        recoveries: count(stats.interceptionsTotal),
-        saves: count(stats.goalsSaved),
-        tackles: count(stats.tacklesTotal),
-        passes: count(stats.passesTotal),
-        passes_completed: count(stats.passesSuccessful),
-        yellow_cards: count(stats.cardsYellow),
-        red_cards: count(stats.cardsRed),
+        ...preserved,
+        ...imported,
       }];
     });
     if (playerStatsRows.length) {
