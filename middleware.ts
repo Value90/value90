@@ -13,6 +13,7 @@ export async function middleware(request: NextRequest) {
     "/api/admin/sports/scheduled-sync",
     "/api/admin/sports/pending-players",
     "/api/admin/own-ratings/recalculate-round",
+    "/api/admin/own-ratings/retry",
   ]);
   const cronSecret = process.env.CRON_SECRET;
   const isAuthorizedCronRoute = Boolean(
