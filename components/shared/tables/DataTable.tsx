@@ -54,6 +54,7 @@ interface DataTableProps<TData> {
    */
 
   toolbarActions?: ReactNode;
+  toolbarAdjacent?: boolean;
 }
 
 /*
@@ -88,6 +89,7 @@ export default function DataTable<TData>({
   showSearch = true,
   initialSorting = [],
   toolbarActions,
+  toolbarAdjacent = false,
 }: DataTableProps<TData>) {
   /*
    * ============================================================
@@ -321,7 +323,7 @@ export default function DataTable<TData>({
       {(showSearch ||
         toolbarActions) && (
 
-        <div className="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className={`flex w-full flex-col gap-3 md:flex-row md:items-center ${toolbarAdjacent ? "md:justify-start" : "md:justify-between"}`}>
 
           {/* ==================================================
               BUSCADOR

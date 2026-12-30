@@ -23,26 +23,14 @@ type NewTeam = Omit<
  */
 
 async function fetchTeams(): Promise<Team[]> {
-  const { data, error } = await supabase
-    .from("teams")
-    .select("*")
-    .order("display_order", {
-      ascending: true,
-    })
-    .order("name", {
-      ascending: true,
-    });
-
-  if (error) {
-    console.error(
-      "Error obteniendo equipos:",
-      JSON.stringify(error, null, 2)
-    );
-
-    throw error;
-  }
-
-  return (data ?? []).map((team) => ({
+  const teams: Team[] = [];
+  // Supabase limits each response. The name and id give stable pagination.
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("teams").select("*")
+      .order("name", { ascending: true }).order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    teams.push(...(data ?? []).map((team) => ({
     id: team.id,
 
     name: team.name,
@@ -70,7 +58,9 @@ async function fetchTeams(): Promise<Team[]> {
 
     competitionId:
       team.competition_id ?? null,
-  }));
+    })));
+    if ((data ?? []).length < 1000) return teams;
+  }
 }
 
 /*

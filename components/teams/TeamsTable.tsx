@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import DataTable from "@/components/shared/tables/DataTable";
 
@@ -15,6 +15,8 @@ import {
 } from "@/services/country.service";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { getCompetitions, type Competition } from "@/services/competition.service";
+import { getTeamCompetitions, type TeamCompetition } from "@/services/team-competition.service";
 
 interface TeamsTableProps {
   onEdit: (team: Team) => void;
@@ -27,6 +29,9 @@ export default function TeamsTable({
 }: TeamsTableProps) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
+  const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [relations, setRelations] = useState<TeamCompetition[]>([]);
+  const [competitionFilter, setCompetitionFilter] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -43,14 +48,18 @@ export default function TeamsTable({
         setLoading(true);
         setError("");
 
-        const [teamsData, countriesData] =
+        const [teamsData, countriesData, competitionData, relationData] =
           await Promise.all([
             getTeams(),
             getCountries(),
+            getCompetitions(),
+            getTeamCompetitions(),
           ]);
 
         setTeams(teamsData);
         setCountries(countriesData);
+        setCompetitions(competitionData);
+        setRelations(relationData);
       } catch (error) {
         console.error(
           "Error cargando equipos y países:",
@@ -88,10 +97,25 @@ export default function TeamsTable({
    * ============================================================
    */
 
-  const sortedTeams = [...teams].sort((a, b) =>
-    a.displayOrder - b.displayOrder ||
-    a.name.localeCompare(b.name, "es", { sensitivity: "base" })
-  );
+  const teamsByCompetition = useMemo(() => {
+    const byCompetition = new Map<number, Set<number>>();
+    const add = (competitionId: number, teamId: number) => {
+      if (!byCompetition.has(competitionId)) byCompetition.set(competitionId, new Set());
+      byCompetition.get(competitionId)!.add(teamId);
+    };
+    for (const team of teams) if (team.competitionId != null) add(team.competitionId, team.id);
+    // Include recorded participation across seasons, including historical clubs.
+    for (const relation of relations) add(relation.competitionId, relation.teamId);
+    return byCompetition;
+  }, [teams, relations]);
+  const sortedTeams = useMemo(() => teams
+    .filter((team) => !competitionFilter || teamsByCompetition.get(Number(competitionFilter))?.has(team.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base", numeric: true }) || a.id - b.id),
+  [teams, competitionFilter, teamsByCompetition]);
+  const filterOptions = useMemo(() => competitions
+    .filter((competition) => teamsByCompetition.has(competition.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" })),
+  [competitions, teamsByCompetition]);
 
   /*
    * ============================================================
@@ -214,6 +238,15 @@ export default function TeamsTable({
       <DataTable
         data={sortedTeams}
         columns={columns}
+        toolbarAdjacent
+        toolbarActions={<label className="flex w-full items-center gap-2 text-sm text-slate-700">
+          <span className="whitespace-nowrap">Competición</span>
+          <select value={competitionFilter} onChange={(event) => setCompetitionFilter(event.target.value)}
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 md:min-w-56">
+            <option value="">Todas las competiciones</option>
+            {filterOptions.map((competition) => <option key={competition.id} value={competition.id}>{competition.name}</option>)}
+          </select>
+        </label>}
       />
     </div>
   );

@@ -44,27 +44,14 @@ function mapTeamCompetition(
 async function fetchTeamCompetitions(): Promise<
   TeamCompetition[]
 > {
-  const { data, error } = await supabase
-    .from("hist_team_competitions")
-    .select("*")
-    .order("id", {
-      ascending: true,
-    });
-
-  if (error) {
-    console.error(
-      "Error obteniendo relaciones equipo-competición:",
-      error
-    );
-
-    throw new Error(
-      "No se pudieron obtener las relaciones equipo-competición."
-    );
+  const relations: TeamCompetition[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("hist_team_competitions")
+      .select("*").order("id", { ascending: true }).range(from, from + 999);
+    if (error) throw new Error("No se pudieron obtener las relaciones equipo-competición.");
+    relations.push(...(data ?? []).map(mapTeamCompetition));
+    if ((data ?? []).length < 1000) return relations;
   }
-
-  return (data ?? []).map(
-    mapTeamCompetition
-  );
 }
 
 /*
