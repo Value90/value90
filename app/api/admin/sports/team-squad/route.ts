@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import {
-  getFootballSquad, getFootballPlayerProfile, searchFootballTeams,
-  type FootballSquadPlayer,
-} from "@/lib/api-football-teams.server";
+  getProviderSquad, getSquadProfile, searchSquadTeams, verifySquadTeam,
+  type SquadPlayer, type SquadProvider,
+} from "@/lib/team-squad-providers.server";
 
 export const dynamic = "force-dynamic";
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -41,24 +41,20 @@ async function countryMatcher(db: Db) {
 async function findCountry(db: Db, nationality: string | null) {
   return nationality ? (await countryMatcher(db))(nationality) : null;
 }
-const profileCache = new Map<number, { expires: number; profile: Awaited<ReturnType<typeof getFootballPlayerProfile>> }>();
-async function cachedProfile(playerId: number) {
-  const cached = profileCache.get(playerId);
-  if (cached && cached.expires > Date.now()) return cached.profile;
-  const profile = await getFootballPlayerProfile(playerId);
-  if (profileCache.size > 2000) profileCache.clear();
-  profileCache.set(playerId, { expires: Date.now() + 86_400_000, profile });
-  return profile;
+const squadCache = new Map<string, { expires: number; players: SquadPlayer[] }>();
+const clubCache = new Map<string, number>();
+function providerFrom(value: unknown): SquadProvider {
+  if (value == null || value === "api-football") return "api-football";
+  if (value === "highlightly") return value;
+  throw new Error("Proveedor no válido.");
 }
-// A short cache avoids spending a provider request for every confirmed player.
-const squadCache = new Map<number, { expires: number; players: FootballSquadPlayer[] }>();
-const clubCache = new Map<number, number>();
-async function currentSquad(teamId: number) {
-  const cached = squadCache.get(teamId);
+async function currentSquad(db: Db, provider: SquadProvider, teamId: number, externalId: number, seasonId: number) {
+  const key = `${provider}:${teamId}:${externalId}:${seasonId}`;
+  const cached = squadCache.get(key);
   if (cached && cached.expires > Date.now()) return cached.players;
-  const players = await getFootballSquad(teamId);
+  const players = await getProviderSquad(db, provider, teamId, externalId, seasonId);
   if (squadCache.size > 100) squadCache.clear();
-  squadCache.set(teamId, { expires: Date.now() + 60_000, players });
+  if (players.length) squadCache.set(key, { expires: Date.now() + 300_000, players });
   return players;
 }
 function score(source: string, player: Player) {
@@ -83,11 +79,11 @@ async function allPlayers(db: Db) {
     if ((data ?? []).length < 1000) return rows;
   }
 }
-async function context(db: Db, teamId: number, seasonId: number) {
+async function context(db: Db, teamId: number, seasonId: number, provider: SquadProvider) {
   const [team, season, mapping] = await Promise.all([
     db.from("teams").select("id,name,type").eq("id", teamId).maybeSingle(),
     db.from("seasons").select("id,start_date").eq("id", seasonId).maybeSingle(),
-    db.from("external_team_mappings").select("external_team_id").eq("provider", "api-football").eq("team_id", teamId).maybeSingle(),
+    db.from("external_team_mappings").select("external_team_id").eq("provider", provider).eq("team_id", teamId).maybeSingle(),
   ]);
   if (team.error || season.error || mapping.error) throw new Error(team.error?.message ?? season.error?.message ?? mapping.error?.message);
   if (!team.data || !season.data?.start_date) throw new Error("Equipo o temporada inexistente.");
@@ -99,18 +95,19 @@ async function context(db: Db, teamId: number, seasonId: number) {
   if (team.data.type !== "Club") throw new Error("Esta función está disponible para clubes.");
   return { team: team.data, mapped: id(mapping.data?.external_team_id), year: Number(String(season.data.start_date).slice(0, 4)) };
 }
-async function validateTeam(db: Db, teamId: number, externalId: number, mapped: number | null) {
+async function validateTeam(db: Db, provider: SquadProvider, teamId: number, externalId: number, mapped: number | null) {
   if (mapped && mapped !== externalId) throw new Error("El club ya está vinculado a otro equipo del proveedor.");
-  const [other, teams] = await Promise.all([
-    db.from("external_team_mappings").select("team_id").eq("provider", "api-football").eq("external_team_id", externalId).maybeSingle(),
-    (clubCache.get(externalId) ?? 0) > Date.now() ? Promise.resolve(null) : searchFootballTeams({ id: externalId }),
+  const key = `${provider}:${externalId}`;
+  const [other, valid] = await Promise.all([
+    db.from("external_team_mappings").select("team_id").eq("provider", provider).eq("external_team_id", externalId).maybeSingle(),
+    (clubCache.get(key) ?? 0) > Date.now() ? Promise.resolve(true) : verifySquadTeam(provider, externalId),
   ]);
   if (other.error) throw new Error(other.error.message);
   if (other.data && Number(other.data.team_id) !== teamId) throw new Error("Este equipo del proveedor ya está vinculado a otro club.");
-  if (teams && !teams.some((t) => t.id === externalId && !t.national)) throw new Error("El proveedor no reconoce este club.");
-  if (teams) {
+  if (!valid) throw new Error("El proveedor no reconoce este club.");
+  if (valid) {
     if (clubCache.size > 100) clubCache.clear();
-    clubCache.set(externalId, Date.now() + 300_000);
+    clubCache.set(key, Date.now() + 300_000);
   }
 }
 async function auth() {
@@ -124,11 +121,13 @@ function failure(error: unknown) {
 export async function GET(request: NextRequest) {
   const { db, allowed } = await auth();
   if (!allowed) return NextResponse.json({ error: "Se requiere acceso de administración." }, { status: 403 });
+  let provider: SquadProvider = "highlightly";
   try {
     const q = request.nextUrl.searchParams;
+    provider = providerFrom(q.get("provider"));
     const teamId = id(q.get("teamId")), seasonId = id(q.get("seasonId"));
     if (!teamId || !seasonId) throw new Error("Selecciona equipo y temporada.");
-    const { team, mapped } = await context(db, teamId, seasonId);
+    const { team, mapped } = await context(db, teamId, seasonId, provider);
     const localPlayerId = id(q.get("localPlayerId"));
     if (localPlayerId) {
       const roster = await db.from("hist_player_teams").select("player_id").eq("team_id", teamId)
@@ -141,8 +140,8 @@ export async function GET(request: NextRequest) {
     if (q.get("nationalities") === "1") {
       const externalId = id(q.get("externalId")) ?? mapped;
       if (!externalId) throw new Error("Selecciona el club del proveedor.");
-      await validateTeam(db, teamId, externalId, mapped);
-      const squad = await currentSquad(externalId);
+      await validateTeam(db, provider, teamId, externalId, mapped);
+      const squad = await currentSquad(db, provider, teamId, externalId, seasonId);
       const requested = new Set((q.get("ids") ?? "").split(",").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0));
       if (!requested.size || requested.size > 5) throw new Error("Selecciona hasta cinco jugadores por consulta.");
       const match = await countryMatcher(db);
@@ -152,7 +151,7 @@ export async function GET(request: NextRequest) {
       for (let i = 0; i < needed.length; i += 4) {
         await Promise.all(needed.slice(i, i + 4).map(async (p) => {
           try {
-            const profile = await cachedProfile(p.id);
+            const profile = await getSquadProfile(provider, p.id);
             if (!profile) { failed++; return; }
             nationalities.push({ playerId: p.id, nationality: profile.nationality, countryId: match(profile.nationality) });
           } catch { failed++; }
@@ -164,12 +163,12 @@ export async function GET(request: NextRequest) {
     if (profileId) {
       const externalId = id(q.get("externalId")) ?? mapped;
       if (!externalId) throw new Error("Selecciona el club del proveedor.");
-      await validateTeam(db, teamId, externalId, mapped);
-      if (!(await currentSquad(externalId)).some((p) => p.id === profileId)) throw new Error("El jugador no figura en esta plantilla.");
-      const profile = await cachedProfile(profileId);
+      await validateTeam(db, provider, teamId, externalId, mapped);
+      if (!(await currentSquad(db, provider, teamId, externalId, seasonId)).some((p) => p.id === profileId)) throw new Error("El jugador no figura en esta plantilla.");
+      const profile = await getSquadProfile(provider, profileId);
       if (!profile) throw new Error("El proveedor no dispone de esta ficha.");
       return NextResponse.json({ nationality: profile.nationality, countryId: await findCountry(db, profile.nationality),
-        birthDate: profile.birth?.date ?? null, name: profile.name });
+        birthDate: profile.birthDate, name: profile.name });
     }
     const search = q.get("search")?.trim();
     if (search != null) {
@@ -181,23 +180,45 @@ export async function GET(request: NextRequest) {
     if (!externalId) {
       const name = q.get("name")?.trim() || team.name;
       if (name.length < 2 || name.length > 100) throw new Error("Escribe un nombre de club válido.");
-      const teams = (await searchFootballTeams({ name })).filter((t) => !t.national);
+      const teams = await searchSquadTeams(provider, name);
       return NextResponse.json({ teams, needsTeam: true });
     }
-    await validateTeam(db, teamId, externalId, mapped);
-    const squad = await currentSquad(externalId);
+    await validateTeam(db, provider, teamId, externalId, mapped);
+    let squad: SquadPlayer[];
+    try { squad = await currentSquad(db, provider, teamId, externalId, seasonId); }
+    catch (error) {
+      if (provider !== "highlightly") throw error;
+      return NextResponse.json({ error: "No se pudieron consultar los partidos de Highlightly. Puedes usar API-Football.", code: "PROVIDER_UNAVAILABLE" }, { status: 503 });
+    }
+    if (!squad.length)
+      return NextResponse.json({ error: provider === "highlightly"
+        ? "Highlightly no ofrece participantes recientes para este club y temporada."
+        : "API-Football no ofrece una plantilla para este club.", code: "NO_SQUAD" }, { status: 422 });
     const [players, identities, roster] = await Promise.all([
       allPlayers(db),
       squad.length ? db.from("external_player_identities").select("external_player_id,player_id,conflicted")
-        .eq("provider", "api-football").in("external_player_id", squad.map((p) => p.id)) : Promise.resolve({ data: [], error: null }),
+        .eq("provider", provider).in("external_player_id", squad.map((p) => p.id)) : Promise.resolve({ data: [], error: null }),
       db.from("hist_player_teams").select("player_id,shirt_number").eq("team_id", teamId).eq("season_id", seasonId).eq("active", true),
     ]);
     if (identities.error || roster.error) throw new Error(identities.error?.message ?? roster.error?.message);
     const links = new Map((identities.data ?? []).map((r) => [Number(r.external_player_id), r]));
+    if (provider === "highlightly" && squad.length) {
+      const existing = await db.from("external_player_mappings").select("external_player_id,player_id")
+        .eq("provider", provider).eq("team_id", teamId).eq("season_id", seasonId).eq("status", "linked")
+        .in("external_player_id", squad.map((p) => p.id)).limit(5000);
+      if (existing.error) throw new Error(existing.error.message);
+      for (const row of existing.data ?? []) {
+        const key = Number(row.external_player_id), playerId = Number(row.player_id);
+        if (!playerId) continue;
+        const prior = links.get(key);
+        links.set(key, { external_player_id: key, player_id: prior?.player_id ?? playerId,
+          conflicted: !!prior?.conflicted || (!!prior?.player_id && Number(prior.player_id) !== playerId) });
+      }
+    }
     const present = new Set((roster.data ?? []).map((r) => Number(r.player_id)));
     const playerById = new Map(players.map((p) => [Number(p.id), p]));
     const assigned = [...present].map((playerId) => playerById.get(playerId)).filter((p): p is Player => !!p);
-    const rows = squad.map((p: FootballSquadPlayer) => {
+    const rows = squad.map((p: SquadPlayer) => {
       const link = links.get(p.id);
       const rosterMatches = p.number == null || p.number <= 0 ? [] : (roster.data ?? []).filter((r) =>
         Number(r.shirt_number) === p.number && !!playerById.get(Number(r.player_id)) &&
@@ -223,14 +244,22 @@ export async function GET(request: NextRequest) {
         if (name) (clubsByPlayer[Number(r.player_id)] ??= []).push(name);
       }
     }
-    return NextResponse.json({ externalId, players: rows, clubsByPlayer, assigned });
-  } catch (error) { return failure(error); }
+    return NextResponse.json({ externalId, provider, players: rows, clubsByPlayer, assigned });
+  } catch (error) {
+    if (provider === "api-football" && (error instanceof TypeError ||
+      (error instanceof Error && /^(API-Football|Falta configurar la clave de API-Football)/.test(error.message)))) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "API-Football no está disponible.",
+        code: "PROVIDER_UNAVAILABLE" }, { status: 503 });
+    }
+    return failure(error);
+  }
 }
 export async function POST(request: NextRequest) {
   const { db, allowed } = await auth();
   if (!allowed) return NextResponse.json({ error: "Se requiere acceso de administración." }, { status: 403 });
   try {
     const body = await request.json();
+    const provider = providerFrom(body.provider);
     const teamId = id(body.teamId), seasonId = id(body.seasonId), externalId = id(body.externalId);
     const externalPlayerId = id(body.playerExternalId), selectedId = id(body.playerId), positionId = id(body.positionId);
     const countryId = id(body.countryId);
@@ -240,15 +269,15 @@ export async function POST(request: NextRequest) {
       if (country.error || !country.data) throw new Error("La nacionalidad seleccionada no existe.");
     }
     if (!teamId || !seasonId || !externalId || !externalPlayerId || (!positionId && body.action !== "nationality")) throw new Error("Faltan datos de la plantilla.");
-    const { mapped } = await context(db, teamId, seasonId);
-    await validateTeam(db, teamId, externalId, mapped);
-    const squad = await currentSquad(externalId);
+    const { mapped } = await context(db, teamId, seasonId, provider);
+    await validateTeam(db, provider, teamId, externalId, mapped);
+    const squad = await currentSquad(db, provider, teamId, externalId, seasonId);
     const member = squad.find((p) => p.id === externalPlayerId);
     if (!member) throw new Error("El jugador ya no figura en la plantilla del proveedor.");
     if (body.action === "nationality") {
       if (!countryId) throw new Error("Selecciona una nacionalidad.");
       const identity = await db.from("external_player_identities").select("player_id,conflicted")
-        .eq("provider", "api-football").eq("external_player_id", externalPlayerId).maybeSingle();
+        .eq("provider", provider).eq("external_player_id", externalPlayerId).maybeSingle();
       if (identity.error || identity.data?.conflicted) throw new Error("La identidad requiere revisión.");
       const target = identity.data?.player_id ? Number(identity.data.player_id) : selectedId;
       if (!target || (selectedId && target !== selectedId)) throw new Error("Selecciona la ficha correcta.");
@@ -260,7 +289,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, playerId: target });
     }
     const [identity, position] = await Promise.all([
-      db.from("external_player_identities").select("player_id,conflicted").eq("provider", "api-football").eq("external_player_id", externalPlayerId).maybeSingle(),
+      db.from("external_player_identities").select("player_id,conflicted").eq("provider", provider).eq("external_player_id", externalPlayerId).maybeSingle(),
       db.from("positions").select("id").eq("id", positionId).maybeSingle(),
     ]);
     if (identity.error || position.error) throw new Error(identity.error?.message ?? position.error?.message);
@@ -269,21 +298,21 @@ export async function POST(request: NextRequest) {
     if (identity.data?.player_id && selectedId && playerId !== selectedId) throw new Error("El proveedor ya está vinculado a otra ficha.");
     if (playerId) {
       const inverse = await db.from("external_player_identities").select("external_player_id")
-        .eq("provider", "api-football").eq("player_id", playerId).neq("external_player_id", externalPlayerId).limit(1);
+        .eq("provider", provider).eq("player_id", playerId).neq("external_player_id", externalPlayerId).limit(1);
       if (inverse.error) throw new Error(inverse.error.message);
-      if (inverse.data?.length) throw new Error("Esta ficha ya tiene otro identificador de API-Football. Revisa el vínculo.");
+      if (inverse.data?.length) throw new Error("Esta ficha ya tiene otro identificador de este proveedor. Revisa el vínculo.");
     }
     if (!playerId) {
       if (body.create !== true) throw new Error("Selecciona una ficha existente o confirma la creación.");
-      const profile = await getFootballPlayerProfile(externalPlayerId);
+      const profile = await getSquadProfile(provider, externalPlayerId);
       if (!profile) throw new Error("No se pudo obtener la ficha completa del jugador.");
-      const name = [profile.firstname, profile.lastname].filter(Boolean).join(" ").trim() || profile.name;
+      const name = profile.name;
       const existing = (await allPlayers(db)).filter((p) => normalized(p.name) === normalized(name) ||
-        (!!profile.birth?.date && p.birth_date === profile.birth.date && score(member.name, p) >= 80));
+        (!!profile.birthDate && p.birth_date === profile.birthDate && score(member.name, p) >= 80));
       if (existing.length) throw new Error("Ya existe una posible ficha con el nombre o la fecha. Búscala y vincúlala.");
       const resolvedCountryId = countryId ?? await findCountry(db, profile.nationality);
       const created = await db.from("players").insert({
-        name, short_name: profile.name, birth_date: profile.birth?.date ?? null, country_id: resolvedCountryId, active: true,
+        name, short_name: profile.shortName, birth_date: profile.birthDate, country_id: resolvedCountryId, active: true,
       }).select("id").single();
       if (created.error) throw new Error(created.error.message);
       playerId = Number(created.data.id);
@@ -296,13 +325,13 @@ export async function POST(request: NextRequest) {
       }
     }
     if (!mapped) {
-      const saved = await db.from("external_team_mappings").insert({ provider: "api-football", external_team_id: externalId, team_id: teamId });
+      const saved = await db.from("external_team_mappings").insert({ provider, external_team_id: externalId, team_id: teamId });
       if (saved.error && saved.error.code !== "23505") throw new Error(saved.error.message);
-      const check = await db.from("external_team_mappings").select("team_id").eq("provider", "api-football").eq("external_team_id", externalId).single();
+      const check = await db.from("external_team_mappings").select("team_id").eq("provider", provider).eq("external_team_id", externalId).single();
       if (check.error || Number(check.data?.team_id) !== teamId) throw new Error("Conflicto al guardar el vínculo del club.");
     }
     if (!identity.data?.player_id) {
-      const saved = await db.from("external_player_identities").insert({ provider: "api-football", external_player_id: externalPlayerId, player_id: playerId });
+      const saved = await db.from("external_player_identities").insert({ provider, external_player_id: externalPlayerId, player_id: playerId });
       if (saved.error) throw new Error("No se pudo guardar la identidad del proveedor. Revisa la ficha antes de reintentar.");
     }
     const roster = await db.from("hist_player_teams").upsert({

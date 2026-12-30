@@ -10,6 +10,7 @@ import { refreshPlayerIncidents } from "@/lib/refresh-player-incidents";
 type Position = Awaited<ReturnType<typeof getPositions>>[number];
 type Candidate = { id: number; name: string; short_name: string | null; birth_date: string | null; country_id: number | null; active: boolean };
 type TeamOption = { id: number; name: string; country: string | null };
+type Provider = "highlightly" | "api-football";
 type Member = {
   id: number; name: string; number: number | null; position: string | null;
   linked: Candidate | null; conflicted: boolean; already: boolean; candidates: Candidate[];
@@ -17,12 +18,12 @@ type Member = {
 type Choice = { playerId: string; positionId: string; countryId: string; move: boolean; saved?: boolean; localId?: number; error?: string; nationality?: string; countryEdited?: boolean };
 const endpoint = "/api/admin/sports/team-squad";
 const positionNames: Record<string, string> = {
-  Goalkeeper: "portero", Defender: "defensa central", Midfielder: "mediocentro", Attacker: "delantero centro",
+  Goalkeeper: "portero", Defender: "defensa central", Midfielder: "mediocentro", Attacker: "delantero centro", Forward: "delantero centro",
 };
 async function request(url: string, init?: RequestInit) {
   const response = await fetch(url, { cache: "no-store", ...init });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? "No se pudo completar la operación.");
+  if (!response.ok) throw Object.assign(new Error(data.error ?? "No se pudo completar la operación."), { code: data.code });
   return data;
 }
 
@@ -30,6 +31,9 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
   teamId: number; teamName: string; seasonId: number; onClose: () => void; onSaved: () => void;
 }) {
   const [teams, setTeams] = useState<TeamOption[]>([]);
+  const [provider, setProvider] = useState<Provider>("api-football");
+  const [sourceMessage, setSourceMessage] = useState("");
+  const generation = useRef(0);
   const [externalId, setExternalId] = useState<number | null>(null);
   const [members, setMembers] = useState<Member[] | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
@@ -51,12 +55,15 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
   const [searchId, setSearchId] = useState<number | null>(null);
   const [playerQuery, setPlayerQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Candidate[]>([]);
-  const base = `teamId=${teamId}&seasonId=${seasonId}`;
+  const base = `teamId=${teamId}&seasonId=${seasonId}&provider=${provider}`;
 
-  async function load(name?: string, selected?: number) {
+  async function load(name?: string, selected?: number, source: Provider = provider) {
+    const token = ++generation.current;
     setBusy(true); setError("");
     try {
-      const data = await request(`${endpoint}?${base}${selected ? `&externalId=${selected}` : ""}${name ? `&name=${encodeURIComponent(name)}` : ""}`);
+      const sourceBase = `teamId=${teamId}&seasonId=${seasonId}&provider=${source}`;
+      const data = await request(`${endpoint}?${sourceBase}${selected ? `&externalId=${selected}` : ""}${name ? `&name=${encodeURIComponent(name)}` : ""}`);
+      if (token !== generation.current) return;
       if (data.needsTeam) { setTeams(data.teams); return; }
       const [available, countryList] = await Promise.all([getPositions(), getCountries()]);
       setPositions(available); setCountries(countryList);
@@ -68,9 +75,23 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
         return [p.id, { playerId: p.linked ? String(p.linked.id) : "", positionId: pos ? String(pos.id) : "",
           countryId: p.linked?.country_id ? String(p.linked.country_id) : "", move: false }];
       })));
-      void preloadCountries(data.players, data.externalId);
-    } catch (e) { setError(e instanceof Error ? e.message : "Error consultando la plantilla."); }
-    finally { setBusy(false); }
+      void preloadCountries(data.players, data.externalId, source, token);
+    } catch (e) {
+      if (token !== generation.current) return;
+      const code = (e as { code?: string }).code;
+      if (source === "api-football" && (code === "NO_SQUAD" || code === "PROVIDER_UNAVAILABLE")) {
+        switchProvider("highlightly", `${e instanceof Error ? e.message : "API-Football no está disponible."} Se consultarán los partidos recientes de Highlightly.`);
+        return;
+      }
+      setError(e instanceof Error ? e.message : "Error consultando la plantilla.");
+    } finally { if (token === generation.current) setBusy(false); }
+  }
+  function switchProvider(source: Provider, message = "") {
+    ++generation.current;
+    setProvider(source); setSourceMessage(message); setTeams([]); setMembers(null); setExternalId(null);
+    setAssigned([]); setChoices({}); setCountryLoading(false); setCountryFailures(0); setError("");
+    setQuery(teamName); setSearchId(null); setSearchResults([]); setSyncMessage("");
+    void load(undefined, undefined, source);
   }
   useEffect(() => { void load(); /* Load once for the selected club. */ }, [teamId, seasonId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -81,15 +102,17 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
   function change(id: number, patch: Partial<Choice>) {
     setChoices((old) => ({ ...old, [id]: { ...old[id], ...patch } }));
   }
-  async function preloadCountries(list: Member[], clubId: number) {
-    const needed = list.filter((p) => !p.linked?.country_id).map((p) => p.id);
+  async function preloadCountries(list: Member[], clubId: number, source = provider, token = generation.current) {
+    const needed = list.filter((p) => !p.already && !p.linked?.country_id).map((p) => p.id);
     if (!needed.length) return;
     setCountryLoading(true); setCountryFailures(0);
     let failed = 0;
     try {
       for (let i = 0; i < needed.length; i += 4) {
+        if (token !== generation.current) return;
         try {
-          const result = await request(`${endpoint}?${base}&externalId=${clubId}&nationalities=1&ids=${needed.slice(i, i + 4).join(",")}`);
+          const result = await request(`${endpoint}?teamId=${teamId}&seasonId=${seasonId}&provider=${source}&externalId=${clubId}&nationalities=1&ids=${needed.slice(i, i + 4).join(",")}`);
+          if (token !== generation.current) return;
           failed += Number(result.failed ?? 0);
           const values = new Map<number, { countryId: number | null; nationality: string | null }>(
             (result.nationalities ?? []).map((n: { playerId: number; countryId: number | null; nationality: string | null }) => [n.playerId, n]),
@@ -101,7 +124,7 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
           })));
         } catch { failed += Math.min(4, needed.length - i); }
       }
-    } finally { setCountryFailures(failed); setCountryLoading(false); }
+    } finally { if (token === generation.current) { setCountryFailures(failed); setCountryLoading(false); } }
   }
   async function syncIncidents() {
     setSyncing(true); setSyncMessage("Revisando incidencias del club…");
@@ -156,7 +179,7 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
     setSaving(p.id); change(p.id, { error: "" });
     try {
       await request(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        action: "nationality", teamId, seasonId, externalId, playerExternalId: p.id,
+        action: "nationality", provider, teamId, seasonId, externalId, playerExternalId: p.id,
         playerId: choices[p.id].localId ?? p.linked?.id, countryId: choices[p.id].countryId,
       }) });
       change(p.id, { nationality: "Nacionalidad guardada" });
@@ -169,7 +192,7 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
     setSaving(p.id); change(p.id, { error: "" });
     try {
       const result = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        teamId, seasonId, externalId, playerExternalId: p.id, positionId: choice.positionId,
+        provider, teamId, seasonId, externalId, playerExternalId: p.id, positionId: choice.positionId,
         playerId: choice.playerId === "new" ? null : choice.playerId,
         create: choice.playerId === "new", moveFromOtherClubs: choice.move, countryId: choice.countryId || null,
       }) });
@@ -201,9 +224,21 @@ export default function TeamSquadCheck({ teamId, teamName, seasonId, onClose, on
     <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div><h2 className="text-xl font-bold text-slate-900">Comprobar plantilla · {teamName}</h2>
-          <p className="mt-1 text-sm text-slate-600">Plantilla actual de API-Football. Revisa cada vínculo antes de guardarlo.</p></div>
+          <p className="mt-1 text-sm text-slate-600">{provider === "highlightly"
+            ? "Jugadores de partidos recientes de Highlightly, incluidos suplentes. La lista puede ser parcial."
+            : "Plantilla actual de API-Football. Revisa cada vínculo antes de guardarlo."}</p></div>
         <button type="button" onClick={onClose} disabled={saving != null || batch || syncing} className="rounded-lg border px-3 py-1 text-lg" aria-label="Cerrar">×</button>
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-semibold text-slate-600">Fuente</span>
+        {(["api-football", "highlightly"] as const).map((source) => <button key={source} type="button"
+          disabled={source === provider || saving != null || batch || syncing}
+          onClick={() => switchProvider(source)} className={source === provider
+            ? "rounded-lg bg-emerald-100 px-3 py-1 font-semibold text-emerald-900"
+            : "rounded-lg border px-3 py-1 text-slate-700"}>
+          {source === "highlightly" ? "Highlightly" : "API-Football"}</button>)}
+      </div>
+      {sourceMessage && <p role="status" className="mt-2 text-sm text-amber-800">{sourceMessage}</p>}
       {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {syncMessage && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{syncMessage}</p>}
       {editingPlayer && <div ref={editRef} className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
