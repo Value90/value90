@@ -1,5 +1,5 @@
 import "server-only";
-import { calculateV90Stage } from "@/services/v90-engine.service";
+import { calculateV90Stage, createV90SeasonSnapshot } from "@/services/v90-engine.service";
 import { compareV90Stages } from "@/lib/v90-stage-chronology";
 
 type AdminSupabase = Parameters<typeof calculateV90Stage>[1];
@@ -7,28 +7,12 @@ type SeasonMatch = { id: number; season_id: number; competition_id: number; stag
 
 /** Rebuild the selected round and every later round affected by historical context. */
 export async function recalculateV90Forward(supabase: NonNullable<AdminSupabase>, matchId: number) {
-  const { data: target, error: targetError } = await supabase.from("matches")
-    .select("id,season_id,competition_id,stage_id,date,status")
-    .eq("id", matchId).maybeSingle();
-  if (targetError) throw new Error(`No se pudo localizar el partido para actualizar V90: ${targetError.message}`);
-  if (!target) throw new Error("No se encontró el partido para actualizar V90.");
-
-  const { data: stages, error: stagesError } = await supabase.from("stages")
-    .select("id,name").eq("season_id", target.season_id);
-  if (stagesError) throw new Error(`No se pudieron ordenar las fases de la temporada: ${stagesError.message}`);
-  const stageNameById = new Map((stages ?? []).map((stage) => [Number(stage.id), String(stage.name)]));
-
-  const rows: SeasonMatch[] = [];
-  for (let from = 0; from < 100_000; from += 1000) {
-    const { data, error } = await supabase.from("matches")
-      .select("id,season_id,competition_id,stage_id,date,status")
-      .eq("season_id", target.season_id).eq("status", "Jugado")
-      .order("date", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
-    if (error) throw new Error(`No se pudieron cargar los partidos de la temporada para V90: ${error.message}`);
-    const page = (data ?? []) as SeasonMatch[];
-    rows.push(...page);
-    if (page.length < 1000) break;
-  }
+  const { data: target, error } = await supabase.from("matches")
+    .select("id,season_id,competition_id,stage_id,date,status").eq("id", matchId).maybeSingle();
+  if (error || !target) throw new Error(error?.message ?? "No se encontró el partido para actualizar V90.");
+  const snapshot = await createV90SeasonSnapshot(Number(target.season_id), supabase);
+  const stageNameById = new Map(snapshot.stages.map((stage) => [Number(stage.id), String(stage.name)]));
+  const rows = snapshot.matches.filter((match) => match.status === "Jugado") as SeasonMatch[];
 
   const targetDate = new Date(target.date).getTime();
   const targetStageName = stageNameById.get(Number(target.stage_id));
@@ -71,7 +55,7 @@ export async function recalculateV90Forward(supabase: NonNullable<AdminSupabase>
 
   const results = [];
   for (const group of ordered) {
-    const result = await calculateV90Stage(group.matchIds, supabase);
+    const result = await calculateV90Stage(group.matchIds, supabase, snapshot);
     if (!result.success && result.status === "ERROR") {
       throw new Error(`No se pudo recalcular V90 en la jornada/fase ${group.stageId}: ${result.message}`);
     }

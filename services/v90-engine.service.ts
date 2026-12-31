@@ -88,6 +88,66 @@ interface HistoricalFactRow {
   active: boolean;
 }
 
+export interface V90SeasonSnapshot {
+  seasonId: number;
+  matches: MatchRow[];
+  stages: Array<{ id: number; name: string }>;
+  competitionWeights: CompetitionWeightRow[];
+  participationWeights: ParticipationWeightRow[];
+  rivalWeights: RivalWeightRow[];
+  participations: ParticipationRow[];
+  ratings: MatchRatingRow[];
+  facts: HistoricalFactRow[];
+}
+
+// Supabase limits each response to 1,000 rows. Paginate every historical
+// collection so later rounds use the complete season history.
+async function readV90Pages<T>(query: (from: number, to: number) => PromiseLike<{
+  data: unknown[] | null; error: { message: string } | null;
+}>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await query(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []) as T[]);
+    if ((data ?? []).length < 1000) return rows;
+  }
+}
+
+export async function createV90SeasonSnapshot(seasonId: number, client: typeof supabase = supabase): Promise<V90SeasonSnapshot> {
+  const [matches, stages, cw, pw, rw] = await Promise.all([
+    readV90Pages<MatchRow>((from, to) => client.from("matches")
+      .select("id,competition_id,season_id,stage_id,home_team_id,away_team_id,date,status,match_duration")
+      .eq("season_id", seasonId).order("date").order("id").range(from, to)),
+    readV90Pages<{ id: number; name: string }>((from, to) => client.from("stages")
+      .select("id,name").eq("season_id", seasonId).order("id").range(from, to)),
+    client.from("competition_weights").select("competition_id,peso_v90,active").eq("active", true),
+    client.from("participation_weights").select("id,min_minutes,max_minutes,peso_v90,active").eq("active", true).order("min_minutes"),
+    client.from("rival_weights").select("id,classification,min_difference,max_difference,peso_v90,active").eq("active", true).order("id"),
+  ]);
+  for (const result of [cw, pw, rw]) if (result.error) throw new Error(result.error.message);
+  const participations: ParticipationRow[] = [], ratings: MatchRatingRow[] = [], facts: HistoricalFactRow[] = [];
+  const batches = chunk(matches.map((m) => m.id), 100);
+  // Bound concurrent database work while loading the snapshot once per season.
+  for (let i = 0; i < batches.length; i += 4) {
+    const pages = await Promise.all(batches.slice(i, i + 4).map(async (ids) => Promise.all([
+      readV90Pages<ParticipationRow>((from, to) => client.from("participations")
+        .select("id,match_id,player_id,team_id,position_id,shirt_number,is_starting_xi,minutes_played,captain,substitute_in_minute,substitute_out_minute")
+        .in("match_id", ids).order("id").range(from, to)),
+      readV90Pages<MatchRatingRow>((from, to) => client.from("match_ratings")
+        .select("id,match_id,player_id,participation_id,external_average,final_match_rating")
+        .in("match_id", ids).order("id").range(from, to)),
+      readV90Pages<HistoricalFactRow>((from, to) => client.from("fact_player_v90_match")
+        .select("participation_id,player_id,match_id,total_weight,weighted_contribution,status,active")
+        .in("match_id", ids).eq("status", "CALCULATED").eq("active", true).order("participation_id").range(from, to)),
+    ])));
+    for (const [p, r, f] of pages) { participations.push(...p); ratings.push(...r); facts.push(...f); }
+  }
+  return { seasonId, matches, stages, competitionWeights: (cw.data ?? []) as CompetitionWeightRow[],
+    participationWeights: (pw.data ?? []) as ParticipationWeightRow[], rivalWeights: (rw.data ?? []) as RivalWeightRow[],
+    participations, ratings, facts };
+}
+
 interface SaveCalculation {
   participationId: number;
   playerId: number;
@@ -892,6 +952,7 @@ function pendingResult(
 export async function calculateV90Stage(
   matchIds: number[],
   client: typeof supabase = supabase,
+  suppliedSnapshot?: V90SeasonSnapshot,
 ): Promise<V90StageCalculationResult> {
   const startedAt = Date.now();
 
@@ -943,299 +1004,24 @@ export async function calculateV90Stage(
     const firstStageDate = stageMatches[0].date;
     const stageCompetitionId = stageMatches[0].competition_id;
     const stageId = stageMatches[0].stage_id;
-    const stageNameById = new Map<number, string>();
-
-    /*
-     * Determinamos si un partido pertenece al histórico disponible para
-     * el cálculo de una jornada. Para la misma competición, el número de
-     * jornada tiene prioridad sobre la fecha. Esto es importante porque
-     * un partido aplazado puede tener una fecha posterior a la jornada que
-     * estamos calculando. Para otras competiciones usamos la fecha real.
-     */
+    const snapshot = suppliedSnapshot ?? await createV90SeasonSnapshot(seasonId, client);
+    if (snapshot.seasonId !== seasonId) throw new Error("El histórico pertenece a otra temporada.");
+    const stageNameById = new Map(snapshot.stages.map((stage) => [Number(stage.id), String(stage.name)]));
+    const seasonMatches = snapshot.matches;
+    const competitionWeights = snapshot.competitionWeights;
+    const participationWeights = snapshot.participationWeights;
+    const rivalWeights = snapshot.rivalWeights;
+    const participations = snapshot.participations;
+    const matchRatings = snapshot.ratings;
+    const historicalFacts = snapshot.facts;
     const isBeforeStage = (match: MatchRow): boolean => {
-      if (match.season_id !== seasonId) {
-        return false;
-      }
-
+      if (match.season_id !== seasonId) return false;
       if (match.competition_id === stageCompetitionId) {
-        const stageOrder = compareV90Stages(stageNameById.get(match.stage_id), stageNameById.get(stageId));
-        if (stageOrder != null && stageOrder !== 0) return stageOrder < 0;
-        if (stageOrder === 0) return new Date(match.date).getTime() < new Date(firstStageDate).getTime();
+        const order = compareV90Stages(stageNameById.get(match.stage_id), stageNameById.get(stageId));
+        if (order != null && order !== 0) return order < 0;
       }
-
-      return new Date(match.date).getTime() <
-        new Date(firstStageDate).getTime();
+      return new Date(match.date).getTime() < new Date(firstStageDate).getTime();
     };
-
-    /* ----------------------------------------------------------
-     * 2. CARGA MASIVA DE DATOS
-     * ---------------------------------------------------------- */
-
-    const [
-      seasonMatchesData,
-      seasonStagesData,
-      competitionWeightsData,
-      participationWeightsData,
-      rivalWeightsData,
-    ] = await Promise.all([
-      client
-        .from("matches")
-        .select(
-          `
-          id,
-          competition_id,
-          season_id,
-          stage_id,
-          home_team_id,
-          away_team_id,
-          date,
-          status,
-          match_duration
-          `
-        )
-        .eq("season_id", seasonId)
-        .order("date", { ascending: true }),
-      client
-        .from("stages")
-        .select("id,name")
-        .eq("season_id", seasonId),
-      client
-        .from("competition_weights")
-        .select("competition_id, peso_v90, active")
-        .eq("active", true),
-      client
-        .from("participation_weights")
-        .select("id, min_minutes, max_minutes, peso_v90, active")
-        .eq("active", true)
-        .order("min_minutes", { ascending: true }),
-      client
-        .from("rival_weights")
-        .select(
-          "id, classification, min_difference, max_difference, peso_v90, active"
-        )
-        .eq("active", true)
-        .order("id", { ascending: true }),
-    ]);
-
-    if (seasonMatchesData.error) {
-      throw new Error(`Error cargando partidos de la temporada: ${seasonMatchesData.error.message}`);
-    }
-
-    if (seasonStagesData.error) {
-      throw new Error(`Error cargando las jornadas/fases de la temporada: ${seasonStagesData.error.message}`);
-    }
-
-    if (competitionWeightsData.error) {
-      throw new Error(`Error cargando pesos de competición: ${competitionWeightsData.error.message}`);
-    }
-
-    if (participationWeightsData.error) {
-      throw new Error(`Error cargando pesos de participación: ${participationWeightsData.error.message}`);
-    }
-
-    if (rivalWeightsData.error) {
-      throw new Error(`Error cargando pesos de rival: ${rivalWeightsData.error.message}`);
-    }
-
-    const seasonMatches = (seasonMatchesData.data ?? []) as MatchRow[];
-    for (const stage of seasonStagesData.data ?? []) stageNameById.set(Number(stage.id), String(stage.name));
-    const competitionWeights = (competitionWeightsData.data ?? []) as CompetitionWeightRow[];
-    const participationWeights = (participationWeightsData.data ?? []) as ParticipationWeightRow[];
-    const rivalWeights = (rivalWeightsData.data ?? []) as RivalWeightRow[];
-
-    const seasonMatchIds = seasonMatches.map((match) => match.id);
-
-    const participations: ParticipationRow[] = [];
-    const matchRatings: MatchRatingRow[] = [];
-    const historicalFacts: HistoricalFactRow[] = [];
-
-    /*
-     * ----------------------------------------------------------
-     * CARGA GENERAL DE LA TEMPORADA
-     * ----------------------------------------------------------
-     *
-     * Necesitamos todos los datos de la temporada para construir el
-     * histórico previo de jugadores y equipos.
-     */
-    for (const ids of chunk(seasonMatchIds)) {
-      const [participationsResponse, ratingsResponse, factsResponse] =
-        await Promise.all([
-          client
-            .from("participations")
-            .select(
-              `
-              id,
-              match_id,
-              player_id,
-              team_id,
-              position_id,
-              shirt_number,
-              is_starting_xi,
-              minutes_played,
-              captain,
-              substitute_in_minute,
-              substitute_out_minute
-              `
-            )
-            .in("match_id", ids),
-          client
-            .from("match_ratings")
-            .select(
-              `
-              id,
-              match_id,
-              player_id,
-              participation_id,
-                external_average,
-                final_match_rating
-              `
-            )
-            .in("match_id", ids),
-          client
-            .from("fact_player_v90_match")
-            .select(
-              `
-              participation_id,
-              player_id,
-              match_id,
-              total_weight,
-              weighted_contribution,
-              status,
-              active
-              `
-            )
-            .in("match_id", ids)
-            .eq("status", "CALCULATED")
-            .eq("active", true),
-        ]);
-
-      if (participationsResponse.error) {
-        throw new Error(`Error cargando participaciones: ${participationsResponse.error.message}`);
-      }
-
-      if (ratingsResponse.error) {
-        throw new Error(`Error cargando Match Ratings: ${ratingsResponse.error.message}`);
-      }
-
-      if (factsResponse.error) {
-        throw new Error(`Error cargando histórico V90: ${factsResponse.error.message}`);
-      }
-
-      participations.push(...((participationsResponse.data ?? []) as ParticipationRow[]));
-      matchRatings.push(...((ratingsResponse.data ?? []) as MatchRatingRow[]));
-      historicalFacts.push(...((factsResponse.data ?? []) as HistoricalFactRow[]));
-    }
-
-    /*
-     * ----------------------------------------------------------
-     * CORRECCIÓN IMPORTANTE: DATOS DE LA JORNADA DIRECTAMENTE POR ID
-     * ----------------------------------------------------------
-     *
-     * Aunque ya hemos cargado la temporada, para los partidos que se
-     * están calculando hacemos una consulta directa usando EXACTAMENTE
-     * los match_id recibidos por calculateV90Stage().
-     *
-     * Esto evita depender de una carga general que pueda devolver un
-     * conjunto incompleto por paginación/límites de Supabase y garantiza
-     * que el número de participaciones mostrado por el motor coincide
-     * con el que realmente existe para cada partido de la jornada.
-     *
-     * Estos datos reemplazan a los datos generales de esos partidos.
-     */
-    const stageParticipations: ParticipationRow[] = [];
-    const stageMatchRatings: MatchRatingRow[] = [];
-
-    for (const ids of chunk(uniqueStageMatchIds)) {
-      const [stageParticipationsResponse, stageRatingsResponse] =
-        await Promise.all([
-          client
-            .from("participations")
-            .select(
-              `
-              id,
-              match_id,
-              player_id,
-              team_id,
-              position_id,
-              shirt_number,
-              is_starting_xi,
-              minutes_played,
-              captain,
-              substitute_in_minute,
-              substitute_out_minute
-              `
-            )
-            .in("match_id", ids),
-          client
-            .from("match_ratings")
-            .select(
-              `
-              id,
-              match_id,
-              player_id,
-              participation_id,
-              external_average,
-              final_match_rating
-              `
-            )
-            .in("match_id", ids),
-        ]);
-
-      if (stageParticipationsResponse.error) {
-        throw new Error(
-          `Error cargando participaciones de la jornada: ${stageParticipationsResponse.error.message}`
-        );
-      }
-
-      if (stageRatingsResponse.error) {
-        throw new Error(
-          `Error cargando Match Ratings de la jornada: ${stageRatingsResponse.error.message}`
-        );
-      }
-
-      stageParticipations.push(
-        ...((stageParticipationsResponse.data ?? []) as ParticipationRow[])
-      );
-      stageMatchRatings.push(
-        ...((stageRatingsResponse.data ?? []) as MatchRatingRow[])
-      );
-    }
-
-    console.info(
-      `[V90] Jornada: ${uniqueStageMatchIds.length} partidos | ` +
-      `${stageParticipations.length} participaciones directas | ` +
-      `${stageMatchRatings.length} Match Ratings directos`
-    );
-
-    /*
-     * Sustituimos exclusivamente las participaciones y ratings de los
-     * partidos de la jornada por la consulta directa anterior.
-     * El resto de la temporada sigue disponible para el histórico.
-     */
-    const stageMatchIdSet = new Set(uniqueStageMatchIds);
-
-    const seasonParticipationsWithoutStage = participations.filter(
-      (participation) => !stageMatchIdSet.has(participation.match_id)
-    );
-    const seasonRatingsWithoutStage = matchRatings.filter(
-      (rating) => !stageMatchIdSet.has(rating.match_id)
-    );
-
-    participations.length = 0;
-    participations.push(
-      ...seasonParticipationsWithoutStage,
-      ...stageParticipations
-    );
-
-    matchRatings.length = 0;
-    matchRatings.push(
-      ...seasonRatingsWithoutStage,
-      ...stageMatchRatings
-    );
-
-    /* ----------------------------------------------------------
-     * 3. ÍNDICES EN MEMORIA
-     * ---------------------------------------------------------- */
 
     const matchesById = new Map<number, MatchRow>();
     const participationsByMatch = new Map<number, ParticipationRow[]>();
@@ -1389,7 +1175,8 @@ export async function calculateV90Stage(
     const stageResults: V90StageMatchResult[] = [];
 
     for (const match of stageMatches) {
-      const matchParticipations = participationsByMatch.get(match.id) ?? [];
+      const matchParticipations = (participationsByMatch.get(match.id) ?? [])
+        .filter((participation) => Number(participation.minutes_played) > 0);
       const ratingsCount = matchParticipations.reduce(
         (count, participation) =>
           count +
@@ -1783,6 +1570,15 @@ export async function calculateV90Stage(
 
       if (error) {
         throw new Error(`Error guardando lote de cálculos V90: ${error.message}`);
+      }
+      if (suppliedSnapshot) {
+        const byParticipation = new Map(suppliedSnapshot.facts.map((fact) => [fact.participation_id, fact]));
+        for (const row of payload) byParticipation.set(row.participation_id, {
+          participation_id: row.participation_id, player_id: row.player_id, match_id: row.match_id,
+          total_weight: row.total_weight, weighted_contribution: row.weighted_contribution,
+          status: row.status, active: true,
+        });
+        suppliedSnapshot.facts = [...byParticipation.values()];
       }
     }
 
