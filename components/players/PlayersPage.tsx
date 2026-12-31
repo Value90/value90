@@ -8,6 +8,7 @@ import {
 import PlayersTable from "@/components/players/PlayersTable";
 import PlayerForm from "@/components/players/PlayerForm";
 import DeletePlayerDialog from "@/components/players/DeletePlayerDialog";
+import PlayerSquadLinks from "@/components/players/PlayerSquadLinks";
 
 import {
   deletePlayer,
@@ -16,6 +17,7 @@ import {
 } from "@/services/player.service";
 
 export default function PlayersPage() {
+  const [tab, setTab] = useState<"players" | "squads">("players");
   const [showForm, setShowForm] = useState(false);
 
   const [editingPlayer, setEditingPlayer] =
@@ -238,6 +240,22 @@ export default function PlayersPage() {
         </p>
       )}
 
+      {!showForm && (
+        <div className="mb-5 flex gap-2 border-b border-slate-200" aria-label="Vistas de jugadores">
+          {([["players", "Jugadores"], ["squads", "Plantillas y temporadas"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+              className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === key ? "border-slate-800 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* ======================================================
           FORMULARIO / TABLA
           ====================================================== */}
@@ -260,11 +278,18 @@ export default function PlayersPage() {
 
         ) : (
 
-          <PlayersTable
-            key={refreshKey}
-            onEdit={handleEditPlayer}
-            onDelete={handleDeletePlayer}
-          />
+          <>
+            <div hidden={tab !== "players"}>
+              <PlayersTable
+                key={refreshKey}
+                onEdit={handleEditPlayer}
+                onDelete={handleDeletePlayer}
+              />
+            </div>
+            {tab === "squads" && (
+              <PlayerSquadLinks players={players} loading={playersLoading} error={playersError} onEdit={handleEditPlayer} />
+            )}
+          </>
 
         )}
 
